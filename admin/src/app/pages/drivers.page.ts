@@ -1,0 +1,128 @@
+import { DatePipe } from '@angular/common';
+import { Component, OnInit, inject, signal, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+import { AdminApi, errorMessage } from '../core/admin-api.service';
+import { ConfirmService } from '../shared/confirm-dialog';
+import { AdminDriverVerification, Page } from '../core/models';
+import { DocumentLink } from '../shared/document-link';
+import { ReasonDialog } from '../shared/reason-dialog';
+import { FilterChips, Pager, StatusBadge, statusOptions } from '../shared/ui';
+
+/** Driving licence review queue. A user is shown as "verified" in the apps only after approval here. */
+@Component({
+  selector: 'app-drivers',
+  imports: [DatePipe, RouterLink, StatusBadge, Pager, FilterChips, ReasonDialog, DocumentLink],
+  template: `
+    <div class="page">
+      <div class="page-header"><div><h1>Driver verification</h1>
+        <div class="muted">Check the licence photo against the number, name and expiry before approving.</div></div></div>
+      @if (error()) { <div class="alert error">{{ error() }}</div> }
+      @if (message()) { <div class="alert success">{{ message() }}</div> }
+      <app-filter-chips label="Status" [options]="statuses" [value]="status()" (selected)="status.set($event); go(0)" />
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Driver</th><th>Phone</th><th>Licence no.</th><th>Expiry</th><th>Submitted</th><th>Covers</th><th>Status</th>
+            <th>Document</th><th></th></tr></thead>
+          <tbody>
+            @for (d of page()?.items ?? []; track d.id) {
+              <tr>
+                <td><a [routerLink]="['/users', d.user.id]">{{ d.user.fullName }}</a></td>
+                <td>{{ d.phone }}</td>
+                <td>{{ d.licenceNumber }}</td>
+                <td>{{ d.licenceExpiry | date: 'd MMM y' }}</td>
+                <td>{{ d.submittedAt | date: 'd MMM, HH:mm' }}</td>
+                <td>
+                  @if (d.coversCar) { <div>🚗 Car</div> }
+                  @if (d.bikeStatus !== 'NONE') {
+                    <div>🏍️ Bike @if (d.bikeStatus !== 'APPROVED') { <app-status [status]="d.bikeStatus" /> }</div>
+                  }
+                </td>
+                <td><app-status [status]="d.status" />
+                  @if (d.rejectionReason) { <div class="small muted">{{ d.rejectionReason }}</div> }</td>
+                <td><app-document-link [url]="d.documentUrl" label="View licence" /></td>
+                <td>
+                  @if (d.status !== 'APPROVED') {
+                    <div class="row">
+                      <button class="btn small primary" (click)="approve(d)">Approve</button>
+                      @if (d.status !== 'REJECTED') { <button class="btn small danger" (click)="startReject(d, false)">Reject</button> }
+                    </div>
+                  } @else if (d.bikeStatus === 'PENDING') {
+                    <div class="row">
+                      <button class="btn small primary" (click)="approveBike(d)">Approve bike</button>
+                      <button class="btn small danger" (click)="startReject(d, true)">Reject bike</button>
+                    </div>
+                  }
+                </td>
+              </tr>
+            } @empty { <tr><td colspan="9" class="empty">Nothing to review</td></tr> }
+          </tbody>
+        </table>
+      </div>
+      @if (page(); as p) { <app-pager [page]="p.page" [totalPages]="p.totalPages" [total]="p.totalElements" (changed)="go($event)" /> }
+      <app-reason-dialog #reject [title]="bikeMode ? 'Reject bike riding' : 'Reject driving licence'"
+        [hint]="bikeMode ? 'For example: the licence does not cover two-wheelers (MCWG).' : 'Tell the driver what to fix so they can resubmit.'"
+        action="Reject" (confirmed)="doReject($event)" />
+    </div>
+  `,
+})
+export class DriversPage implements OnInit {
+  private readonly api = inject(AdminApi);
+  private readonly confirmer = inject(ConfirmService);
+  protected readonly status = signal('PENDING');
+  protected readonly page = signal<Page<AdminDriverVerification> | null>(null);
+  protected readonly error = signal('');
+  protected readonly message = signal('');
+  protected readonly statuses = statusOptions(['PENDING', 'APPROVED', 'REJECTED']);
+  private readonly rejectDialog = viewChild.required<ReasonDialog>('reject');
+  private target: AdminDriverVerification | null = null;
+  protected bikeMode = false;
+
+  ngOnInit(): void {
+    this.go(0);
+  }
+
+  go(page: number): void {
+    this.api.driverVerifications({ status: this.status(), page, size: 20 }).subscribe({
+      next: (p) => this.page.set(p),
+      error: (e) => this.error.set(errorMessage(e)),
+    });
+  }
+
+  async approveBike(d: AdminDriverVerification): Promise<void> {
+    if (!(await this.confirmer.ask({ title: 'Approve bike riding?', icon: 'licence', tone: 'ok', action: 'Approve bike',
+      message: `Check that ${d.user.fullName}'s licence covers two-wheelers (MCWG). They can then offer bike rides with a verified bike.` }))) return;
+    this.api.approveBike(d.id).subscribe({
+      next: () => { this.message.set(`Bike riding approved for ${d.user.fullName}`); this.go(this.page()?.page ?? 0); },
+      error: (e) => this.error.set(errorMessage(e)),
+    });
+  }
+
+  async approve(d: AdminDriverVerification): Promise<void> {
+    if (!(await this.confirmer.ask({ title: 'Approve driving licence?', icon: 'licence', tone: 'ok', action: 'Approve',
+      message: `${d.user.fullName} will be shown as a verified driver once a vehicle is approved too.` }))) return;
+    this.api.approveDriver(d.id).subscribe({
+      next: () => { this.message.set(`${d.user.fullName}'s licence approved`); this.go(this.page()?.page ?? 0); },
+      error: (e) => this.error.set(errorMessage(e)),
+    });
+  }
+
+  startReject(d: AdminDriverVerification, bike: boolean): void {
+    this.target = d;
+    this.bikeMode = bike;
+    this.rejectDialog().open();
+  }
+
+  doReject(reason: string): void {
+    const d = this.target;
+    if (!d) return;
+    const call = this.bikeMode ? this.api.rejectBike(d.id, reason) : this.api.rejectDriver(d.id, reason);
+    call.subscribe({
+      next: () => {
+        this.message.set(this.bikeMode ? `Bike riding not approved for ${d.user.fullName}` : `${d.user.fullName}'s licence rejected`);
+        this.go(this.page()?.page ?? 0);
+      },
+      error: (e) => this.error.set(errorMessage(e)),
+    });
+  }
+}

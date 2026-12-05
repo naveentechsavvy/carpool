@@ -1,0 +1,39 @@
+# ---- Secrets: never commit ----
+.env
+*.env
+!*.env.example
+infrastructure/secrets/
+**/google-services.json
+**/GoogleService-Info.plist
+**/firebase-service-account*.json
+*.jks
+*.keystore
+key.properties
+
+# ---- Backend (Maven / Java) ----
+backend/target/
+*.class
+*.log
+hs_err_pid*
+
+# ---- Admin (Angular / Node) ----
+admin/node_modules/
+admin/dist/
+admin/.angular/
+
+# ---- Mobile (Flutter) ----
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/ios/Pods/
+mobile/android/.gradle/
+mobile/android/local.properties
+
+# ---- IDE / OS ----
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

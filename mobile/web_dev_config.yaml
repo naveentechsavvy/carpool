@@ -1,0 +1,6 @@
+# Flutter web dev server settings (read by `flutter run` when you pick Chrome or Edge).
+# The port is fixed to 5000 because the backend only accepts browser requests from the
+# addresses listed in CARPOOL_CORS_ORIGINS (http://localhost:4300 and http://localhost:5000).
+server:
+  host: localhost
+  port: 5000

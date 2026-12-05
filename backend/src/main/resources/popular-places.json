@@ -1,0 +1,84 @@
+[
+  {"city": "Bengaluru", "state": "Karnataka", "lat": 12.9716, "lng": 77.5946,
+   "aliases": ["bangalore", "banglore", "bengalore", "bangalor", "bengluru", "bangaluru", "blr", "bengaluru"],
+   "places": [
+     {"name": "Majestic (Kempegowda Bus Station)", "kind": "bus", "lat": 12.9767, "lng": 77.5713},
+     {"name": "KSR Bengaluru City Railway Station", "kind": "train", "lat": 12.9781, "lng": 77.5697},
+     {"name": "Kempegowda International Airport", "kind": "airport", "lat": 13.1989, "lng": 77.7068},
+     {"name": "Electronic City", "kind": "area", "lat": 12.8437, "lng": 77.6687},
+     {"name": "Silk Board Junction", "kind": "area", "lat": 12.9174, "lng": 77.6234},
+     {"name": "Whitefield", "kind": "area", "lat": 12.9698, "lng": 77.7500},
+     {"name": "Koramangala", "kind": "area", "lat": 12.9352, "lng": 77.6245},
+     {"name": "MG Road", "kind": "area", "lat": 12.9756, "lng": 77.6066},
+     {"name": "Marathahalli", "kind": "area", "lat": 12.9591, "lng": 77.6974},
+     {"name": "Hebbal", "kind": "area", "lat": 13.0358, "lng": 77.5970},
+     {"name": "Yeshwanthpur Railway Station", "kind": "train", "lat": 13.0230, "lng": 77.5500},
+     {"name": "KR Puram Railway Station", "kind": "train", "lat": 13.0002, "lng": 77.6755}
+   ]},
+  {"city": "Chennai", "state": "Tamil Nadu", "lat": 13.0827, "lng": 80.2707,
+   "aliases": ["chennai", "chenai", "chennnai", "madras", "maa"],
+   "places": [
+     {"name": "Chennai Central Railway Station", "kind": "train", "lat": 13.0827, "lng": 80.2757},
+     {"name": "Chennai International Airport", "kind": "airport", "lat": 12.9941, "lng": 80.1709},
+     {"name": "Koyambedu Bus Terminus (CMBT)", "kind": "bus", "lat": 13.0694, "lng": 80.1948},
+     {"name": "Chennai Egmore Railway Station", "kind": "train", "lat": 13.0780, "lng": 80.2615},
+     {"name": "T. Nagar", "kind": "area", "lat": 13.0418, "lng": 80.2341},
+     {"name": "Guindy", "kind": "area", "lat": 13.0067, "lng": 80.2206},
+     {"name": "Tambaram", "kind": "area", "lat": 12.9249, "lng": 80.1000}
+   ]},
+  {"city": "Vellore", "state": "Tamil Nadu", "lat": 12.9165, "lng": 79.1325,
+   "aliases": ["vellore", "velore", "vellor"],
+   "places": [
+     {"name": "Katpadi Junction Railway Station", "kind": "train", "lat": 12.9719, "lng": 79.1378},
+     {"name": "Vellore Old Bus Stand", "kind": "bus", "lat": 12.9222, "lng": 79.1325},
+     {"name": "Vellore New Bus Stand", "kind": "bus", "lat": 12.9349, "lng": 79.1364}
+   ]},
+  {"city": "Vaniyambadi", "state": "Tamil Nadu", "lat": 12.6826, "lng": 78.6201,
+   "aliases": ["vaniyambadi", "vaniambadi", "vaniyampadi"],
+   "places": [
+     {"name": "Vaniyambadi Bus Station", "kind": "bus", "lat": 12.6781, "lng": 78.6208}
+   ]},
+  {"city": "Jolarpettai", "state": "Tamil Nadu", "lat": 12.5640, "lng": 78.5784,
+   "aliases": ["jolarpettai", "jolarpet", "jolarpettai"],
+   "places": [
+     {"name": "Jolarpettai Junction Railway Station", "kind": "train", "lat": 12.5640, "lng": 78.5784}
+   ]},
+  {"city": "Ambur", "state": "Tamil Nadu", "lat": 12.7916, "lng": 78.7166, "aliases": ["ambur"], "places": []},
+  {"city": "Krishnagiri", "state": "Tamil Nadu", "lat": 12.5266, "lng": 78.2150,
+   "aliases": ["krishnagiri", "krishnagri"],
+   "places": [
+     {"name": "Krishnagiri Moffusil Bus Stand", "kind": "bus", "lat": 12.5332, "lng": 78.2070}
+   ]},
+  {"city": "Hosur", "state": "Tamil Nadu", "lat": 12.7409, "lng": 77.8253, "aliases": ["hosur"],
+   "places": [
+     {"name": "Hosur Main Bus Stand", "kind": "bus", "lat": 12.7351, "lng": 77.8274}
+   ]},
+  {"city": "Salem", "state": "Tamil Nadu", "lat": 11.6643, "lng": 78.1460, "aliases": ["salem"], "places": []},
+  {"city": "Coimbatore", "state": "Tamil Nadu", "lat": 11.0168, "lng": 76.9558,
+   "aliases": ["coimbatore", "coimbator", "kovai", "cbe"],
+   "places": [
+     {"name": "Gandhipuram Bus Stand", "kind": "bus", "lat": 11.0183, "lng": 76.9661},
+     {"name": "Coimbatore Junction Railway Station", "kind": "train", "lat": 10.9964, "lng": 76.9668},
+     {"name": "Coimbatore International Airport", "kind": "airport", "lat": 11.0300, "lng": 77.0434}
+   ]},
+  {"city": "Madurai", "state": "Tamil Nadu", "lat": 9.9252, "lng": 78.1198,
+   "aliases": ["madurai", "madhurai"], "places": []},
+  {"city": "Tiruchirappalli", "state": "Tamil Nadu", "lat": 10.7905, "lng": 78.7047,
+   "aliases": ["tiruchirappalli", "trichy", "tiruchi", "trichi", "tiruchirapalli"], "places": []},
+  {"city": "Puducherry", "state": "Puducherry", "lat": 11.9416, "lng": 79.8083,
+   "aliases": ["puducherry", "pondicherry", "pondy"], "places": []},
+  {"city": "Mysuru", "state": "Karnataka", "lat": 12.2958, "lng": 76.6394,
+   "aliases": ["mysuru", "mysore"], "places": []},
+  {"city": "Hyderabad", "state": "Telangana", "lat": 17.3850, "lng": 78.4867,
+   "aliases": ["hyderabad", "hydrabad", "hyd"],
+   "places": [
+     {"name": "Rajiv Gandhi International Airport", "kind": "airport", "lat": 17.2403, "lng": 78.4294},
+     {"name": "Secunderabad Railway Station", "kind": "train", "lat": 17.4337, "lng": 78.5016}
+   ]},
+  {"city": "Kochi", "state": "Kerala", "lat": 9.9312, "lng": 76.2673, "aliases": ["kochi", "cochin"], "places": []},
+  {"city": "Thiruvananthapuram", "state": "Kerala", "lat": 8.5241, "lng": 76.9366,
+   "aliases": ["thiruvananthapuram", "trivandrum"], "places": []},
+  {"city": "Mumbai", "state": "Maharashtra", "lat": 19.0760, "lng": 72.8777, "aliases": ["mumbai", "bombay"], "places": []},
+  {"city": "Pune", "state": "Maharashtra", "lat": 18.5204, "lng": 73.8567, "aliases": ["pune", "poona"], "places": []},
+  {"city": "Delhi", "state": "Delhi", "lat": 28.6139, "lng": 77.2090, "aliases": ["delhi", "new delhi", "dilli"], "places": []}
+]

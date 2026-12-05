@@ -1,0 +1,70 @@
+// Branding tokens: "Fresh Commute" theme. Change the brand here only (the mobile app's
+// equivalent is mobile/lib/core/theme/brand_config.dart). Everything else reads these variables.
+:root {
+  --brand: #2563eb;          // electric blue: buttons, links, active items
+  --brand-strong: #1d4ed8;   // hover / pressed
+  --brand-soft: #dbeafe;     // tinted backgrounds (active nav, icon chips)
+  --brand-softer: #f5f8ff;   // very light tint (table row hover, page glow)
+  --on-brand: #ffffff;
+
+  --accent: #facc15;         // sunny yellow: highlights
+  --accent-soft: #fef9c3;
+  --on-accent: #0f172a;
+
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+
+  // Status colours are reserved for states and always appear with a text label.
+  --ok: #16a34a;
+  --ok-soft: #dcfce7;
+  --warn: #d97706;
+  --warn-soft: #fef3c7;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --info: #2563eb;
+  --info-soft: #dbeafe;
+
+  --radius: 16px;            // cards
+  --radius-sm: 10px;         // inputs, buttons, small panels
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.04);
+  --shadow-hover: 0 2px 4px rgba(15, 23, 42, 0.05), 0 10px 28px rgba(15, 23, 42, 0.09);
+
+  --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand: #60a5fa;
+    --brand-strong: #93c5fd;
+    --brand-soft: #1e3a8a;
+    --brand-softer: #13203a;
+    --on-brand: #0b1220;
+
+    --accent: #facc15;
+    --accent-soft: #423a0b;
+    --on-accent: #0f172a;
+
+    --bg: #0b1220;
+    --surface: #111a2e;
+    --surface-2: #16213a;
+    --border: #243250;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+
+    --ok: #4ade80;
+    --ok-soft: #12321f;
+    --warn: #fbbf24;
+    --warn-soft: #3a2c0b;
+    --danger: #f87171;
+    --danger-soft: #3b1515;
+    --info: #93c5fd;
+    --info-soft: #172a4a;
+
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+    --shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.45), 0 14px 32px rgba(0, 0, 0, 0.45);
+  }
+}

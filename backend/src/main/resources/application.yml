@@ -1,0 +1,134 @@
+spring:
+  application:
+    name: carpooling-backend
+  config:
+    # Local development reads infrastructure/.env. Elsewhere, provide real environment variables.
+    import: optional:file:../infrastructure/.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${CARPOOL_DB_HOST:localhost}:${CARPOOL_DB_PORT:5432}/${CARPOOL_DB_NAME:carpooling_db}?currentSchema=carpool,public
+    username: ${CARPOOL_DB_USER:carpool_app}
+    password: ${CARPOOL_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema; Hibernate only validates the mappings.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: carpool
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    schemas: carpool
+    default-schema: carpool
+    create-schemas: false
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${CARPOOL_VALKEY_HOST:localhost}
+      port: ${CARPOOL_VALKEY_PORT:6380}
+      password: ${CARPOOL_VALKEY_PASSWORD:}
+      timeout: 3s
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: ${CARPOOL_SERVER_PORT:8081}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  api-docs:
+    enabled: ${CARPOOL_API_DOCS_ENABLED:true}
+  swagger-ui:
+    enabled: ${CARPOOL_API_DOCS_ENABLED:true}
+    path: /swagger-ui.html
+
+app:
+  name: ${APP_NAME:Carpooling App}
+  cors:
+    allowed-origins: ${CARPOOL_CORS_ORIGINS:http://localhost:4300}
+  jwt:
+    secret: ${CARPOOL_JWT_SECRET}
+    issuer: carpooling-app
+    access-token-ttl: 15m
+    refresh-token-ttl: 30d
+  admin:
+    bootstrap-phone: ${CARPOOL_ADMIN_PHONE:}
+    bootstrap-password: ${CARPOOL_ADMIN_PASSWORD:}
+  email:
+    # dev = codes are written to the server log (no email is sent). An SMTP provider comes later.
+    provider: ${CARPOOL_EMAIL_PROVIDER:dev}
+  otp:
+    # dev | firebase
+    provider: ${CARPOOL_OTP_PROVIDER:dev}
+    firebase-project-id: ${FIREBASE_PROJECT_ID:}
+    ttl: 5m
+    max-attempts: 5
+    resend-cooldown: 60s
+  rate-limit:
+    login-per-ip-per-15m: 30
+    login-failures-per-phone-per-15m: 8
+    otp-send-per-phone-per-hour: 5
+    # Also limits password-reset attempts per IP.
+    otp-send-per-ip-per-hour: 20
+    register-per-ip-per-hour: 10
+  trips:
+    # Drivers must have an admin-approved licence AND vehicle before publishing trips.
+    require-verified-driver: ${CARPOOL_REQUIRE_VERIFIED_DRIVER:true}
+    max-stops: 5
+    reminder-minutes-before: 60
+    # A trip the driver never started or completed is closed automatically this many hours after departure.
+    auto-close-hours-after: ${CARPOOL_TRIP_AUTO_CLOSE_HOURS:6}
+  search:
+    default-radius-m: 3000
+    max-radius-m: 25000
+    time-window-hours: 12
+  booking:
+    # Passenger cancellation refund policy (percent of amount paid).
+    full-refund-hours-before: 24
+    partial-refund-hours-before: 2
+    partial-refund-percent: 50
+  storage:
+    endpoint: ${CARPOOL_STORAGE_ENDPOINT:http://localhost:${CARPOOL_MINIO_API_PORT:9010}}
+    region: us-east-1
+    access-key: ${CARPOOL_MINIO_ROOT_USER:}
+    secret-key: ${CARPOOL_MINIO_ROOT_PASSWORD:}
+    bucket: ${CARPOOL_MINIO_BUCKET:carpool-files}
+  push:
+    fcm-service-account-file: ${FCM_SERVICE_ACCOUNT_FILE:}
+  payments:
+    razorpay:
+      key-id: ${RAZORPAY_KEY_ID:}
+      key-secret: ${RAZORPAY_KEY_SECRET:}
+      webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+      allow-live: ${RAZORPAY_ALLOW_LIVE:false}
+      base-url: https://api.razorpay.com/v1
+  maps:
+    osrm-base-url: ${OSRM_BASE_URL:https://router.project-osrm.org}
+    nominatim-base-url: ${NOMINATIM_BASE_URL:https://nominatim.openstreetmap.org}
+    # Place search (typo-tolerant, search-as-you-type; OpenStreetMap data). Nominatim is the fallback.
+    photon-base-url: ${PHOTON_BASE_URL:https://photon.komoot.io}
+    user-agent: CarpoolingApp-dev/0.1
+
+logging:
+  level:
+    com.carpooling: INFO

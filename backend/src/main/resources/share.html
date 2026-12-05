@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Live trip</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <style>
+    :root { --brand: #2563eb; --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --line: #e2e8f0;
+            --ok: #16a34a; --warn: #d97706; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0b1220; --card: #111a2e; --text: #e2e8f0; --muted: #94a3b8; --line: #243250; --brand: #60a5fa; }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+                 font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    #map { position: fixed; inset: 0; }
+    .card { position: fixed; left: 12px; right: 12px; bottom: 12px; max-width: 520px; margin: 0 auto; z-index: 1000;
+            background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, .15); }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #dbeafe; color: #1d4ed8; }
+    .badge.live { background: #dcfce7; color: var(--ok); }
+    .badge.ended { background: #f1f5f9; color: var(--muted); }
+    h1 { font-size: 17px; margin: 10px 0 2px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .car { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--brand) 8%, transparent); }
+    .plate { font-weight: 800; letter-spacing: .04em; }
+    .dot { width: 18px; height: 18px; border-radius: 50%; background: var(--brand); border: 3px solid #fff;
+           box-shadow: 0 0 0 6px color-mix(in srgb, var(--brand) 25%, transparent); }
+    .center { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; }
+  </style>
+</head>
+<body>
+<div id="map"></div>
+<div class="card" id="card" hidden>
+  <div class="row"><span class="badge" id="status">…</span><span class="muted" id="updated"></span></div>
+  <h1 id="route"></h1>
+  <div class="muted" id="times"></div>
+  <div class="car">
+    <div><strong id="driver"></strong> <span class="muted">is driving</span></div>
+    <div class="muted"><span id="vehicle"></span> · <span class="plate" id="plate"></span></div>
+  </div>
+  <div class="muted" style="margin-top:8px" id="sharedBy"></div>
+</div>
+<div class="center" id="message" hidden></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+  // The token is the last part of the address: /share/<token>
+  const token = location.pathname.split('/').filter(Boolean).pop();
+  const map = L.map('map', { zoomControl: false }).setView([12.97, 77.59], 7);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+  const carIcon = L.divIcon({ className: '', html: '<div class="dot"></div>', iconSize: [18, 18] });
+  let routeLine = null, car = null, fitted = false;
+
+  const time = iso => iso ? new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+  const ago = iso => {
+    const s = Math.round((Date.now() - new Date(iso)) / 1000);
+    return s < 60 ? 'updated just now' : 'updated ' + Math.round(s / 60) + ' min ago';
+  };
+  const show = (id, text) => { document.getElementById(id).textContent = text || ''; };
+
+  function message(text) {
+    document.getElementById('card').hidden = true;
+    const m = document.getElementById('message');
+    m.hidden = false;
+    m.innerHTML = '<div class="card" style="position:static"><h1>' + text + '</h1></div>';
+  }
+
+  async function refresh() {
+    let v;
+    try {
+      const res = await fetch('/api/v1/public/share/' + encodeURIComponent(token), { cache: 'no-store' });
+      if (res.status === 404) { message('This link has stopped working.'); return false; }
+      if (!res.ok) return true;
+      v = await res.json();
+    } catch (e) { return true; } // network blip: try again later
+    if (v.status === 'ENDED') { message('This trip has ended. Thank you for travelling safely.'); return false; }
+
+    document.getElementById('card').hidden = false;
+    const live = v.status === 'ON_THE_WAY';
+    const badge = document.getElementById('status');
+    badge.textContent = live ? 'On the way' : 'Not started yet';
+    badge.className = 'badge' + (live ? ' live' : '');
+    show('route', v.from + ' → ' + v.to);
+    show('times', 'Leaves ' + time(v.departureAt) + (v.estimatedArrivalAt ? ' · arrives about ' + time(v.estimatedArrivalAt) : ''));
+    show('driver', v.driverName);
+    show('vehicle', v.vehicle);
+    show('plate', v.registration);
+    show('sharedBy', v.sharedBy ? 'Shared by ' + v.sharedBy : '');
+    show('updated', v.location ? ago(v.location.updatedAt) : (live ? 'waiting for the driver\'s location…' : ''));
+
+    if (!routeLine && v.route && v.route.length > 1) {
+      routeLine = L.polyline(v.route, { color: getComputedStyle(document.documentElement).getPropertyValue('--brand') || '#2563eb', weight: 5 }).addTo(map);
+    }
+    if (v.location) {
+      const p = [v.location.lat, v.location.lng];
+      if (!car) car = L.marker(p, { icon: carIcon }).addTo(map); else car.setLatLng(p);
+      if (!fitted) { map.setView(p, 14); fitted = true; }
+    } else if (!fitted && routeLine) {
+      map.fitBounds(routeLine.getBounds(), { padding: [30, 30] }); fitted = true;
+    }
+    return true;
+  }
+
+  (async function loop() {
+    if (await refresh()) setTimeout(loop, 10000);
+  })();
+</script>
+</body>
+</html>
