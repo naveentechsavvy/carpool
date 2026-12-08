@@ -256,7 +256,7 @@ A bike or scooter owner shares the **one back seat** of their daily ride. It wor
   subscriptions, payout history, plan settings; *Give free subscription* on a driver's page
 
 ### Design and quality
-- ✅ PRAVASA brand (by PRAVASA MARGA): deep navy `#1E3A8A`, journey-gold accent `#D4A23A`, light background, Plus Jakarta Sans,
+- ✅ PRAVASA brand (*Travel Together. Go Further.*): deep navy `#1E3A8A`, journey-gold accent `#D4A23A`, warm ivory background, Plus Jakarta Sans,
   light cards with 16px corners; dark mode follows the phone setting
 - ✅ About page (how it works, safety, payments, version, licences)
 - ✅ Works on phones; on a desktop browser it shows as a phone-width column

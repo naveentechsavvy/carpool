@@ -3,17 +3,18 @@ import 'package:flutter/material.dart';
 /// Branding lives here only. Change the name, colours or font in this one file;
 /// every screen reads them through the theme.
 ///
-/// Brand: PRAVASA, by PRAVASA MARGA (Shared Mobility) - premium, trustworthy, modern.
+/// Brand: PRAVASA (Shared Mobility) - premium, trustworthy, modern.
 /// Deep navy with a warm gold accent, taken from the logo (branding/logo.svg).
 class BrandConfig {
   BrandConfig._();
 
-  /// The app's name: what riders and drivers see everywhere in the app.
+  /// The brand and app name, used everywhere (app, admin console, legal lines).
   static const String appName = 'PRAVASA';
 
-  /// The company / platform identity behind the app (About screen, legal lines, admin console).
-  static const String companyName = 'PRAVASA MARGA';
-  static const String tagline = 'Journeys Connect Us';
+  /// Business category, shown under the name on the About screen.
+  static const String category = 'Shared Mobility';
+
+  static const String tagline = 'Travel Together. Go Further.';
 
   /// Brand font (bundled in assets/fonts, see pubspec.yaml).
   static const String fontFamily = 'PlusJakartaSans';

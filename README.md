@@ -1,6 +1,6 @@
 # PRAVASA
 
-*Journeys Connect Us* · Shared Mobility · by **PRAVASA MARGA**
+*Travel Together. Go Further.* · Shared Mobility
 
 A complete carpooling platform. **Drivers** publish the trips they are already making and offer their
 empty seats. **Passengers** search for a driver going their way, request a seat and share the travel
@@ -314,7 +314,8 @@ There are no ready-made user accounts: **sign up** once, then log in with the ph
 2. Enter any 10-digit number starting with 6–9 (it doesn't need to be a real phone), e.g. `9000000201`.
 3. Tap **Send code**. No SMS is sent while `CARPOOL_OTP_PROVIDER=dev`; the code is printed in Terminal 1:
    ```powershell
-   # if the backend's output goes to a file instead, e.g. backendun.log:
+   # if the backend's output goes to a file instead, e.g. backend
+un.log:
    Select-String -Path .\backend\run.log -Pattern "DEV OTP" | Select-Object -Last 1
    ```
    `[DEV OTP] REGISTER code for +91******0201 is 477123 (valid 5 min)`. Use the **newest** code; each
@@ -681,15 +682,14 @@ The app runs fully without these.
 
 ## 13. Branding
 
-The app is **PRAVASA**, the name riders and drivers see everywhere. **PRAVASA MARGA** is the company and
-platform identity: the About screen ("A PRAVASA MARGA platform"), legal/© lines and the admin console.
-Tagline *Journeys Connect Us*; Shared Mobility, premium, trustworthy and modern. Deep navy `#1E3A8A`, journey-gold accent `#D4A23A`,
+The brand and app name is **PRAVASA** everywhere (app, admin console, © lines). Category: **Shared Mobility**.
+Tagline *Travel Together. Go Further.*; premium, trustworthy and modern. Deep navy `#1E3A8A`, journey-gold accent `#D4A23A`,
 warm ivory page background `#FBF8F1` (matching the logo tile) with white cards and warm borders `#E9E2D3`,
 Plus Jakarta Sans font. The tagline shows next to the logo on the welcome, log-in and sign-up screens.
 
 | What | File |
 |---|---|
-| Logo source (asphalt roads drawn as the letters P and M on ivory, crossing once, with a car on the P) | `branding/logo.svg`, rendered to `branding/logo.png` |
+| Logo source (an asphalt road drawn as the letter P on ivory, with gold edges and a car driving up it) | `branding/logo.svg`, rendered to `branding/logo.png` |
 | App name, tagline, colours, font (mobile) | `mobile/lib/core/theme/brand_config.dart` |
 | Shapes, buttons, inputs, cards (mobile) | `mobile/lib/core/theme/app_theme.dart` |
 | Colours and design tokens (admin, light + dark) | `admin/src/styles/_brand.scss` |
