@@ -19,7 +19,11 @@ import java.util.UUID;
 public class Vehicle {
 
     /** BIKE covers bikes and scooters: always 2 seats (the rider + 1 passenger). */
+    /** BIKE is the two-wheeler type (bike or scooter); every other type is a four-wheeler. */
     public enum Type { HATCHBACK, SEDAN, SUV, MUV, VAN, OTHER, BIKE }
+
+    /** How the vehicle is powered. FUEL covers petrol, diesel and CNG. */
+    public enum PowerType { ELECTRIC, FUEL }
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -49,6 +53,10 @@ public class Vehicle {
 
     @Column(name = "seat_capacity", nullable = false)
     private short seatCapacity;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "power_type", nullable = false, length = 10)
+    private PowerType powerType = PowerType.FUEL;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "verification_status", nullable = false, length = 16)
@@ -97,6 +105,8 @@ public class Vehicle {
     public void setRegistrationNumber(String registrationNumber) { this.registrationNumber = registrationNumber; }
     public short getSeatCapacity() { return seatCapacity; }
     public void setSeatCapacity(short seatCapacity) { this.seatCapacity = seatCapacity; }
+    public PowerType getPowerType() { return powerType; }
+    public void setPowerType(PowerType powerType) { this.powerType = powerType; }
     public VerificationStatus getVerificationStatus() { return verificationStatus; }
     public void setVerificationStatus(VerificationStatus verificationStatus) { this.verificationStatus = verificationStatus; }
     public String getRejectionReason() { return rejectionReason; }

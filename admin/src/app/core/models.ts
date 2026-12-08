@@ -78,6 +78,9 @@ export interface VehicleDocument {
   sizeBytes: number;
   uploadedAt: string;
   contentUrl: string;
+  /** PHOTO only: plate text the app read from the photo, and the server's comparison with the number. */
+  plateRead?: string;
+  plateCheck?: 'MATCHED' | 'MISMATCH' | 'NOT_CHECKED';
 }
 
 export interface Vehicle {
@@ -89,6 +92,8 @@ export interface Vehicle {
   manufactureYear?: number;
   registrationNumber: string;
   seatCapacity: number;
+  /** ELECTRIC or FUEL (petrol, diesel, CNG). */
+  powerType: 'ELECTRIC' | 'FUEL';
   verificationStatus: string;
   verified: boolean;
   rejectionReason?: string;

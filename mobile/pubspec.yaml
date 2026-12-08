@@ -51,6 +51,7 @@ dependencies:
   razorpay_flutter: ^1.4.7
   share_plus: ^13.3.1
   shared_preferences: ^2.5.6
+  google_mlkit_text_recognition: ^1.0.3
 dev_dependencies:
   flutter_test:
     sdk: flutter

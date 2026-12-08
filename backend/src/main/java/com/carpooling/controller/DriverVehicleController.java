@@ -101,8 +101,9 @@ public class DriverVehicleController {
     @ResponseStatus(HttpStatus.CREATED)
     public VehicleDtos.DocumentResponse upload(@CurrentUserId UUID me, @PathVariable UUID vehicleId,
                                                @RequestParam VehicleDocument.Type type,
-                                               @RequestPart("file") MultipartFile file) {
-        return vehicles.uploadDocument(me, vehicleId, type, file);
+                                               @RequestPart("file") MultipartFile file,
+                                               @RequestParam(required = false) String plateRead) {
+        return vehicles.uploadDocument(me, vehicleId, type, file, plateRead);
     }
 
     @GetMapping("/api/v1/vehicles/{vehicleId}/documents/{documentId}/content")

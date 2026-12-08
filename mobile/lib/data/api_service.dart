@@ -154,9 +154,11 @@ class ApiService {
 
   Future<void> removeVehicle(String id) => client.delete('/api/v1/vehicles/$id');
 
-  Future<void> uploadVehicleDocument(String vehicleId, String type, XFile file) async {
+  /// For a PHOTO, [plateRead] is the number plate text the app read from it (null if it could not check).
+  Future<void> uploadVehicleDocument(String vehicleId, String type, XFile file, {String? plateRead}) async {
     final form = FormData.fromMap({'file': await _multipart(file)});
-    await client.dio.post('/api/v1/vehicles/$vehicleId/documents', data: form, queryParameters: {'type': type});
+    await client.dio.post('/api/v1/vehicles/$vehicleId/documents',
+        data: form, queryParameters: {'type': type, 'plateRead': ?plateRead});
   }
 
   // ---------------------------------------------------------------- trips

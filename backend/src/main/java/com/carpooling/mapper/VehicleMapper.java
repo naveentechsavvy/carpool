@@ -15,14 +15,16 @@ public final class VehicleMapper {
 
     public static VehicleDtos.VehicleResponse toResponse(Vehicle v, List<VehicleDocument> docs) {
         return new VehicleDtos.VehicleResponse(v.getId(), v.getVehicleType(), v.getMake(), v.getModel(), v.getColor(),
-                v.getManufactureYear(), v.getRegistrationNumber(), v.getSeatCapacity(), v.getVerificationStatus(),
+                v.getManufactureYear(), v.getRegistrationNumber(), v.getSeatCapacity(), v.getPowerType(),
+                v.getVerificationStatus(),
                 v.getVerificationStatus() == VerificationStatus.APPROVED, v.getRejectionReason(), v.isActive(),
                 docs.stream().map(d -> document(v, d)).toList());
     }
 
     public static VehicleDtos.DocumentResponse document(Vehicle v, VehicleDocument d) {
         return new VehicleDtos.DocumentResponse(d.getId(), d.getDocumentType(), d.getContentType(), d.getSizeBytes(),
-                d.getCreatedAt(), "/api/v1/vehicles/" + v.getId() + "/documents/" + d.getId() + "/content");
+                d.getCreatedAt(), "/api/v1/vehicles/" + v.getId() + "/documents/" + d.getId() + "/content",
+                d.getPlateRead(), d.getPlateCheck());
     }
 
     /** Shown on trips. The registration number is masked unless {@code showRegistration}. */
@@ -32,7 +34,7 @@ public final class VehicleMapper {
         }
         return new VehicleDtos.VehicleSummary(v.getId(), v.getVehicleType(), v.getMake(), v.getModel(), v.getColor(),
                 showRegistration ? v.getRegistrationNumber() : mask(v.getRegistrationNumber()), v.getSeatCapacity(),
-                v.getVerificationStatus() == VerificationStatus.APPROVED);
+                v.getPowerType(), v.getVerificationStatus() == VerificationStatus.APPROVED);
     }
 
     public static VehicleDtos.DriverVerificationResponse verification(DriverVerification d) {

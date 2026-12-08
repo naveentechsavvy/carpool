@@ -244,6 +244,11 @@ public class AdminService {
             throw ApiException.conflict("REGISTRATION_DOCUMENT_MISSING",
                     "A vehicle registration document must be uploaded before approval");
         }
+        if (approve && !vehicleDocuments.existsByVehicleIdAndDocumentType(vehicleId,
+                com.carpooling.entity.VehicleDocument.Type.PHOTO)) {
+            throw ApiException.conflict("VEHICLE_PHOTO_MISSING",
+                    "A vehicle photo showing the number plate must be uploaded before approval");
+        }
         v.setVerificationStatus(approve ? VerificationStatus.APPROVED : VerificationStatus.REJECTED);
         v.setRejectionReason(approve ? null : reason);
         v.setReviewedBy(adminId);

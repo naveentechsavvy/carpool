@@ -51,8 +51,14 @@ each other afterwards.
 
 ### For drivers
 - ✅ **Register as a driver:** upload a driving-licence photo with number and expiry date
-- ✅ **Vehicles:** add make, model, colour, year, registration number, seats; upload documents
-  (registration certificate, insurance, pollution certificate, photo)
+- ✅ **Vehicles:** **two-wheeler or four-wheeler** (four-wheelers pick a body type), **fuel or electric**, make,
+  model, colour, year, registration number, seats; upload documents (registration certificate, insurance,
+  pollution certificate)
+- ✅ **Vehicle photo with number plate (required):** on Android/iOS, Google ML Kit reads the plate on the phone
+  and **Save is blocked unless it matches** the typed registration number (spacing, the IND mark and look-alike
+  characters such as O/0 and B/8 are tolerated). The backend re-checks what the app read and stores
+  *matched / does not match / not checked*; in the browser there is no automatic check. Changing the
+  registration number asks for a new photo
 - ✅ Seats offered are limited to the vehicle's seats minus the driver, with an explanation and a **Fix** link
   when the limit is reached
 - ✅ Publishing trips is allowed only after an admin approves the licence **and** a vehicle
@@ -217,7 +223,7 @@ A bike or scooter owner shares the **one back seat** of their daily ride. It wor
 
 | | Bike pooling |
 |---|---|
-| Vehicle | Add a **Bike / scooter** in My vehicles (rider + 1 passenger), RC photo checked by the team |
+| Vehicle | Add a **Two-wheeler** in My vehicles (rider + 1 passenger), fuel or electric, with a number-plate photo; RC checked by the team |
 | Licence | Must cover **two-wheelers**. Choose *Car / Bike / Both* when uploading, or tap **Add** on the licence screen; the team approves bikes separately |
 | Seats | Always **1** passenger |
 | Distance and price | Up to **60 km**, at most about **₹3 per km** (cost-sharing, not a bike taxi). Admin settings |
@@ -241,14 +247,16 @@ A bike or scooter owner shares the **one back seat** of their daily ride. It wor
 - ✅ Dashboard: "needs attention" (SOS, pending licences, vehicles, women IDs, open reports) and
   platform numbers, with charts for 7/30/90 days (and a table view)
 - ✅ Users: search, filter, details, **suspend / reactivate**
-- ✅ Driver-licence and vehicle verification queues: view documents securely, approve / reject with a reason
+- ✅ Driver-licence and vehicle verification queues: view documents securely, approve / reject with a reason.
+  Vehicles show the **photo next to the registration number** with the automatic plate-check result; approval
+  needs the RC **and** the photo
 - ✅ Trips (cancel with reason; passengers notified and refunded), bookings, payments (retry refunds),
   reports & complaints, SOS alerts (auto-refresh), platform activity log
 - ✅ **Plans & payouts:** money due to each driver with their UPI ID, *Mark paid* with the UPI reference,
   subscriptions, payout history, plan settings; *Give free subscription* on a driver's page
 
 ### Design and quality
-- ✅ "Fresh Commute" theme: blue `#2563EB`, yellow accent `#FACC15`, light background, Plus Jakarta Sans,
+- ✅ PRAVASA brand (by PRAVASA MARGA): deep navy `#1E3A8A`, journey-gold accent `#D4A23A`, light background, Plus Jakarta Sans,
   light cards with 16px corners; dark mode follows the phone setting
 - ✅ About page (how it works, safety, payments, version, licences)
 - ✅ Works on phones; on a desktop browser it shows as a phone-width column

@@ -80,12 +80,16 @@ Anyone can be a passenger right away. To **offer** rides, the team must check yo
 | Step | Where | What |
 |---|---|---|
 | 1 | Profile → **Driving licence** | Licence number, expiry date and a photo of the licence |
-| 2 | Profile → **My vehicles** → Add vehicle | Make, model, colour, year, registration number, **seats (including you)**, and a photo of the RC |
+| 2 | Profile → **My vehicles** → Add vehicle | **Two-wheeler or four-wheeler**, **fuel or electric**, make, model, colour, year, registration number, **seats (including you)**, a **photo of the vehicle showing its number plate**, and a photo of the RC |
 | 3 | Admin portal | The team **approves** the licence and the vehicle |
 | ✅ | | You get a **✔ Verified driver** badge and can publish rides |
 
 > Nobody is shown as "verified" until the team has really approved their documents.
 > If you change a vehicle's registration, model or seats later, it's checked again.
+>
+> **Number-plate check:** in the phone app, the plate in your photo is read automatically and must match the
+> registration number you typed, or the vehicle can't be saved. Take the photo close, in good light, with the
+> whole plate in view. The team also compares the photo with the number before approving.
 
 ---
 
@@ -231,7 +235,7 @@ A bike or scooter owner shares the **one back seat** of their daily ride. It wor
 
 | | Bike pooling |
 |---|---|
-| Vehicle | Add a **Bike / scooter** in My vehicles (rider + 1 passenger), RC photo checked by the team |
+| Vehicle | Add a **Two-wheeler** in My vehicles (rider + 1 passenger), with a number-plate photo; RC checked by the team |
 | Licence | Must cover **two-wheelers**. Choose *Car / Bike / Both* when uploading, or tap **Add** on the licence screen; the team approves bikes separately |
 | Seats | Always **1** passenger |
 | Distance and price | Up to **60 km**, at most about **₹3 per km** (cost-sharing, not a bike taxi). Admin settings |
@@ -345,7 +349,7 @@ A website for your team (log in with the admin account).
 | **Dashboard** | "Needs attention" (SOS, pending licences, vehicles, women IDs, reports), platform numbers, charts and a Recent activity tab |
 | **Users** | Search people, see details, **suspend** or reactivate accounts |
 | **Driver verification** | View the licence photo → **Approve** or **Reject** with a reason |
-| **Vehicle verification** | View vehicle documents → **Approve** or **Reject** |
+| **Vehicle verification** | See the vehicle photo next to the registration number, with the automatic plate check (✓ matched / ✗ does not match / not checked) → view documents → **Approve** or **Reject** |
 | **Women verification** | View the ID → **Verify**, **Reject** or **Revoke** |
 | **Trips / Bookings / Payments** | See everything; cancel a trip (passengers refunded); retry a failed refund |
 | **Plans & payouts** | Who is owed money and their UPI ID → send it, type the UPI reference, **Mark paid**. Also: subscriptions, payout history, and the plan settings (free rides, commission %, prices). A driver's page has **Give free subscription** |

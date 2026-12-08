@@ -28,22 +28,27 @@ public final class VehicleDtos {
             @Min(1980) @Max(2100) Short manufactureYear,
             @NotBlank @Pattern(regexp = "^[A-Za-z0-9 -]{4,16}$", message = "Enter a valid registration number")
             String registrationNumber,
-            @NotNull @Min(2) @Max(12) Short seatCapacity) {
+            @NotNull @Min(2) @Max(12) Short seatCapacity,
+            /** ELECTRIC or FUEL; FUEL when left out. */
+            Vehicle.PowerType powerType) {
     }
 
+    /** plateRead/plateCheck are only set for PHOTO documents. */
     public record DocumentResponse(UUID id, VehicleDocument.Type documentType, String contentType, long sizeBytes,
-                                   Instant uploadedAt, String contentUrl) {
+                                   Instant uploadedAt, String contentUrl, String plateRead,
+                                   VehicleDocument.PlateCheck plateCheck) {
     }
 
     public record VehicleResponse(UUID id, Vehicle.Type vehicleType, String make, String model, String color,
                                   Short manufactureYear, String registrationNumber, short seatCapacity,
-                                  VerificationStatus verificationStatus, boolean verified, String rejectionReason,
+                                  Vehicle.PowerType powerType, VerificationStatus verificationStatus, boolean verified, String rejectionReason,
                                   boolean active, List<DocumentResponse> documents) {
     }
 
     /** Vehicle as shown to passengers. Full registration number only for confirmed passengers. */
     public record VehicleSummary(UUID id, Vehicle.Type vehicleType, String make, String model, String color,
-                                 String registrationNumber, short seatCapacity, boolean verified) {
+                                 String registrationNumber, short seatCapacity, Vehicle.PowerType powerType,
+                                 boolean verified) {
     }
 
     public record DriverVerificationResponse(UUID id, String licenceNumber, LocalDate licenceExpiry,

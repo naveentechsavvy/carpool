@@ -219,20 +219,25 @@ class EmergencyContact {
 }
 
 class VehicleDocument {
-  VehicleDocument(this.id, this.documentType, this.contentType, this.uploadedAt);
+  VehicleDocument(this.id, this.documentType, this.contentType, this.uploadedAt, this.plateRead, this.plateCheck);
 
   final String id;
   final String documentType;
   final String contentType;
   final DateTime? uploadedAt;
 
-  factory VehicleDocument.fromJson(Map<String, dynamic> j) => VehicleDocument(
-      j['id'] as String, j['documentType'] as String, j['contentType'] as String, _date(j['uploadedAt']));
+  /// PHOTO only: plate text read from the photo, and MATCHED / MISMATCH / NOT_CHECKED.
+  final String? plateRead;
+  final String? plateCheck;
+
+  factory VehicleDocument.fromJson(Map<String, dynamic> j) => VehicleDocument(j['id'] as String,
+      j['documentType'] as String, j['contentType'] as String, _date(j['uploadedAt']), j['plateRead'] as String?,
+      j['plateCheck'] as String?);
 }
 
 class Vehicle {
   Vehicle(this.id, this.vehicleType, this.make, this.model, this.color, this.manufactureYear, this.registrationNumber,
-      this.seatCapacity, this.verificationStatus, this.verified, this.rejectionReason, this.documents);
+      this.seatCapacity, this.verificationStatus, this.verified, this.rejectionReason, this.documents, this.powerType);
 
   final String id;
   final String vehicleType;
@@ -247,8 +252,13 @@ class Vehicle {
   final String? rejectionReason;
   final List<VehicleDocument> documents;
 
+  /// ELECTRIC or FUEL (petrol, diesel, CNG).
+  final String powerType;
+
   String get title => '$make $model';
   bool get isBike => vehicleType == 'BIKE';
+  bool get isElectric => powerType == 'ELECTRIC';
+  VehicleDocument? get photo => documents.where((d) => d.documentType == 'PHOTO').firstOrNull;
 
   factory Vehicle.fromJson(Map<String, dynamic> j) => Vehicle(
       j['id'] as String,
@@ -262,7 +272,8 @@ class Vehicle {
       j['verificationStatus'] as String,
       j['verified'] == true,
       j['rejectionReason'] as String?,
-      _list(j['documents'], VehicleDocument.fromJson));
+      _list(j['documents'], VehicleDocument.fromJson),
+      j['powerType'] as String? ?? 'FUEL');
 }
 
 class VehicleSummary {

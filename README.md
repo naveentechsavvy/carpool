@@ -1,4 +1,6 @@
-# Carpooling App
+# PRAVASA
+
+*Journeys Connect Us* · Shared Mobility · by **PRAVASA MARGA**
 
 A complete carpooling platform. **Drivers** publish the trips they are already making and offer their
 empty seats. **Passengers** search for a driver going their way, request a seat and share the travel
@@ -6,14 +8,13 @@ cost. An **admin dashboard** lets the platform team verify drivers, moderate use
 A **women-only section** lets verified women offer and book rides with women only.
 
 **Main features:** phone sign-up with OTP (and optional verified email login) · driver and vehicle
-verification · offer rides with stops · route-based search (also by place name) · **ride requests**:
+verification (two-/four-wheeler, fuel/electric, **vehicle photo with automatic number-plate check**) · offer rides with stops · route-based search (also by place name) · **ride requests**:
 passengers post a need and drivers invite them · bookings without overbooking · real-time chat ·
 notifications · payments by UPI/card through Razorpay · ratings · SOS and safety tools · women-only rides ·
 spelling-tolerant place search · admin dashboard. A plain-language tour is in
 [documentation/HOW_IT_WORKS.md](documentation/HOW_IT_WORKS.md).
 
-> "Carpooling App" is a temporary name. The name, colours and font are set in a few files
-> (see [Branding](#13-branding)).
+> The brand name, logo, colours and font are set in a few files (see [Branding](#13-branding)).
 
 | Part | What it is | Folder |
 |---|---|---|
@@ -57,6 +58,7 @@ spelling-tolerant place search · admin dashboard. A plain-language tour is in
 | **Dio** | Sends HTTP requests from the app | Refreshes an expired login automatically |
 | **flutter_secure_storage** | Keeps login tokens on the phone | Uses the phone's secure keystore |
 | **flutter_map + OpenStreetMap** | Maps in the app | Free and open, no API key or billing |
+| **Google ML Kit text recognition** | Reads the number plate in a vehicle photo and checks it against the typed registration number | Free, runs on the phone (works offline, photo never leaves the device for this); Android and iOS only |
 | **Plus Jakarta Sans** | Font used in the app and the dashboard | Modern and very readable; bundled in the app so it works offline |
 | **Java 21** | Language of the backend | Long-term-support version: stable, fast and widely known |
 | **Spring Boot 4** | Backend framework | The standard for Java servers; security, database, validation and WebSocket built in |
@@ -150,16 +152,16 @@ carpooling-app/
 | Git | any recent | Getting the code | https://git-scm.com |
 | Docker Desktop | 4.x (Compose v2+) | Database, Valkey, MinIO | https://www.docker.com/products/docker-desktop |
 | Java JDK | **21** | Backend | https://adoptium.net (Temurin 21) |
-| Maven | 3.9+ | Backend build | https://maven.apache.org/download.cgi |
-| Node.js | 20.19+, 22 or 24 (npm included) | Admin dashboard | https://nodejs.org |
+| Maven | 3.9+ (optional) | Backend build | Not needed: the backend includes the Maven wrapper (`mvnw` / `mvnw.cmd`), which downloads Maven 3.9.11 the first time |
+| Node.js | **22.22.3+, 24.15+ or 26+** (npm included) | Admin dashboard (Angular refuses older versions) | https://nodejs.org |
 | Flutter SDK | 3.44+ (Dart 3.12+) | Mobile app | https://docs.flutter.dev/get-started/install |
 | Google Chrome or Microsoft Edge | latest | Running the mobile app in a browser | already on most PCs |
 | Android Studio | latest | Android emulator / building the APK | https://developer.android.com/studio |
-| Xcode (macOS only) | latest | iOS builds | Mac App Store |
+| Xcode (macOS only) | latest | iOS builds (the app needs **iOS 15.5+**, required by ML Kit) | Mac App Store |
 
 Check that everything is installed:
 ```powershell
-git --version; docker --version; docker compose version; java -version; mvn -v; node -v; flutter --version
+git --version; docker --version; docker compose version; java -version; node -v; flutter --version
 flutter doctor
 ```
 You do **not** install PostgreSQL, Valkey or MinIO yourself (Docker runs them), and you do not need a
@@ -248,8 +250,9 @@ cd mobile; flutter pub get;  cd ..
 **Terminal 1: Backend** (start first; wait for `Started CarpoolingApplication`)
 ```powershell
 cd backend
-mvn spring-boot:run
+.\mvnw.cmd spring-boot:run        # macOS/Linux: ./mvnw spring-boot:run  (or mvn spring-boot:run if Maven is installed)
 ```
+`JAVA_HOME` must point to **JDK 21** (`java -version` alone is not enough: Maven uses `JAVA_HOME`).
 | URL | What |
 |---|---|
 | http://localhost:8081/actuator/health | Should show `{"status":"UP"}` |
@@ -278,16 +281,88 @@ Type the number:
 
 Keys in the `flutter run` window: **`R`** restart the app · **`r`** quick reload · **`q`** quit.
 
-**Logins**
-- **Admin dashboard:** `CARPOOL_ADMIN_PHONE` / `CARPOOL_ADMIN_PASSWORD` from `infrastructure/.env`.
-  To see them: `Select-String -Path .\infrastructure\.env -Pattern "CARPOOL_ADMIN_"`
-- **App sign-up codes (OTP):** while `CARPOOL_OTP_PROVIDER=dev`, no SMS is sent. The 6-digit code
-  is printed in **Terminal 1**, e.g. `[DEV OTP] REGISTER code for +91******3210 is 482913`.
-  Any 10-digit number starting with 6–9 works for testing (it does not need to be a real phone).
-- **Email codes:** while `CARPOOL_EMAIL_PROVIDER=dev`, no email is sent either. Codes appear in
-  **Terminal 1**, e.g. `[DEV EMAIL] VERIFY_EMAIL code for g*****m@gmail.com is 482913`.
-- **Suggested test accounts:** `9000000201` (woman driver), `9000000202` (woman passenger),
-  `9000000203` (man). Avoid the admin number. Pick **Female** at sign-up for the women accounts.
+### Logging in
+
+There are three kinds of login: the **admin** (platform team), **app users** (drivers and passengers)
+and **developers** calling the API directly. Nothing below is a real secret for production: in local
+development no SMS or email is sent, and codes are printed in the backend window instead.
+
+#### Admin: dashboard at http://localhost:4300
+
+| Field | Value |
+|---|---|
+| Mobile number | `CARPOOL_ADMIN_PHONE` in `infrastructure/.env` (default **`+919000000000`**) |
+| Password | `CARPOOL_ADMIN_PASSWORD` in `infrastructure/.env` (random, made by `init-env.ps1`) |
+
+See your values:
+```powershell
+Select-String -Path .\infrastructure\.env -Pattern "CARPOOL_ADMIN_"
+```
+- The admin account is created automatically the **first time the backend starts** (the password must
+  be 12+ characters). Changing the password in `.env` later does **not** change the existing account. To
+  reset it, open the mobile app → *Log in* → **Forgot password?** with the admin number (the code is in
+  Terminal 1), or reset the database (section 14).
+- Use the admin number only for the dashboard; sign up separate numbers for app testing.
+- 8 wrong passwords lock that number for 15 minutes.
+- The real password is never written in this README: `.env` is ignored by Git, and each machine has its own.
+
+#### App users: mobile app at http://localhost:5000 (or the phone app)
+
+There are no ready-made user accounts: **sign up** once, then log in with the phone number and password.
+
+1. Welcome screen → *Next* → **Create an account**.
+2. Enter any 10-digit number starting with 6–9 (it doesn't need to be a real phone), e.g. `9000000201`.
+3. Tap **Send code**. No SMS is sent while `CARPOOL_OTP_PROVIDER=dev`; the code is printed in Terminal 1:
+   ```powershell
+   # if the backend's output goes to a file instead, e.g. backendun.log:
+   Select-String -Path .\backend\run.log -Pattern "DEV OTP" | Select-Object -Last 1
+   ```
+   `[DEV OTP] REGISTER code for +91******0201 is 477123 (valid 5 min)`. Use the **newest** code; each
+   *Send code* makes a new one, and the example codes in this README never work.
+4. Enter the code, your name and a password (8+ characters with letters and a number) → done.
+5. Next time: **Log in** with `9000000201` (with or without `+91`) and that password.
+   Forgot it? *Forgot password?* sends a reset code the same way.
+
+| Suggested test account | Use it as | At sign-up |
+|---|---|---|
+| `9000000201` | Driver (woman) | Gender **Female** |
+| `9000000202` | Passenger (woman) | Gender **Female** |
+| `9000000203` | Passenger / driver (man) | Gender **Male** |
+
+Use a normal window for one account and an **incognito/InPrivate** window for another: each window keeps
+its own login. **Email codes** (verify email, log in by email) work the same way: look for `[DEV EMAIL]`.
+
+To make an account a driver: Profile → *Driving licence* → submit, and *My vehicles* → add a vehicle
+with its photo and RC; then approve both in the admin dashboard (section 8).
+
+#### Developers: the API (Swagger, Postman, curl)
+
+The API is at http://localhost:8081. Most endpoints need a **Bearer token**, which you get by logging in
+as any user (or the admin, for `/api/v1/admin/**`).
+
+**Swagger UI** (http://localhost:8081/swagger-ui.html):
+1. Open **POST /api/v1/auth/login** → *Try it out* → body
+   `{"phone": "+919000000201", "password": "your-password"}` → *Execute*.
+2. Copy `accessToken` from the response.
+3. Click **Authorize** (top right) → paste the token → *Authorize*. All requests now send it.
+
+**curl / PowerShell:**
+```powershell
+$login = Invoke-RestMethod -Method Post -Uri http://localhost:8081/api/v1/auth/login `
+  -ContentType 'application/json' -Body '{"phone":"+919000000201","password":"your-password"}'
+$h = @{ Authorization = "Bearer $($login.accessToken)" }
+(Invoke-RestMethod -Uri http://localhost:8081/api/v1/vehicles -Headers $h) | Format-Table   # e.g. my vehicles
+```
+**Postman:** Import → Link → `http://localhost:8081/v3/api-docs`, then set *Authorization → Bearer Token*.
+
+- Access tokens last **15 minutes**; get a new one with **POST /api/v1/auth/refresh**
+  (`{"refreshToken": "..."}`) or simply log in again.
+- New user accounts are created with **POST /api/v1/auth/otp/send** (`{"phone": "...", "purpose": "REGISTER"}`)
+  then **POST /api/v1/auth/register** with the code from Terminal 1.
+- Database access (read-only checks): `docker exec -it carpool-postgres psql -U carpool_app -d carpooling_db`
+  (tables are in the `carpool` schema; password `CARPOOL_DB_PASSWORD` in `.env`).
+- MinIO (uploaded photos and documents): http://localhost:9011, login `CARPOOL_MINIO_ROOT_USER` /
+  `CARPOOL_MINIO_ROOT_PASSWORD` from `.env`.
 
 ---
 
@@ -338,14 +413,36 @@ Use two accounts at once: a **driver** in a normal browser window and a **passen
 
 1. **Sign up both accounts** (codes from Terminal 1).
 2. **Driver:** Profile → *Driving licence* → number, expiry date and any photo → *Submit*.
-3. **Driver:** Profile → *My vehicles* → *Add vehicle* → *Upload document* → **Registration certificate (RC)**.
-4. **Admin:** *Driver verification* → **Approve**; *Vehicle verification* → **Approve**.
+3. **Driver:** Profile → *My vehicles* → *Add vehicle* → choose **Four-wheeler** or **Two-wheeler**, **Fuel** or
+   **Electric**, fill in the details and **add a photo of the vehicle with its number plate** → *Save vehicle*.
+   Then *Upload document* → **Registration certificate (RC)**. (See *Vehicle photo and number-plate check* below.)
+4. **Admin:** *Driver verification* → **Approve**; *Vehicle verification* → compare the photo's number plate with
+   the registration number (the plate-check result is shown under the photo) → **Approve**.
 5. **Driver:** *Offer a ride* → start, optional stops, destination, time (1–2 hours ahead), seats, price → **Publish**.
 6. **Passenger:** *Find* → same start/destination (or points along the route), **the trip's date** → *Search rides* → open the trip → **Request a seat**.
 7. **Driver:** the request arrives live → open the trip → *Seat requests & passengers* → **Accept**.
 8. **Chat** from the booking or trip screen; messages appear instantly in the other window.
 9. **Driver:** *Start trip* (allowed from 2 hours before departure) → *Complete trip*.
 10. **Both:** open the booking → **Rate**. Check the admin dashboard for statistics and activity.
+
+### Vehicle photo and number-plate check
+
+Every vehicle needs a photo showing its **number plate**, and the plate must match the registration
+number the driver typed.
+
+| Where | What happens |
+|---|---|
+| **Android / iOS app** | After *Take photo* or *Choose from gallery*, **Google ML Kit** reads the plate on the phone. The app shows **"Number plate matches KA01AB1234"** (green) or a red message, and **Save is blocked until they match**. Spaces, dashes, the "IND" mark and common misreads (O/0, I/1, S/5, B/8, Z/2, G/6) are tolerated |
+| **Browser (testing)** | ML Kit cannot run in a browser, so there is no automatic check: the app says the plate will be checked by the team |
+| **Backend** | Compares what the app read with the registration number itself (it doesn't trust the app's answer) and stores **MATCHED**, **MISMATCH** or **NOT_CHECKED** with the photo. Editing the registration number re-checks it and asks for a new photo |
+| **Admin dashboard** | *Vehicle verification* shows the photo next to the number, with **✓ Plate matched**, **✗ Plate does not match** or **Not auto-checked**. A vehicle can't be approved without an RC document **and** a photo |
+
+Vehicles also record **Two-wheeler / Four-wheeler** (four-wheelers then pick a body type) and
+**Fuel** (petrol, diesel, CNG) or **Electric**. Vehicles added before this change count as Fuel and need a
+photo before they can be approved.
+
+To try the automatic check you need the app on a real phone or emulator (section 7); in the browser only
+the admin check applies.
 
 ### Try the women-only section
 
@@ -420,7 +517,7 @@ have a prepaid plan (₹99/month, ₹999/year). Passengers never pay a plan.
 
 ### Try bike pooling
 
-1. Rider: Profile → **My vehicles** → Add → type **Bike / scooter** (one passenger seat).
+1. Rider: Profile → **My vehicles** → Add → **Two-wheeler** (one passenger seat), Fuel or Electric, with a photo of the number plate.
 2. Rider: Profile → **Driver verification** → on the *Bike / scooter rides* row tap **Add** (or choose *Bike* / *Both* when uploading the licence).
 3. Admin portal → **Driver verification** → Pending → **Approve bike**; **Vehicle verification** → approve the bike.
 4. Rider: **Offer a ride** → pick the bike (seats fixed at 1), tick **I carry a spare helmet**, keep it under 60 km and about ₹3/km → Publish.
@@ -460,8 +557,8 @@ Changing the email makes it **Not verified** again. An unverified email can't be
 ## 9. Run the automated tests
 
 ```powershell
-cd backend;   mvn test                          # 39 tests (needs Docker running)
-cd ..\mobile; flutter analyze; flutter test     # static checks + 17 tests
+cd backend;   .\mvnw.cmd test                   # 45 tests (needs Docker running)
+cd ..\mobile; flutter analyze; flutter test     # static checks + 19 tests
 cd ..\admin;  npx ng test --watch=false         # 4 tests
 ```
 Backend tests start **temporary** PostGIS and Valkey containers on random ports and remove them
@@ -472,7 +569,8 @@ cancellations, blocking, chat privacy, SOS, reviews, payment signatures, upload 
 women-only rules (only admin-verified women can see, offer or book women-only rides), two-way
 matching (ride requests, invites, alerts and the 3-hour window), search by place name, automatic
 closing of never-started rides, email verification and email login, and place-search spelling,
-bus-stop wording and town matching, driver plans (free rides, commission, subscription, payouts), refer friends and bike pooling (two-wheeler approval, bike rules, filters, pickup code, plate check, bike plan).
+bus-stop wording and town matching, driver plans (free rides, commission, subscription, payouts), refer friends and bike pooling (two-wheeler approval, bike rules, filters, pickup code, plate check, bike plan),
+and the vehicle-photo number-plate matching (spacing, the IND mark and OCR look-alike characters).
 
 ---
 
@@ -555,12 +653,18 @@ The app runs fully without these.
 | Backend: Valkey `NOAUTH` / connection errors | `cd infrastructure; docker compose up -d`; check `CARPOOL_VALKEY_PASSWORD` |
 | App in browser: "Cannot reach the server" or a spinner that never stops | Backend not running, or not restarted after changing `.env`. The app must run on port **5000** |
 | Admin: "Cannot reach the server" | Backend not running, or `http://localhost:4300` missing from `CARPOOL_CORS_ORIGINS` |
-| Admin login fails | Use `CARPOOL_ADMIN_PHONE` / `CARPOOL_ADMIN_PASSWORD` from `.env` (copy-paste the password). 8 wrong tries lock that number for 15 minutes |
+| Admin login fails | Use `CARPOOL_ADMIN_PHONE` / `CARPOOL_ADMIN_PASSWORD` from `.env` (copy-paste the password). 8 wrong tries lock that number for 15 minutes. Changed the password in `.env` after the first start? See *Logging in* (section 6) |
 | `flutter run`: "No supported devices" | Open Chrome/Edge (web support is included) or start an Android emulator |
 | Phone: "Can't reach the server" | APK built **without** `--dart-define=API_BASE_URL=http://<computer-IP>:8081`, wrong or changed IP (check `ipconfig`), firewall rule missing (section 7), not on the same Wi-Fi, or backend not running |
 | Phone: works in the phone's browser but not the app | Rebuild the APK with the current IP and reinstall it |
-| "Code is incorrect" when signing up | Use the **newest** `[DEV OTP]` code from Terminal 1; codes expire after 5 minutes |
-| Driver cannot publish / "Publish" greyed out | Licence **and** vehicle must be approved in the admin dashboard; the vehicle needs an RC document |
+| "Code is incorrect" when signing up | Use the **newest** `[DEV OTP]` code from Terminal 1 (not the example codes in this README); codes expire after 5 minutes |
+| Driver cannot publish / "Publish" greyed out | Licence **and** vehicle must be approved in the admin dashboard; the vehicle needs an RC document **and** a photo with the number plate |
+| Add vehicle: "The number plate in the photo does not match" | Check the typed registration number; retake the photo closer, in good light, with the whole plate in view |
+| Admin: "A vehicle photo showing the number plate must be uploaded" | The owner hasn't added a photo: My vehicles → **Edit** → add the photo |
+| Mobile app in the browser shows a **blank white page** | A debug build from `flutter run` only works in the Chrome window Flutter opens. To use any browser tab, build it (`cd mobile; flutter build web`) and serve `mobile/build/web` on port 5000, or open the app from the window `flutter run` started |
+| Maven: `PKIX path building failed` / `unable to find valid certification path` | Antivirus or a company network is inspecting HTTPS. Tell Java to use the Windows certificate store: set `MAVEN_OPTS=-Djavax.net.ssl.trustStoreType=Windows-ROOT` |
+| `ng serve`: "requires a minimum Node.js version" | Update Node.js (section 4) |
+| Backend fails to build: wrong Java version | Set `JAVA_HOME` to JDK 21 and open a new terminal |
 | Search finds nothing | Pick the trip's **date** (a ride at 12:30 AM belongs to the **next** day; the app then lists rides on other days); the trip must be published and in the future; widen "Pickup within" |
 | A ride still shows "Not started" / stays upcoming | The driver didn't tap **Start trip**. It is closed automatically 6 hours after departure |
 | Can't offer more seats | Limited to the vehicle's seats minus the driver. Fix the seat count in **My vehicles** (the vehicle is re-checked by the admin) |
@@ -571,16 +675,21 @@ The app runs fully without these.
 | Pay button shows an error | Razorpay test keys are not set (section 11), or you are in the browser (payments need the phone app) |
 | Port 8081 / 4300 / 5000 already in use | Stop the other program, or change `CARPOOL_SERVER_PORT` / `admin/angular.json` / `mobile/web_dev_config.yaml` (and update `CARPOOL_CORS_ORIGINS`) |
 | Backend tests fail to start | Docker Desktop must be running |
+| Docker Desktop install: "Virtual Machine Platform" is not enabled | Run `wsl --install` in an administrator PowerShell and restart, or choose **All-users installation** in the Docker installer |
 
 ---
 
 ## 13. Branding
 
-The current theme is **"Fresh Commute"**: electric blue `#2563EB`, sunny-yellow accent `#FACC15`,
-light background `#F8FAFC`, Plus Jakarta Sans font.
+The app is **PRAVASA**, the name riders and drivers see everywhere. **PRAVASA MARGA** is the company and
+platform identity: the About screen ("A PRAVASA MARGA platform"), legal/© lines and the admin console.
+Tagline *Journeys Connect Us*; Shared Mobility, premium, trustworthy and modern. Deep navy `#1E3A8A`, journey-gold accent `#D4A23A`,
+warm ivory page background `#FBF8F1` (matching the logo tile) with white cards and warm borders `#E9E2D3`,
+Plus Jakarta Sans font. The tagline shows next to the logo on the welcome, log-in and sign-up screens.
 
 | What | File |
 |---|---|
+| Logo source (asphalt roads drawn as the letters P and M on ivory, crossing once, with a car on the P) | `branding/logo.svg`, rendered to `branding/logo.png` |
 | App name, tagline, colours, font (mobile) | `mobile/lib/core/theme/brand_config.dart` |
 | Shapes, buttons, inputs, cards (mobile) | `mobile/lib/core/theme/app_theme.dart` |
 | Colours and design tokens (admin, light + dark) | `admin/src/styles/_brand.scss` |
