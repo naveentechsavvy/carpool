@@ -885,7 +885,7 @@ class _AppearancePicker extends ConsumerWidget {
 
     /// A tiny picture of the screen in that mode (the "Same as phone" one is half light, half dark).
     Widget preview(ThemeMode m) {
-      const light = Color(0xFFF8FAFC), dark = Color(0xFF0F172A);
+      const light = BrandConfig.background, dark = Color(0xFF0F172A);
       Widget half(Color bg, Color bar) => Expanded(
             child: Container(
               color: bg,
@@ -905,7 +905,7 @@ class _AppearancePicker extends ConsumerWidget {
           height: 44,
           decoration: BoxDecoration(border: Border.all(color: scheme.outlineVariant), borderRadius: BorderRadius.circular(8)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (m != ThemeMode.dark) half(light, const Color(0xFFE2E8F0)),
+            if (m != ThemeMode.dark) half(light, BrandConfig.border),
             if (m != ThemeMode.light) half(dark, const Color(0xFF334155)),
           ]),
         ),

@@ -5,5 +5,6 @@
  */
 export const API_BASE_URL = 'http://localhost:8081';
 
-/** Branding is configured in one place: this file and src/styles/_brand.scss. */
-export const APP_NAME = 'Carpooling App';
+/** Branding is configured in one place: this file and src/styles/_brand.scss.
+ *  The admin console carries the platform identity (PRAVASA MARGA); the consumer app is PRAVASA. */
+export const APP_NAME = 'PRAVASA MARGA';

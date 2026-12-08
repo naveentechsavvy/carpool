@@ -63,7 +63,7 @@ springdoc:
     path: /swagger-ui.html
 
 app:
-  name: ${APP_NAME:Carpooling App}
+  name: ${APP_NAME:PRAVASA}
   cors:
     allowed-origins: ${CARPOOL_CORS_ORIGINS:http://localhost:4300}
   jwt:
