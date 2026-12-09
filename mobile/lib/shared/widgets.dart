@@ -370,7 +370,36 @@ class GroupTile extends StatelessWidget {
   }
 }
 
-/// Branded header used on the auth screens: logo mark, title and subtitle.
+/// Logo, app name and tagline side by side: the brand line on the welcome and sign-in screens.
+class BrandMark extends StatelessWidget {
+  const BrandMark({super.key, this.size = 40});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(children: [
+      ClipRRect(
+        borderRadius: BorderRadius.circular(size * 0.25),
+        child: Image.asset('assets/branding/logo.png', width: size, height: size, fit: BoxFit.cover),
+      ),
+      SizedBox(width: size * 0.3),
+      Flexible(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(BrandConfig.appName,
+              style: (size >= 56 ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)
+                  ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1.2, color: theme.colorScheme.primary)),
+          Text(BrandConfig.tagline,
+              style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant, fontStyle: FontStyle.italic, letterSpacing: 0.3)),
+        ]),
+      ),
+    ]);
+  }
+}
+
+/// Branded header used on the auth screens: logo with the name and tagline, then title and subtitle.
 class BrandHeader extends StatelessWidget {
   const BrandHeader({super.key, required this.title, required this.subtitle});
 
@@ -381,10 +410,7 @@ class BrandHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: Image.asset('assets/branding/logo.png', width: 72, height: 72, fit: BoxFit.cover),
-      ),
+      const BrandMark(size: 64),
       const SizedBox(height: AppTheme.space5),
       Text(title, style: theme.textTheme.headlineSmall),
       const SizedBox(height: AppTheme.space2),

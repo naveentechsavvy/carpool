@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,8 +6,11 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/brand_config.dart';
 import '../../data/models.dart';
 import '../../shared/format.dart';
+import '../../shared/plate_match.dart';
+import '../../shared/plate_reader.dart';
 import '../../shared/widgets.dart';
 
 /// "Register as a driver": submit the driving licence for admin review.
@@ -199,7 +203,8 @@ class _VehiclesScreenState extends ConsumerState<VehiclesScreen> {
   void _load() => setState(() { _future = ref.read(apiProvider).vehicles(); });
 
   Future<void> _upload(Vehicle v) async {
-    const types = {'REGISTRATION': 'Registration certificate (RC)', 'INSURANCE': 'Insurance', 'POLLUTION': 'Pollution certificate', 'PHOTO': 'Vehicle photo'};
+    // The vehicle photo is added on the vehicle's form, where its number plate is checked.
+    const types = {'REGISTRATION': 'Registration certificate (RC)', 'INSURANCE': 'Insurance', 'POLLUTION': 'Pollution certificate'};
     final type = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -249,6 +254,7 @@ class _VehiclesScreenState extends ConsumerState<VehiclesScreen> {
             itemBuilder: (context, i) {
               final v = items[i];
               final hasRc = v.documents.any((d) => d.documentType == 'REGISTRATION');
+              final photo = v.photo;
               return Card(
                 child: Padding(
                   padding: const EdgeInsets.all(AppTheme.space3),
@@ -261,8 +267,9 @@ class _VehiclesScreenState extends ConsumerState<VehiclesScreen> {
                     ]),
                     const SizedBox(height: AppTheme.space2),
                     Text(v.isBike
-                        ? '${v.registrationNumber} · Bike / scooter · 1 passenger'
-                        : '${v.registrationNumber} · ${Fmt.status(v.vehicleType)} · ${v.seatCapacity} seats'),
+                        ? '${v.registrationNumber} · Two-wheeler · ${v.isElectric ? 'Electric' : 'Fuel'} · 1 passenger'
+                        : '${v.registrationNumber} · Four-wheeler (${Fmt.status(v.vehicleType)}) · '
+                            '${v.isElectric ? 'Electric' : 'Fuel'} · ${v.seatCapacity} seats'),
                     if (v.rejectionReason != null) Text('Reason: ${v.rejectionReason}'),
                     const SizedBox(height: AppTheme.space2),
                     Text(
@@ -271,6 +278,12 @@ class _VehiclesScreenState extends ConsumerState<VehiclesScreen> {
                           : 'Documents: ${v.documents.map((d) => Fmt.status(d.documentType)).toSet().join(', ')}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
+                    if (photo == null)
+                      Text('Add a photo of the vehicle with its number plate (tap Edit).',
+                          style: TextStyle(color: Theme.of(context).colorScheme.error))
+                    else if (photo.plateCheck == 'MISMATCH')
+                      Text('The number plate in the photo does not match ${v.registrationNumber}. Add a new photo (tap Edit).',
+                          style: TextStyle(color: Theme.of(context).colorScheme.error)),
                     if (!hasRc)
                       Text('Upload the registration certificate so it can be verified.',
                           style: TextStyle(color: Theme.of(context).colorScheme.error)),
@@ -311,6 +324,9 @@ class VehicleFormScreen extends ConsumerStatefulWidget {
   ConsumerState<VehicleFormScreen> createState() => _VehicleFormScreenState();
 }
 
+/// Four-wheeler body types; a two-wheeler is always 'BIKE' on the server.
+const _carTypes = ['HATCHBACK', 'SEDAN', 'SUV', 'MUV', 'VAN', 'OTHER'];
+
 class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
   final _form = GlobalKey<FormState>();
   late final TextEditingController _make;
@@ -318,9 +334,17 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
   late final TextEditingController _color;
   late final TextEditingController _year;
   late final TextEditingController _reg;
-  String _type = 'HATCHBACK';
+  bool _twoWheeler = false;
+  String _carType = 'HATCHBACK';
+  String _power = 'FUEL';
   int _capacity = 5;
   bool _busy = false;
+
+  // Vehicle photo with the number plate, and what ML Kit read from it.
+  XFile? _photo;
+  Uint8List? _photoBytes;
+  List<String>? _photoText; // null = not read (browser, or no photo yet)
+  bool _reading = false;
 
   @override
   void initState() {
@@ -331,8 +355,11 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
     _color = TextEditingController(text: v?.color);
     _year = TextEditingController(text: v?.manufactureYear?.toString());
     _reg = TextEditingController(text: v?.registrationNumber);
+    _reg.addListener(() => setState(() {})); // the plate check follows the typed number
     if (v != null) {
-      _type = v.vehicleType;
+      _twoWheeler = v.isBike;
+      if (!v.isBike) _carType = v.vehicleType;
+      _power = v.powerType;
       _capacity = v.seatCapacity;
     }
   }
@@ -345,21 +372,79 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
     super.dispose();
   }
 
+  /// A new photo is needed for a new vehicle, when none was uploaded yet, or when the number changed.
+  bool get _photoRequired {
+    final v = widget.existing;
+    if (v == null || v.photo == null) return true;
+    return PlateMatch.compact(_reg.text) != PlateMatch.compact(v.registrationNumber);
+  }
+
+  /// Plate text found in the photo that matches the typed number, or null.
+  String? get _plateMatch => _photoText == null ? null : PlateMatch.find(_reg.text, _photoText!);
+
+  Future<void> _pickPhoto(ImageSource source) async {
+    final f = await ImagePicker().pickImage(source: source, maxWidth: 2000, imageQuality: 85);
+    if (f == null) return;
+    final bytes = await f.readAsBytes();
+    setState(() {
+      _photo = f;
+      _photoBytes = bytes;
+      _photoText = null;
+      _reading = PlateReader.available;
+    });
+    if (!PlateReader.available) return;
+    try {
+      final text = await PlateReader.readText(f);
+      if (mounted) setState(() => _photoText = text);
+    } catch (_) {
+      if (mounted) setState(() => _photoText = const []); // treated as "plate not found"
+    } finally {
+      if (mounted) setState(() => _reading = false);
+    }
+  }
+
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
+    if (_photoRequired && _photo == null) {
+      showMessage(context, 'Add a photo of the vehicle with its number plate clearly visible');
+      return;
+    }
+    if (_photo != null && PlateReader.available) {
+      if (_reading) return;
+      if (_plateMatch == null) {
+        showMessage(context, 'The number plate in the photo does not match ${_reg.text.trim().toUpperCase()}. '
+            'Check the number you typed, or retake the photo with the plate clearly visible.');
+        return;
+      }
+    }
     setState(() => _busy = true);
+    final api = ref.read(apiProvider);
     try {
-      await ref.read(apiProvider).saveVehicle({
-        'vehicleType': _type,
+      final saved = await api.saveVehicle({
+        'vehicleType': _twoWheeler ? 'BIKE' : _carType,
+        'powerType': _power,
         'make': _make.text.trim(),
         'model': _model.text.trim(),
         'color': _color.text.trim(),
         'manufactureYear': int.tryParse(_year.text.trim()),
         'registrationNumber': _reg.text.trim(),
-        'seatCapacity': _capacity,
+        'seatCapacity': _twoWheeler ? 2 : _capacity,
       }, id: widget.existing?.id);
+      if (_photo != null) {
+        try {
+          await api.uploadVehicleDocument(saved.id, 'PHOTO', _photo!, plateRead: _plateMatch);
+        } catch (e) {
+          if (!mounted) return;
+          showError(context, e);
+          showMessage(context, 'Vehicle saved, but the photo did not upload. Add it again from My vehicles.');
+          context.pop();
+          return;
+        }
+      }
       if (!mounted) return;
-      showMessage(context, widget.existing == null ? 'Vehicle added. Now upload its documents.' : 'Vehicle updated');
+      showMessage(context, widget.existing == null
+          ? 'Vehicle added. Now upload its registration certificate (RC).'
+          : 'Vehicle updated');
       context.pop();
     } catch (e) {
       if (mounted) showError(context, e);
@@ -370,42 +455,68 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     String? required(String? v) => (v ?? '').trim().isEmpty ? 'Required' : null;
     return Scaffold(
       appBar: AppBar(title: Text(widget.existing == null ? 'Add vehicle' : 'Edit vehicle')),
       body: Form(
         key: _form,
         child: ListView(padding: const EdgeInsets.all(AppTheme.space4), children: [
-          DropdownButtonFormField<String>(
-            initialValue: _type,
-            decoration: const InputDecoration(labelText: 'Vehicle type'),
-            items: const ['HATCHBACK', 'SEDAN', 'SUV', 'MUV', 'VAN', 'OTHER', 'BIKE']
-                .map((t) => DropdownMenuItem(
-                    value: t,
-                    child: Row(children: [
-                      Icon(t == 'BIKE' ? Icons.two_wheeler_rounded : Icons.directions_car_outlined, size: 20),
-                      const SizedBox(width: AppTheme.space2),
-                      Text(t == 'BIKE' ? 'Bike / scooter' : Fmt.status(t)),
-                    ])))
-                .toList(),
-            onChanged: (v) => setState(() {
-              _type = v ?? 'OTHER';
-              // A bike carries the rider and exactly one passenger.
-              if (_type == 'BIKE') _capacity = 2;
+          Text('Vehicle', style: theme.textTheme.titleSmall),
+          const SizedBox(height: AppTheme.space2),
+          SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment(value: false, icon: Icon(Icons.directions_car_outlined), label: Text('Four-wheeler')),
+              ButtonSegment(value: true, icon: Icon(Icons.two_wheeler_rounded), label: Text('Two-wheeler')),
+            ],
+            selected: {_twoWheeler},
+            onSelectionChanged: (s) => setState(() {
+              _twoWheeler = s.first;
+              if (_twoWheeler) _capacity = 2; // rider + one passenger
+              if (!_twoWheeler && _capacity < 4) _capacity = 5;
             }),
           ),
           const SizedBox(height: AppTheme.space4),
-          // Examples follow the vehicle type, so bike owners don't see car names.
+          Text('Runs on', style: theme.textTheme.titleSmall),
+          const SizedBox(height: AppTheme.space2),
+          SegmentedButton<String>(
+            segments: const [
+              ButtonSegment(value: 'FUEL', icon: Icon(Icons.local_gas_station_outlined), label: Text('Fuel')),
+              ButtonSegment(value: 'ELECTRIC', icon: Icon(Icons.electric_bolt_rounded), label: Text('Electric')),
+            ],
+            selected: {_power},
+            onSelectionChanged: (s) => setState(() => _power = s.first),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(_power == 'FUEL' ? 'Petrol, diesel or CNG' : 'Battery electric (EV)',
+                style: theme.textTheme.bodySmall),
+          ),
+          const SizedBox(height: AppTheme.space4),
+          if (!_twoWheeler) ...[
+            DropdownButtonFormField<String>(
+              initialValue: _carType,
+              decoration: const InputDecoration(labelText: 'Body type'),
+              items: _carTypes.map((t) => DropdownMenuItem(value: t, child: Text(Fmt.status(t)))).toList(),
+              onChanged: (v) => setState(() => _carType = v ?? 'OTHER'),
+            ),
+            const SizedBox(height: AppTheme.space4),
+          ],
+          // Examples follow the vehicle type, so two-wheeler owners don't see car names.
           TextFormField(
               controller: _make,
               decoration: InputDecoration(
-                  labelText: _type == 'BIKE' ? 'Make (e.g. Honda, TVS, Bajaj)' : 'Make (e.g. Maruti Suzuki, Hyundai)'),
+                  labelText: _twoWheeler
+                      ? (_power == 'ELECTRIC' ? 'Make (e.g. Ather, Ola, TVS)' : 'Make (e.g. Honda, TVS, Bajaj)')
+                      : (_power == 'ELECTRIC' ? 'Make (e.g. Tata, MG, Mahindra)' : 'Make (e.g. Maruti Suzuki, Hyundai)')),
               validator: required),
           const SizedBox(height: AppTheme.space4),
           TextFormField(
               controller: _model,
               decoration: InputDecoration(
-                  labelText: _type == 'BIKE' ? 'Model (e.g. Activa, Jupiter, Splendor)' : 'Model (e.g. Swift, Creta)'),
+                  labelText: _twoWheeler
+                      ? (_power == 'ELECTRIC' ? 'Model (e.g. 450X, S1 Pro, iQube)' : 'Model (e.g. Activa, Jupiter, Splendor)')
+                      : (_power == 'ELECTRIC' ? 'Model (e.g. Nexon EV, ZS EV)' : 'Model (e.g. Swift, Creta)')),
               validator: required),
           const SizedBox(height: AppTheme.space4),
           TextFormField(controller: _color, decoration: const InputDecoration(labelText: 'Colour'), validator: required),
@@ -428,33 +539,112 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
             validator: (v) => RegExp(r'^[A-Za-z0-9 -]{4,16}$').hasMatch((v ?? '').trim()) ? null : 'Enter a valid registration number',
           ),
           const SizedBox(height: AppTheme.space4),
-          if (_type == 'BIKE')
+          if (_twoWheeler)
             const ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.two_wheeler_rounded),
               title: Text('Rider + 1 passenger'),
-              subtitle: Text('Bike rides always offer one seat. Your licence must cover two-wheelers.'),
+              subtitle: Text('Two-wheeler rides always offer one seat. Your licence must cover two-wheelers.'),
             )
           else
-          Row(children: [
-            const Expanded(child: Text('Seating capacity (including driver)')),
-            IconButton(
-                tooltip: 'Fewer',
-                onPressed: _capacity > 2 ? () => setState(() => _capacity--) : null,
-                icon: const Icon(Icons.remove_circle_outline)),
-            Text('$_capacity', style: Theme.of(context).textTheme.titleMedium),
-            IconButton(
-                tooltip: 'More',
-                onPressed: _capacity < 12 ? () => setState(() => _capacity++) : null,
-                icon: const Icon(Icons.add_circle_outline)),
-          ]),
+            Row(children: [
+              const Expanded(child: Text('Seating capacity (including driver)')),
+              IconButton(
+                  tooltip: 'Fewer',
+                  onPressed: _capacity > 2 ? () => setState(() => _capacity--) : null,
+                  icon: const Icon(Icons.remove_circle_outline)),
+              Text('$_capacity', style: theme.textTheme.titleMedium),
+              IconButton(
+                  tooltip: 'More',
+                  onPressed: _capacity < 12 ? () => setState(() => _capacity++) : null,
+                  icon: const Icon(Icons.add_circle_outline)),
+            ]),
+          const SizedBox(height: AppTheme.space4),
+          _photoSection(theme),
           if (widget.existing?.verified == true)
             const Padding(
               padding: EdgeInsets.only(top: AppTheme.space2),
               child: Text('Changing registration, make, model, type or seats sends the vehicle for review again.'),
             ),
           const SizedBox(height: AppTheme.space5),
-          BusyButton(label: 'Save vehicle', busy: _busy, onPressed: _save),
+          BusyButton(label: 'Save vehicle', busy: _busy, onPressed: _reading ? null : _save),
+        ]),
+      ),
+    );
+  }
+
+  Widget _photoSection(ThemeData theme) {
+    final existingPhoto = widget.existing?.photo;
+    final cs = theme.colorScheme;
+    final reg = _reg.text.trim().toUpperCase();
+
+    Widget status;
+    if (_photo == null) {
+      status = Text(
+        _photoRequired
+            ? 'Required. Take the photo from the front or back so the number plate is clearly readable.'
+            : 'Photo already uploaded${existingPhoto?.plateRead != null ? ' (plate read: ${existingPhoto!.plateRead})' : ''}. '
+                'Add a new one only if needed.',
+        style: theme.textTheme.bodySmall,
+      );
+    } else if (!PlateReader.available) {
+      status = Text('The number plate will be checked by our team before the vehicle is verified.',
+          style: theme.textTheme.bodySmall);
+    } else if (_reading) {
+      status = const Row(children: [
+        SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+        SizedBox(width: AppTheme.space2),
+        Text('Reading the number plate…'),
+      ]);
+    } else if (_plateMatch != null) {
+      status = Row(children: [
+        Icon(Icons.verified_rounded, color: BrandConfig.success, size: 20),
+        const SizedBox(width: AppTheme.space2),
+        Expanded(child: Text('Number plate matches $reg', style: const TextStyle(color: BrandConfig.success))),
+      ]);
+    } else {
+      status = Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(Icons.error_outline_rounded, color: cs.error, size: 20),
+        const SizedBox(width: AppTheme.space2),
+        Expanded(
+          child: Text(
+            reg.isEmpty
+                ? 'Enter the registration number to check it against the photo.'
+                : 'Could not find $reg on the number plate. Check the number you typed, or retake the photo '
+                    'closer, in good light, with the whole plate in view.',
+            style: TextStyle(color: cs.error),
+          ),
+        ),
+      ]);
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.space3),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Vehicle photo with number plate', style: theme.textTheme.titleSmall),
+          const SizedBox(height: AppTheme.space2),
+          if (_photoBytes != null) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: AspectRatio(aspectRatio: 4 / 3, child: Image.memory(_photoBytes!, fit: BoxFit.cover)),
+            ),
+            const SizedBox(height: AppTheme.space2),
+          ],
+          status,
+          const SizedBox(height: AppTheme.space2),
+          Wrap(spacing: AppTheme.space2, children: [
+            OutlinedButton.icon(
+              onPressed: _busy ? null : () => _pickPhoto(ImageSource.camera),
+              icon: const Icon(Icons.photo_camera_outlined),
+              label: Text(_photo == null ? 'Take photo' : 'Retake'),
+            ),
+            TextButton.icon(
+              onPressed: _busy ? null : () => _pickPhoto(ImageSource.gallery),
+              icon: const Icon(Icons.photo_library_outlined),
+              label: const Text('Choose from gallery'),
+            ),
+          ]),
         ]),
       ),
     );

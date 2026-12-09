@@ -19,6 +19,9 @@ public class VehicleDocument {
 
     public enum Type { REGISTRATION, INSURANCE, POLLUTION, PHOTO }
 
+    /** Result of comparing the number plate in a vehicle photo with the registration number. */
+    public enum PlateCheck { MATCHED, MISMATCH, NOT_CHECKED }
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -38,6 +41,14 @@ public class VehicleDocument {
 
     @Column(name = "size_bytes", nullable = false)
     private long sizeBytes;
+
+    /** Plate text the app read from a PHOTO (null when it could not check). */
+    @Column(name = "plate_read", length = 32)
+    private String plateRead;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "plate_check", length = 12)
+    private PlateCheck plateCheck;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -61,4 +72,11 @@ public class VehicleDocument {
     public String getContentType() { return contentType; }
     public long getSizeBytes() { return sizeBytes; }
     public Instant getCreatedAt() { return createdAt; }
+    public String getPlateRead() { return plateRead; }
+    public PlateCheck getPlateCheck() { return plateCheck; }
+
+    public void setPlateCheck(String plateRead, PlateCheck plateCheck) {
+        this.plateRead = plateRead;
+        this.plateCheck = plateCheck;
+    }
 }

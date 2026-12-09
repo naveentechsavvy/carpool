@@ -12,6 +12,7 @@ import com.carpooling.repository.TripRepository;
 import com.carpooling.repository.VehicleDocumentRepository;
 import com.carpooling.repository.VehicleRepository;
 import com.carpooling.validation.FileValidator;
+import com.carpooling.validation.PlateMatcher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -78,7 +79,8 @@ public class VehicleService {
         if (!reg.equals(v.getRegistrationNumber()) && vehicles.existsByRegistrationNumber(reg)) {
             throw ApiException.conflict("REGISTRATION_TAKEN", "A vehicle with this registration number is already registered");
         }
-        boolean identityChanged = !reg.equals(v.getRegistrationNumber())
+        boolean registrationChanged = !reg.equals(v.getRegistrationNumber());
+        boolean identityChanged = registrationChanged
                 || !req.make().trim().equalsIgnoreCase(v.getMake())
                 || !req.model().trim().equalsIgnoreCase(v.getModel())
                 || req.vehicleType() != v.getVehicleType()
@@ -90,7 +92,17 @@ public class VehicleService {
             v.setReviewedAt(null);
             v.setReviewedBy(null);
         }
-        return VehicleMapper.toResponse(v, documents.findByVehicleIdOrderByCreatedAtDesc(v.getId()));
+        List<VehicleDocument> docs = documents.findByVehicleIdOrderByCreatedAtDesc(v.getId());
+        if (registrationChanged) {
+            // A photo's plate result was for the old number: compare what was read with the new number.
+            for (VehicleDocument d : docs) {
+                if (d.getDocumentType() == VehicleDocument.Type.PHOTO && d.getPlateRead() != null) {
+                    d.setPlateCheck(d.getPlateRead(), PlateMatcher.matches(reg, d.getPlateRead())
+                            ? VehicleDocument.PlateCheck.MATCHED : VehicleDocument.PlateCheck.MISMATCH);
+                }
+            }
+        }
+        return VehicleMapper.toResponse(v, docs);
     }
 
     /** Soft delete: the vehicle is kept for trip history but can no longer be used. */
@@ -107,14 +119,35 @@ public class VehicleService {
     @Transactional
     public VehicleDtos.DocumentResponse uploadDocument(UUID ownerId, UUID vehicleId, VehicleDocument.Type type,
                                                        MultipartFile file) {
+        return uploadDocument(ownerId, vehicleId, type, file, null);
+    }
+
+    /**
+     * For a PHOTO, {@code plateRead} is the number plate text the app read from the photo (null if the
+     * app could not check, e.g. in a browser). The server compares it with the registration number itself
+     * and stores the result for the admin, who still checks the photo before approving.
+     */
+    @Transactional
+    public VehicleDtos.DocumentResponse uploadDocument(UUID ownerId, UUID vehicleId, VehicleDocument.Type type,
+                                                       MultipartFile file, String plateRead) {
         Vehicle v = owned(ownerId, vehicleId);
         if (!v.isActive()) {
             throw ApiException.notFound("Vehicle");
         }
         var allowed = type == VehicleDocument.Type.PHOTO ? FileValidator.IMAGES : FileValidator.DOCUMENTS;
         StorageService.StoredFile stored = storage.store("vehicle-documents/" + vehicleId, file, allowed);
-        VehicleDocument doc = documents.save(new VehicleDocument(vehicleId, type, stored.key(), stored.contentType(),
-                stored.size()));
+        VehicleDocument doc = new VehicleDocument(vehicleId, type, stored.key(), stored.contentType(), stored.size());
+        if (type == VehicleDocument.Type.PHOTO) {
+            String read = PlateMatcher.compact(plateRead);
+            if (read.isEmpty()) {
+                doc.setPlateCheck(null, VehicleDocument.PlateCheck.NOT_CHECKED);
+            } else {
+                read = read.length() > 32 ? read.substring(0, 32) : read;
+                doc.setPlateCheck(read, PlateMatcher.matches(v.getRegistrationNumber(), read)
+                        ? VehicleDocument.PlateCheck.MATCHED : VehicleDocument.PlateCheck.MISMATCH);
+            }
+        }
+        doc = documents.save(doc);
         if (v.getVerificationStatus() == VerificationStatus.REJECTED) {
             v.setVerificationStatus(VerificationStatus.PENDING);
             v.setRejectionReason(null);
@@ -150,6 +183,7 @@ public class VehicleService {
         v.setColor(req.color().trim());
         v.setManufactureYear(req.manufactureYear());
         v.setRegistrationNumber(reg);
+        v.setPowerType(req.powerType() == null ? Vehicle.PowerType.FUEL : req.powerType());
         // A bike or scooter always carries the rider plus exactly one passenger.
         v.setSeatCapacity(req.vehicleType() == Vehicle.Type.BIKE ? (short) 2 : req.seatCapacity());
     }

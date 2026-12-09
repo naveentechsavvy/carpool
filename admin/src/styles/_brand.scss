@@ -1,22 +1,22 @@
-// Branding tokens: "Fresh Commute" theme. Change the brand here only (the mobile app's
+// Branding tokens: PRAVASA (deep navy + journey gold, premium and trustworthy). Change the brand here only (the mobile app's
 // equivalent is mobile/lib/core/theme/brand_config.dart). Everything else reads these variables.
 :root {
-  --brand: #2563eb;          // electric blue: buttons, links, active items
-  --brand-strong: #1d4ed8;   // hover / pressed
-  --brand-soft: #dbeafe;     // tinted backgrounds (active nav, icon chips)
-  --brand-softer: #f5f8ff;   // very light tint (table row hover, page glow)
+  --brand: #1e3a8a;          // deep navy: buttons, links, active items
+  --brand-strong: #0b1b3f;   // midnight navy: hover / pressed
+  --brand-soft: #dfe6f5;     // tinted backgrounds (active nav, icon chips)
+  --brand-softer: #faf6ee;   // very light tint (table row hover, page glow)
   --on-brand: #ffffff;
 
-  --accent: #facc15;         // sunny yellow: highlights
-  --accent-soft: #fef9c3;
+  --accent: #d4a23a;         // journey gold: highlights
+  --accent-soft: #f8edd3;
   --on-accent: #0f172a;
 
-  --bg: #f5f7fb;
+  --bg: #fbf8f1;             // warm ivory, as in the logo
   --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --border: #e2e8f0;
+  --surface-2: #f4efe5;
+  --border: #e9e2d3;
   --text: #0f172a;
-  --text-muted: #64748b;
+  --text-muted: #6b6458;
 
   // Status colours are reserved for states and always appear with a text label.
   --ok: #16a34a;
@@ -25,8 +25,8 @@
   --warn-soft: #fef3c7;
   --danger: #dc2626;
   --danger-soft: #fee2e2;
-  --info: #2563eb;
-  --info-soft: #dbeafe;
+  --info: #1e3a8a;
+  --info-soft: #dfe6f5;
 
   --radius: 16px;            // cards
   --radius-sm: 10px;         // inputs, buttons, small panels
@@ -38,14 +38,14 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --brand: #60a5fa;
-    --brand-strong: #93c5fd;
+    --brand: #93b4f5;
+    --brand-strong: #bcd0f8;
     --brand-soft: #1e3a8a;
     --brand-softer: #13203a;
     --on-brand: #0b1220;
 
-    --accent: #facc15;
-    --accent-soft: #423a0b;
+    --accent: #e8b955;
+    --accent-soft: #4a3812;
     --on-accent: #0f172a;
 
     --bg: #0b1220;

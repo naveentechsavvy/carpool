@@ -5,6 +5,7 @@ import com.carpooling.exception.ApiException;
 import com.carpooling.integration.RazorpayClient;
 import com.carpooling.validation.FileValidator;
 import com.carpooling.validation.PhoneNumbers;
+import com.carpooling.validation.PlateMatcher;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
@@ -29,6 +30,25 @@ class UnitTests {
             assertThat(PhoneNumbers.normalize("+44 20-7946-0958")).isEqualTo("+442079460958");
             assertThatThrownBy(() -> PhoneNumbers.normalize("12345")).isInstanceOf(ApiException.class);
             assertThat(PhoneNumbers.mask("+919876543210")).isEqualTo("+91******3210");
+        }
+    }
+
+    @Nested
+    class NumberPlates {
+        @Test
+        void matchesIgnoringSpacingAndCommonOcrSlips() {
+            assertThat(PlateMatcher.matches("KA01AB1234", "KA 01 AB 1234")).isTrue();
+            assertThat(PlateMatcher.matches("KA01AB1234", "IND KA-01-AB-1234")).isTrue();   // HSRP "IND" mark
+            assertThat(PlateMatcher.matches("KA01AB1234", "KAO1A81234")).isTrue();         // O for 0, 8 for B
+            assertThat(PlateMatcher.matches("ka01ab1234", "KA01AB1234")).isTrue();
+        }
+
+        @Test
+        void rejectsADifferentOrMissingNumber() {
+            assertThat(PlateMatcher.matches("KA01AB1234", "KA01AB1235")).isFalse();
+            assertThat(PlateMatcher.matches("KA01AB1234", "MH12XY9876")).isFalse();
+            assertThat(PlateMatcher.matches("KA01AB1234", "")).isFalse();
+            assertThat(PlateMatcher.matches("KA01AB1234", null)).isFalse();
         }
     }
 

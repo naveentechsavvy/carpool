@@ -3,38 +3,44 @@ import 'package:flutter/material.dart';
 /// Branding lives here only. Change the name, colours or font in this one file;
 /// every screen reads them through the theme.
 ///
-/// Theme: "Fresh Commute" - bright, friendly and trustworthy.
+/// Brand: PRAVASA (Shared Mobility) - premium, trustworthy, modern.
+/// Deep navy with a warm gold accent, taken from the logo (branding/logo.svg).
 class BrandConfig {
   BrandConfig._();
 
-  static const String appName = 'Carpooling App';
-  static const String tagline = 'Share the ride. Share the cost.';
+  /// The brand and app name, used everywhere (app, admin console, legal lines).
+  static const String appName = 'PRAVASA';
+
+  /// Business category, shown under the name on the About screen.
+  static const String category = 'Shared Mobility';
+
+  static const String tagline = 'Travel Together. Go Further.';
 
   /// Brand font (bundled in assets/fonts, see pubspec.yaml).
   static const String fontFamily = 'PlusJakartaSans';
 
-  /// Electric blue: buttons, links, active tab, route line.
-  static const Color primary = Color(0xFF2563EB);
+  /// Deep navy: buttons, links, active tab, route line.
+  static const Color primary = Color(0xFF1E3A8A);
 
-  /// Darker blue for gradients and pressed states.
-  static const Color primaryDark = Color(0xFF1D4ED8);
+  /// Midnight navy for gradients and pressed states.
+  static const Color primaryDark = Color(0xFF0B1B3F);
 
-  /// Sunny yellow: highlights such as prices, ratings and "seats left".
-  static const Color accent = Color(0xFFFACC15);
+  /// Journey gold: highlights such as prices, ratings and "seats left".
+  static const Color accent = Color(0xFFD4A23A);
 
-  /// Text on top of the yellow accent.
+  /// Text on top of the gold accent.
   static const Color onAccent = Color(0xFF0F172A);
 
-  /// Page background and card colour.
-  static const Color background = Color(0xFFF8FAFC);
+  /// Page background (warm ivory, as in the logo) and card colour.
+  static const Color background = Color(0xFFFBF8F1);
   static const Color card = Color(0xFFFFFFFF);
 
   /// Main and secondary text.
   static const Color text = Color(0xFF0F172A);
-  static const Color textMuted = Color(0xFF64748B);
+  static const Color textMuted = Color(0xFF6B6458);
 
-  /// Hairlines and input borders.
-  static const Color border = Color(0xFFE2E8F0);
+  /// Hairlines and input borders (warm).
+  static const Color border = Color(0xFFE9E2D3);
 
   /// Kept for code that seeds colour schemes (same as [primary]).
   static const Color seed = primary;

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_config.dart';
+import '../../shared/widgets.dart';
 
 /// Start screen with a short opening animation: the logo pops in, the name and tagline slide up,
 /// and a little car drives along a road while the saved login is checked. White, like the phone's
@@ -67,7 +68,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
         );
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: BrandConfig.background,
       body: Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           FadeTransition(
@@ -196,9 +197,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return Scaffold(
       body: SafeArea(
         child: Column(children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(onPressed: () => context.go('/login'), child: const Text('Skip')),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppTheme.space4, AppTheme.space2, AppTheme.space2, 0),
+            child: Row(children: [
+              const Expanded(child: BrandMark()),
+              TextButton(onPressed: () => context.go('/login'), child: const Text('Skip')),
+            ]),
           ),
           Expanded(
             child: PageView.builder(
@@ -214,7 +218,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       width: 220,
                       height: 220,
                       decoration: BoxDecoration(
-                          color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35), shape: BoxShape.circle),
+                          color: theme.colorScheme.secondaryContainer, shape: BoxShape.circle),
                       child: Center(
                         child: Container(
                           width: 150,
