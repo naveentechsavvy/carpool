@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -7,6 +9,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/location/locate.dart';
 import '../../core/providers.dart';
+import '../../core/push/push_service.dart';
+import '../../shared/notification_route.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_config.dart';
 import '../../data/models.dart';
@@ -29,19 +33,55 @@ class HomeShell extends ConsumerStatefulWidget {
 
 class _HomeShellState extends ConsumerState<HomeShell> {
   StreamSubscription<Map<String, dynamic>>? _sub;
+  StreamSubscription<RemoteMessage>? _pushTapSub;
+
+  /// The push that launched the app is handled once per app start, not every time the shell is rebuilt.
+  static bool _launchPushHandled = false;
 
   @override
   void initState() {
     super.initState();
     _sub = ref.read(realtimeProvider).notifications.listen((n) {
       ref.invalidate(unreadCountProvider);
-      if (mounted && n['title'] != null) showMessage(context, '${n['title']}: ${n['body'] ?? ''}');
+      if (!mounted || n['title'] == null) return;
+      final type = n['type'] as String?;
+      final data = n['data'] is Map ? Map<String, dynamic>.from(n['data'] as Map) : <String, dynamic>{};
+      // A new seat request gets a "View" button that opens Accept / Decline for that trip.
+      final route = type == 'BOOKING_REQUESTED' ? notificationRoute(type, data) : null;
+      showMessage(context, '${n['title']}: ${n['body'] ?? ''}',
+          actionLabel: route == null ? null : 'View', onAction: route == null ? null : () => context.push(route));
     });
+    _listenForPushTaps();
+  }
+
+  /// Tapping a seat-request push notification (app in background or closed) opens Accept / Decline.
+  void _listenForPushTaps() {
+    if (kIsWeb || !FirebaseSetup.ready) return;
+    _pushTapSub = FirebaseMessaging.onMessageOpenedApp.listen(_openPush);
+    if (!_launchPushHandled) {
+      _launchPushHandled = true;
+      FirebaseMessaging.instance.getInitialMessage().then((m) {
+        if (m != null) _openPush(m);
+      }).catchError((_) {});
+    }
+  }
+
+  void _openPush(RemoteMessage m) {
+    final type = m.data['type'] as String?;
+    if (type != 'BOOKING_REQUESTED' || !mounted) return;
+    final route = notificationRoute(type, m.data);
+    if (route == null) return;
+    final id = m.data['notificationId'] as String?;
+    if (id != null) {
+      ref.read(apiProvider).markNotificationRead(id).then((_) => ref.invalidate(unreadCountProvider)).catchError((_) {});
+    }
+    context.push(route);
   }
 
   @override
   void dispose() {
     _sub?.cancel();
+    _pushTapSub?.cancel();
     super.dispose();
   }
 

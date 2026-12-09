@@ -6,13 +6,14 @@ import { AdminApi, errorMessage } from '../core/admin-api.service';
 import { ConfirmService } from '../shared/confirm-dialog';
 import { AdminDriverVerification, Page } from '../core/models';
 import { DocumentLink } from '../shared/document-link';
+import { Icon } from '../shared/icon';
 import { ReasonDialog } from '../shared/reason-dialog';
 import { FilterChips, Pager, StatusBadge, statusOptions } from '../shared/ui';
 
 /** Driving licence review queue. A user is shown as "verified" in the apps only after approval here. */
 @Component({
   selector: 'app-drivers',
-  imports: [DatePipe, RouterLink, StatusBadge, Pager, FilterChips, ReasonDialog, DocumentLink],
+  imports: [DatePipe, RouterLink, StatusBadge, Pager, FilterChips, ReasonDialog, DocumentLink, Icon],
   template: `
     <div class="page">
       <div class="page-header"><div><h1>Driver verification</h1>
@@ -40,7 +41,12 @@ import { FilterChips, Pager, StatusBadge, statusOptions } from '../shared/ui';
                 </td>
                 <td><app-status [status]="d.status" />
                   @if (d.rejectionReason) { <div class="small muted">{{ d.rejectionReason }}</div> }</td>
-                <td><app-document-link [url]="d.documentUrl" label="View licence" /></td>
+                <td>
+                  <app-document-link [url]="d.documentUrl" label="View licence" />
+                  <button class="text-btn danger" (click)="startRemove(d)" title="Remove this licence">
+                    <app-icon name="trash" [size]="14" /> Remove
+                  </button>
+                </td>
                 <td>
                   @if (d.status !== 'APPROVED') {
                     <div class="row">
@@ -62,9 +68,16 @@ import { FilterChips, Pager, StatusBadge, statusOptions } from '../shared/ui';
       @if (page(); as p) { <app-pager [page]="p.page" [totalPages]="p.totalPages" [total]="p.totalElements" (changed)="go($event)" /> }
       <app-reason-dialog #reject [title]="bikeMode ? 'Reject bike riding' : 'Reject driving licence'"
         [hint]="bikeMode ? 'For example: the licence does not cover two-wheelers (MCWG).' : 'Tell the driver what to fix so they can resubmit.'"
-        action="Reject" (confirmed)="doReject($event)" />
+        [presets]="bikeMode ? bikeReasons : licenceReasons" action="Reject" (confirmed)="doReject($event)" />
+      <app-reason-dialog #remove [title]="removeTitle()"
+        hint="The licence is deleted and the user gets a notification asking them to upload it again. Until a new licence is approved, they can't offer rides."
+        [presets]="removeReasons" action="Remove and notify" (confirmed)="doRemove($event)" />
     </div>
   `,
+  styles: `
+    .text-btn { display: inline-flex; align-items: center; gap: 4px; border: none; background: none; padding: 0;
+      margin-top: 6px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--danger); }
+    .text-btn:hover { text-decoration: underline; }`,
 })
 export class DriversPage implements OnInit {
   private readonly api = inject(AdminApi);
@@ -77,6 +90,20 @@ export class DriversPage implements OnInit {
   private readonly rejectDialog = viewChild.required<ReasonDialog>('reject');
   private target: AdminDriverVerification | null = null;
   protected bikeMode = false;
+
+  protected readonly licenceReasons = [
+    'The licence photo is blurry or unreadable',
+    'The licence has expired',
+    'The licence number does not match the photo',
+    'The name on the licence does not match your account',
+    'The wrong document was uploaded',
+  ];
+
+  protected readonly bikeReasons = [
+    'The licence does not cover two-wheelers (MCWG)',
+    'The licence photo is blurry or unreadable',
+    'The licence has expired',
+  ];
 
   ngOnInit(): void {
     this.go(0);
@@ -111,6 +138,37 @@ export class DriversPage implements OnInit {
     this.target = d;
     this.bikeMode = bike;
     this.rejectDialog().open();
+  }
+
+  private readonly removeDialog = viewChild.required<ReasonDialog>('remove');
+  private removing: AdminDriverVerification | null = null;
+  protected readonly removeTitle = signal('Remove licence');
+
+  protected readonly removeReasons = [
+    'This is not your driving licence',
+    'The wrong document was uploaded',
+    'The licence photo is blurry or unreadable',
+    'The licence number does not match the photo',
+    'Please upload the front side of your original licence',
+  ];
+
+  startRemove(d: AdminDriverVerification): void {
+    this.removing = d;
+    this.removeTitle.set(`Remove ${d.user.fullName}'s licence?`);
+    this.removeDialog().open();
+  }
+
+  doRemove(reason: string): void {
+    const d = this.removing;
+    if (!d) return;
+    this.error.set('');
+    this.api.removeDriverLicence(d.id, reason).subscribe({
+      next: () => {
+        this.message.set(`${d.user.fullName}'s licence removed. They were asked to upload it again.`);
+        this.go(this.page()?.page ?? 0);
+      },
+      error: (e) => this.error.set(errorMessage(e)),
+    });
   }
 
   doReject(reason: string): void {

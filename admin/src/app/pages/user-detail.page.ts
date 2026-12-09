@@ -86,7 +86,7 @@ import { StatusBadge } from '../shared/ui';
         </div>
       }
       <app-reason-dialog #suspend title="Suspend account" hint="The user is logged out everywhere and cannot log in."
-        action="Suspend" (confirmed)="doSuspend($event)" />
+        [presets]="suspendReasons" action="Suspend" (confirmed)="doSuspend($event)" />
       <dialog #gift>
         <h2>Give free subscription</h2>
         <p class="muted">The driver keeps 100% of their ride money for these days (added after any current plan).</p>
@@ -113,6 +113,14 @@ export class UserDetailPage implements OnInit {
   protected readonly giftDialog = viewChild.required<ElementRef<HTMLDialogElement>>('gift');
   protected giftDays = 30;
   protected giftNote = '';
+
+  protected readonly suspendReasons = [
+    'Reported for unsafe behaviour',
+    'Fake or misleading profile',
+    'Repeated no-shows or last-minute cancellations',
+    'Abusive or offensive messages',
+    'Suspected payment fraud',
+  ];
 
   doGift(): void {
     this.giftDialog().nativeElement.close();

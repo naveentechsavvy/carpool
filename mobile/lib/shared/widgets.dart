@@ -10,13 +10,15 @@ import '../data/models.dart';
 
 /// Shared building blocks so every screen looks and behaves the same.
 
-void showMessage(BuildContext context, String message, {bool error = false}) {
+void showMessage(BuildContext context, String message,
+    {bool error = false, String? actionLabel, VoidCallback? onAction}) {
   final scheme = Theme.of(context).colorScheme;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
       content: Text(message),
       backgroundColor: error ? scheme.error : null,
+      action: actionLabel != null && onAction != null ? SnackBarAction(label: actionLabel, onPressed: onAction) : null,
     ));
 }
 

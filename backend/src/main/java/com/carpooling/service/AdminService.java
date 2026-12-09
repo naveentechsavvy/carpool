@@ -224,6 +224,31 @@ public class AdminService {
                 Map.of("kind", "DRIVER"));
     }
 
+    /**
+     * Removes a wrongly uploaded licence (for example someone else's, or a photo of the wrong thing) and asks
+     * the user, with the reason, to upload it again. The user is no longer a verified driver until a new
+     * licence is submitted and approved.
+     */
+    @Transactional
+    public void removeDriverLicence(UUID adminId, UUID verificationId, String reason) {
+        DriverVerification d = driverVerifications.findById(verificationId)
+                .orElseThrow(() -> ApiException.notFound("Driver verification"));
+        String key = d.getDocumentKey();
+        driverVerifications.delete(d);
+        audit.record(adminId, "DRIVER_LICENCE_REMOVED", "DRIVER_VERIFICATION", verificationId,
+                d.getLicenceNumber() + ": " + reason);
+        notifications.notify(d.getUserId(), NotificationService.VERIFICATION_UPDATE,
+                "Please upload your driving licence again", reason, Map.of("kind", "DRIVER"));
+        // The file goes only after the database change has committed, so a rollback never loses it.
+        org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                new org.springframework.transaction.support.TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        storage.deleteQuietly(key);
+                    }
+                });
+    }
+
     // ------------------------------------------------------------------ vehicles
 
     @Transactional(readOnly = true)
@@ -236,29 +261,126 @@ public class AdminService {
                 owners.get(v.getOwnerId())));
     }
 
+    /** How long an owner has to upload the vehicle photo after an approval without one. */
+    public static final java.time.Duration PHOTO_GRACE = java.time.Duration.ofDays(7);
+
+    /**
+     * Approves or rejects a vehicle. When approving, {@code reason} is an optional message to the owner.
+     * The RC is always required. A vehicle without a photo can still be approved, but only with a message
+     * (for example "Please upload a photo of your vehicle"): the owner then has {@link #PHOTO_GRACE} to
+     * upload it, or {@link #expireMissingPhotos()} puts the vehicle back to PENDING.
+     */
     @Transactional
     public void reviewVehicle(UUID adminId, UUID vehicleId, boolean approve, String reason) {
         Vehicle v = vehicles.findById(vehicleId).orElseThrow(() -> ApiException.notFound("Vehicle"));
-        if (approve && !vehicleDocuments.existsByVehicleIdAndDocumentType(vehicleId,
-                com.carpooling.entity.VehicleDocument.Type.REGISTRATION)) {
-            throw ApiException.conflict("REGISTRATION_DOCUMENT_MISSING",
-                    "A vehicle registration document must be uploaded before approval");
+        String message = reason == null || reason.isBlank() ? null : reason.trim();
+        boolean photoMissing = false;
+        if (approve) {
+            if (!vehicleDocuments.existsByVehicleIdAndDocumentType(vehicleId,
+                    com.carpooling.entity.VehicleDocument.Type.REGISTRATION)) {
+                throw ApiException.conflict("REGISTRATION_DOCUMENT_MISSING",
+                        "A vehicle registration document must be uploaded before approval");
+            }
+            photoMissing = !vehicleDocuments.existsByVehicleIdAndDocumentType(vehicleId,
+                    com.carpooling.entity.VehicleDocument.Type.PHOTO);
+            if (photoMissing && message == null) {
+                throw ApiException.conflict("VEHICLE_PHOTO_MISSING",
+                        "This vehicle has no photo. To approve it anyway, add a message asking the driver to upload one");
+            }
         }
-        if (approve && !vehicleDocuments.existsByVehicleIdAndDocumentType(vehicleId,
-                com.carpooling.entity.VehicleDocument.Type.PHOTO)) {
-            throw ApiException.conflict("VEHICLE_PHOTO_MISSING",
-                    "A vehicle photo showing the number plate must be uploaded before approval");
-        }
+        Instant now = Instant.now();
         v.setVerificationStatus(approve ? VerificationStatus.APPROVED : VerificationStatus.REJECTED);
         v.setRejectionReason(approve ? null : reason);
         v.setReviewedBy(adminId);
-        v.setReviewedAt(Instant.now());
-        audit.record(adminId, approve ? "VEHICLE_APPROVED" : "VEHICLE_REJECTED", "VEHICLE", vehicleId, reason);
-        notifications.notify(v.getOwnerId(), NotificationService.VERIFICATION_UPDATE,
-                approve ? "Vehicle verified" : "Vehicle not approved",
-                approve ? v.getMake() + " " + v.getModel() + " has been verified."
-                        : v.getMake() + " " + v.getModel() + " was not approved: " + reason,
+        v.setReviewedAt(now);
+        v.setPhotoDueAt(approve && photoMissing ? now.plus(PHOTO_GRACE) : null);
+        String auditDetail = approve && photoMissing ? "Approved without photo: " + message : reason;
+        audit.record(adminId, approve ? "VEHICLE_APPROVED" : "VEHICLE_REJECTED", "VEHICLE", vehicleId, auditDetail);
+        String name = v.getMake() + " " + v.getModel();
+        String title;
+        String body;
+        if (!approve) {
+            title = "Vehicle not approved";
+            body = name + " was not approved: " + reason;
+        } else if (photoMissing) {
+            String due = java.time.format.DateTimeFormatter.ofPattern("d MMM")
+                    .withZone(java.time.ZoneId.of("Asia/Kolkata")).format(v.getPhotoDueAt());
+            title = "Vehicle verified: please upload a photo";
+            body = name + " has been verified. " + message
+                    + " Upload a photo showing the number plate by " + due + " to keep it verified.";
+        } else {
+            title = "Vehicle verified";
+            body = name + " has been verified." + (message == null ? "" : " " + message);
+        }
+        notifications.notify(v.getOwnerId(), NotificationService.VERIFICATION_UPDATE, title, body,
                 Map.of("kind", "VEHICLE", "vehicleId", vehicleId.toString()));
+    }
+
+    /**
+     * Vehicles approved without a photo whose deadline has passed go back to PENDING, and the owner is told.
+     * Run hourly by {@link VehiclePhotoScheduler}. Returns how many were reverted.
+     */
+    @Transactional
+    public int expireMissingPhotos() {
+        List<Vehicle> overdue = vehicles.findByVerificationStatusAndPhotoDueAtBefore(
+                VerificationStatus.APPROVED, Instant.now());
+        for (Vehicle v : overdue) {
+            v.setPhotoDueAt(null);
+            if (vehicleDocuments.existsByVehicleIdAndDocumentType(v.getId(),
+                    com.carpooling.entity.VehicleDocument.Type.PHOTO)) {
+                continue; // a photo arrived; nothing owed
+            }
+            v.setVerificationStatus(VerificationStatus.PENDING);
+            audit.record(null, "VEHICLE_PHOTO_OVERDUE", "VEHICLE", v.getId(), "No photo within the deadline");
+            notifications.notify(v.getOwnerId(), NotificationService.VERIFICATION_UPDATE,
+                    "Vehicle back to review: photo missing",
+                    v.getMake() + " " + v.getModel() + " needs a photo showing the number plate. "
+                            + "Upload it and we will verify the vehicle again.",
+                    Map.of("kind", "VEHICLE", "vehicleId", v.getId().toString()));
+        }
+        return overdue.size();
+    }
+
+    /**
+     * Removes a wrongly uploaded vehicle document (for example a licence uploaded as the vehicle photo)
+     * and asks the owner to upload it again. Removing a document that approval needs (photo or RC) puts an
+     * approved vehicle back to PENDING, so an admin reviews it again once the new one arrives.
+     */
+    @Transactional
+    public void removeVehicleDocument(UUID adminId, UUID vehicleId, UUID documentId, String reason) {
+        Vehicle v = vehicles.findById(vehicleId).orElseThrow(() -> ApiException.notFound("Vehicle"));
+        com.carpooling.entity.VehicleDocument doc = vehicleDocuments.findByIdAndVehicleId(documentId, vehicleId)
+                .orElseThrow(() -> ApiException.notFound("Document"));
+        com.carpooling.entity.VehicleDocument.Type type = doc.getDocumentType();
+        vehicleDocuments.delete(doc);
+        boolean required = type == com.carpooling.entity.VehicleDocument.Type.PHOTO
+                || type == com.carpooling.entity.VehicleDocument.Type.REGISTRATION;
+        if (required && v.getVerificationStatus() == VerificationStatus.APPROVED) {
+            v.setVerificationStatus(VerificationStatus.PENDING);
+            v.setPhotoDueAt(null);
+            v.setReviewedBy(adminId);
+            v.setReviewedAt(Instant.now());
+        }
+        audit.record(adminId, "VEHICLE_DOCUMENT_REMOVED", "VEHICLE", vehicleId, type + ": " + reason);
+        String what = switch (type) {
+            case PHOTO -> "vehicle photo (showing the number plate)";
+            case REGISTRATION -> "registration certificate (RC)";
+            case INSURANCE -> "insurance document";
+            case POLLUTION -> "pollution certificate";
+        };
+        notifications.notify(v.getOwnerId(), NotificationService.VERIFICATION_UPDATE,
+                "Please upload your " + what + " again",
+                v.getMake() + " " + v.getModel() + ": " + reason,
+                Map.of("kind", "VEHICLE", "vehicleId", vehicleId.toString()));
+        // The file goes only after the database change has committed, so a rollback never loses it.
+        String key = doc.getObjectKey();
+        org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                new org.springframework.transaction.support.TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        storage.deleteQuietly(key);
+                    }
+                });
     }
 
     // ------------------------------------------------------------------ trips & bookings

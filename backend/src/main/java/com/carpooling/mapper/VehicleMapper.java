@@ -18,7 +18,7 @@ public final class VehicleMapper {
                 v.getManufactureYear(), v.getRegistrationNumber(), v.getSeatCapacity(), v.getPowerType(),
                 v.getVerificationStatus(),
                 v.getVerificationStatus() == VerificationStatus.APPROVED, v.getRejectionReason(), v.isActive(),
-                docs.stream().map(d -> document(v, d)).toList());
+                docs.stream().map(d -> document(v, d)).toList(), v.getPhotoDueAt());
     }
 
     public static VehicleDtos.DocumentResponse document(Vehicle v, VehicleDocument d) {

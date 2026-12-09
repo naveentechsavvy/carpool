@@ -28,7 +28,10 @@ class _ReferScreenState extends ConsumerState<ReferScreen> {
     _load();
   }
 
-  void _load() => setState(() => _future = ref.read(apiProvider).referrals());
+  // Block body: an arrow would return the Future, which setState() rejects.
+  void _load() => setState(() {
+        _future = ref.read(apiProvider).referrals();
+      });
 
   String _message(ReferralSummary s) =>
       'Join me on ${BrandConfig.appName}: share rides and split the cost. '

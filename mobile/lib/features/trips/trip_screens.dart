@@ -1041,6 +1041,7 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
             const SectionTitle('Vehicle & seats'),
             DropdownButtonFormField<String>(
               initialValue: vehicle.id,
+              isExpanded: true, // items use Flexible, which needs a bounded width
               items: vehicles
                   .map((v) => DropdownMenuItem(
                       value: v.id,
@@ -1588,60 +1589,317 @@ class _TripRequestsScreenState extends ConsumerState<TripRequestsScreen> {
           }
           final order = {'PENDING': 0, 'ACCEPTED': 1, 'COMPLETED': 2, 'REJECTED': 3, 'CANCELLED': 4};
           all.sort((a, b) => (order[a.status] ?? 9).compareTo(order[b.status] ?? 9));
+          final pending = all.where((b) => b.status == 'PENDING').toList();
+          final confirmed = all.where((b) => b.status == 'ACCEPTED').toList();
+          final earlier = all.where((b) => b.status != 'PENDING' && b.status != 'ACCEPTED').toList();
+          Widget card(Booking b) =>
+              _SeatRequestCard(booking: b, busy: _busyId == b.id, onAction: (action) => _act(b, action));
           return RefreshIndicator(
             onRefresh: () async => _load(),
-            child: ListView.separated(
-              padding: const EdgeInsets.all(AppTheme.space4),
-              itemCount: all.length,
-              separatorBuilder: (_, _) => const SizedBox(height: AppTheme.space3),
-              itemBuilder: (context, i) {
-                final b = all[i];
-                final busy = _busyId == b.id;
-                return Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTheme.space3),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [
-                        UserAvatar(name: userSummaryName(b.passenger), photoUrl: b.passenger?.photoUrl),
-                        const SizedBox(width: AppTheme.space3),
-                        Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(userSummaryName(b.passenger), style: Theme.of(context).textTheme.titleSmall),
-                            RatingBadge(rating: b.passenger?.ratingAvg ?? 0, count: b.passenger?.ratingCount ?? 0),
-                          ]),
-                        ),
-                        StatusChip(b.status),
-                      ]),
-                      const SizedBox(height: AppTheme.space2),
-                      Text('${b.seats} seat(s) · ${Fmt.money(b.totalAmount)}'
-                          '${b.paymentStatus == null ? '' : ' · payment ${Fmt.status(b.paymentStatus!)}'}'),
-                      Text('Pickup: ${b.pickup.address}', maxLines: 1, overflow: TextOverflow.ellipsis),
-                      Text('Drop: ${b.dropoff.address}', maxLines: 1, overflow: TextOverflow.ellipsis),
-                      if (b.message != null) ...[const SizedBox(height: 4), Text('“${b.message}”')],
-                      const SizedBox(height: AppTheme.space2),
-                      Wrap(spacing: AppTheme.space2, children: [
-                        if (b.status == 'PENDING') ...[
-                          FilledButton.tonal(onPressed: busy ? null : () => _act(b, 'accept'), child: const Text('Accept')),
-                          OutlinedButton(onPressed: busy ? null : () => _act(b, 'reject'), child: const Text('Decline')),
-                        ],
-                        if (b.status == 'ACCEPTED')
-                          OutlinedButton(onPressed: busy ? null : () => _act(b, 'cancel'), child: const Text('Cancel booking')),
-                        if (b.isActive)
-                          TextButton.icon(
-                            onPressed: () => context.push('/chat/${b.id}', extra: userSummaryName(b.passenger)),
-                            icon: const Icon(Icons.chat_bubble_outline),
-                            label: const Text('Chat'),
-                          ),
-                        if (b.passenger != null)
-                          TextButton(onPressed: () => context.push('/users/${b.passenger!.id}'), child: const Text('Profile')),
-                      ]),
-                    ]),
-                  ),
-                );
-              },
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(AppTheme.space4, AppTheme.space2, AppTheme.space4, AppTheme.space5),
+              children: [
+                if (pending.isNotEmpty) ...[
+                  SectionTitle('Waiting for your answer (${pending.length})'),
+                  for (final b in pending) ...[card(b), const SizedBox(height: AppTheme.space3)],
+                ],
+                if (confirmed.isNotEmpty) ...[
+                  SectionTitle('Confirmed (${confirmed.length})'),
+                  for (final b in confirmed) ...[card(b), const SizedBox(height: AppTheme.space3)],
+                ],
+                if (earlier.isNotEmpty) ...[
+                  const SectionTitle('Earlier'),
+                  for (final b in earlier) ...[card(b), const SizedBox(height: AppTheme.space3)],
+                ],
+              ],
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// One passenger's seat request: who, where from/to, seats and fare, then Accept / Decline.
+class _SeatRequestCard extends StatelessWidget {
+  const _SeatRequestCard({required this.booking, required this.busy, required this.onAction});
+
+  final Booking booking;
+  final bool busy;
+
+  /// 'accept', 'reject' or 'cancel'.
+  final void Function(String action) onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = booking;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final name = userSummaryName(b.passenger);
+    final pending = b.status == 'PENDING';
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        side: BorderSide(
+          color: pending ? BrandConfig.accent.withValues(alpha: 0.6) : scheme.outlineVariant,
+          width: pending ? 1.5 : 1,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.space4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Passenger
+            Row(
+              children: [
+                UserAvatar(name: name, photoUrl: b.passenger?.photoUrl, radius: 24),
+                const SizedBox(width: AppTheme.space3),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      RatingBadge(rating: b.passenger?.ratingAvg ?? 0, count: b.passenger?.ratingCount ?? 0),
+                    ],
+                  ),
+                ),
+                StatusChip(b.status),
+              ],
+            ),
+            const SizedBox(height: AppTheme.space4),
+
+            // Route
+            Container(
+              padding: const EdgeInsets.all(AppTheme.space3),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(AppTheme.radius),
+              ),
+              child: Column(
+                children: [
+                  _RouteStop(
+                    icon: Icons.trip_origin_rounded,
+                    color: BrandConfig.success,
+                    label: 'PICKUP',
+                    address: b.pickup.address,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 9),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(width: 2, height: 14, color: scheme.outlineVariant),
+                    ),
+                  ),
+                  _RouteStop(
+                    icon: Icons.location_on_rounded,
+                    color: BrandConfig.danger,
+                    label: 'DROP-OFF',
+                    address: b.dropoff.address,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTheme.space3),
+
+            // Seats, payment and fare
+            Row(
+              children: [
+                _Pill(icon: Icons.event_seat_outlined, text: '${b.seats} seat${b.seats == 1 ? '' : 's'}'),
+                if (b.paymentStatus != null) ...[
+                  const SizedBox(width: AppTheme.space2),
+                  Flexible(
+                    child: _Pill(icon: Icons.payments_outlined, text: Fmt.status(b.paymentStatus!)),
+                  ),
+                ],
+                const Spacer(),
+                Text(
+                  Fmt.money(b.totalAmount),
+                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: scheme.primary),
+                ),
+              ],
+            ),
+
+            // Passenger's note
+            if (b.message != null && b.message!.trim().isNotEmpty) ...[
+              const SizedBox(height: AppTheme.space3),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(AppTheme.space3),
+                decoration: BoxDecoration(
+                  color: scheme.primaryContainer.withValues(alpha: 0.35),
+                  borderRadius: const BorderRadius.only(
+                    topRight: Radius.circular(AppTheme.radius),
+                    bottomLeft: Radius.circular(AppTheme.radius),
+                    bottomRight: Radius.circular(AppTheme.radius),
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.format_quote_rounded, size: 18, color: scheme.primary),
+                    const SizedBox(width: AppTheme.space2),
+                    Expanded(child: Text(b.message!, style: theme.textTheme.bodyMedium)),
+                  ],
+                ),
+              ),
+            ],
+
+            // Accept / Decline, or cancel a confirmed booking
+            if (pending) ...[
+              const SizedBox(height: AppTheme.space4),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: busy ? null : () => onAction('reject'),
+                      icon: const Icon(Icons.close_rounded),
+                      label: const Text('Decline'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: BrandConfig.danger,
+                        side: BorderSide(color: BrandConfig.danger.withValues(alpha: 0.5)),
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppTheme.space3),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: busy ? null : () => onAction('accept'),
+                      icon: busy
+                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.check_rounded),
+                      label: const Text('Accept'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: BrandConfig.success,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            if (b.status == 'ACCEPTED') ...[
+              const SizedBox(height: AppTheme.space4),
+              OutlinedButton.icon(
+                onPressed: busy ? null : () => onAction('cancel'),
+                icon: const Icon(Icons.event_busy_outlined),
+                label: const Text('Cancel booking'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+              ),
+            ],
+
+            // Chat and profile
+            if (b.isActive || b.passenger != null) ...[
+              const SizedBox(height: AppTheme.space2),
+              Divider(height: AppTheme.space4, color: scheme.outlineVariant),
+              Row(
+                children: [
+                  if (b.isActive)
+                    Expanded(
+                      child: TextButton.icon(
+                        onPressed: () => context.push('/chat/${b.id}', extra: name),
+                        icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
+                        label: const Text('Chat'),
+                      ),
+                    ),
+                  if (b.passenger != null)
+                    Expanded(
+                      child: TextButton.icon(
+                        onPressed: () => context.push('/users/${b.passenger!.id}'),
+                        icon: const Icon(Icons.person_outline_rounded, size: 20),
+                        label: const Text('View profile'),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RouteStop extends StatelessWidget {
+  const _RouteStop({required this.icon, required this.color, required this.label, required this.address});
+
+  final IconData icon;
+  final Color color;
+  final String label;
+  final String address;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 20, color: color),
+        const SizedBox(width: AppTheme.space3),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  letterSpacing: 0.8,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                address,
+                style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: scheme.onSurfaceVariant),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
       ),
     );
   }

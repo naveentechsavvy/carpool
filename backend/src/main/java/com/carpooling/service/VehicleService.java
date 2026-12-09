@@ -138,6 +138,7 @@ public class VehicleService {
         StorageService.StoredFile stored = storage.store("vehicle-documents/" + vehicleId, file, allowed);
         VehicleDocument doc = new VehicleDocument(vehicleId, type, stored.key(), stored.contentType(), stored.size());
         if (type == VehicleDocument.Type.PHOTO) {
+            v.setPhotoDueAt(null); // the photo an approval was waiting for has arrived
             String read = PlateMatcher.compact(plateRead);
             if (read.isEmpty()) {
                 doc.setPlateCheck(null, VehicleDocument.PlateCheck.NOT_CHECKED);

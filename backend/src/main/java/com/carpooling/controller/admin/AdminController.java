@@ -130,6 +130,14 @@ public class AdminController {
         return new CommonDtos.MessageResponse("Driver licence rejected");
     }
 
+    /** Removes a wrongly uploaded licence and asks the user, with the reason, to upload it again. */
+    @PostMapping("/driver-verifications/{id}/remove")
+    public CommonDtos.MessageResponse removeDriverLicence(@CurrentUserId UUID me, @PathVariable UUID id,
+                                                         @Valid @RequestBody AdminDtos.RejectRequest req) {
+        admin.removeDriverLicence(me, id, req.reason());
+        return new CommonDtos.MessageResponse("Licence removed and the user was asked to upload it again");
+    }
+
     @PostMapping("/driver-verifications/{id}/bike/approve")
     public CommonDtos.MessageResponse approveBike(@CurrentUserId UUID me, @PathVariable UUID id) {
         admin.reviewBike(me, id, true, null);
@@ -181,8 +189,9 @@ public class AdminController {
     }
 
     @PostMapping("/vehicles/{vehicleId}/approve")
-    public CommonDtos.MessageResponse approveVehicle(@CurrentUserId UUID me, @PathVariable UUID vehicleId) {
-        admin.reviewVehicle(me, vehicleId, true, null);
+    public CommonDtos.MessageResponse approveVehicle(@CurrentUserId UUID me, @PathVariable UUID vehicleId,
+                                                     @Valid @RequestBody(required = false) AdminDtos.ApproveRequest req) {
+        admin.reviewVehicle(me, vehicleId, true, req == null ? null : req.message());
         return new CommonDtos.MessageResponse("Vehicle approved");
     }
 
@@ -191,6 +200,15 @@ public class AdminController {
                                                     @Valid @RequestBody AdminDtos.RejectRequest req) {
         admin.reviewVehicle(me, vehicleId, false, req.reason());
         return new CommonDtos.MessageResponse("Vehicle rejected");
+    }
+
+    /** Removes a wrongly uploaded document and asks the owner, with the reason, to upload it again. */
+    @PostMapping("/vehicles/{vehicleId}/documents/{documentId}/remove")
+    public CommonDtos.MessageResponse removeVehicleDocument(@CurrentUserId UUID me, @PathVariable UUID vehicleId,
+                                                            @PathVariable UUID documentId,
+                                                            @Valid @RequestBody AdminDtos.RejectRequest req) {
+        admin.removeVehicleDocument(me, vehicleId, documentId, req.reason());
+        return new CommonDtos.MessageResponse("Document removed and the driver was asked to upload it again");
     }
 
     // ---- trips & bookings

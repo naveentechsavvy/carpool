@@ -71,6 +71,10 @@ public class Vehicle {
     @Column(name = "reviewed_at")
     private Instant reviewedAt;
 
+    /** Approved without a photo: the photo must arrive by then, or the vehicle goes back to PENDING. */
+    @Column(name = "photo_due_at")
+    private Instant photoDueAt;
+
     @Column(nullable = false)
     private boolean active = true;
 
@@ -115,6 +119,8 @@ public class Vehicle {
     public void setReviewedBy(UUID reviewedBy) { this.reviewedBy = reviewedBy; }
     public Instant getReviewedAt() { return reviewedAt; }
     public void setReviewedAt(Instant reviewedAt) { this.reviewedAt = reviewedAt; }
+    public Instant getPhotoDueAt() { return photoDueAt; }
+    public void setPhotoDueAt(Instant photoDueAt) { this.photoDueAt = photoDueAt; }
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
     public Instant getCreatedAt() { return createdAt; }

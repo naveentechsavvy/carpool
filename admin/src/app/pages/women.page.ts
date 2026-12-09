@@ -55,7 +55,7 @@ import { FilterChips, Pager, StatusBadge, statusOptions } from '../shared/ui';
       </div>
       @if (page(); as p) { <app-pager [page]="p.page" [totalPages]="p.totalPages" [total]="p.totalElements" (changed)="go($event)" /> }
       <app-reason-dialog #reject title="Reject women verification" hint="Tell her what to fix so she can upload again."
-        action="Reject" (confirmed)="doReject($event)" />
+        [presets]="rejectReasons" action="Reject" (confirmed)="doReject($event)" />
     </div>
   `,
 })
@@ -69,6 +69,14 @@ export class WomenPage implements OnInit {
   protected readonly statuses = statusOptions(['PENDING', 'APPROVED', 'REJECTED']);
   private readonly rejectDialog = viewChild.required<ReasonDialog>('reject');
   private target: AdminWomenVerification | null = null;
+
+  protected readonly rejectReasons = [
+    'The ID photo is blurry or unreadable',
+    'The name on the ID does not match your account',
+    'The wrong document was uploaded',
+    'The ID has expired',
+    'The photo on the ID is not clear',
+  ];
 
   ngOnInit(): void {
     this.go(0);

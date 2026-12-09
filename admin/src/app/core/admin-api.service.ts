@@ -38,6 +38,9 @@ export class AdminApi {
     this.http.get<Page<AdminDriverVerification>>(`${this.base}/driver-verifications`, { params: this.params(q) });
   approveDriver = (id: string) => this.http.post(`${this.base}/driver-verifications/${id}/approve`, {});
   rejectDriver = (id: string, reason: string) => this.http.post(`${this.base}/driver-verifications/${id}/reject`, { reason });
+  /** Deletes a wrongly uploaded licence; the user is asked, with the reason, to upload it again. */
+  removeDriverLicence = (id: string, reason: string) =>
+    this.http.post(`${this.base}/driver-verifications/${id}/remove`, { reason });
   approveBike = (id: string) => this.http.post(`${this.base}/driver-verifications/${id}/bike/approve`, {});
   rejectBike = (id: string, reason: string) => this.http.post(`${this.base}/driver-verifications/${id}/bike/reject`, { reason });
 
@@ -47,8 +50,13 @@ export class AdminApi {
   rejectWoman = (id: string, reason: string) => this.http.post(`${this.base}/women-verifications/${id}/reject`, { reason });
 
   vehicles = (q: Query) => this.http.get<Page<AdminVehicle>>(`${this.base}/vehicles`, { params: this.params(q) });
-  approveVehicle = (id: string) => this.http.post(`${this.base}/vehicles/${id}/approve`, {});
+  /** message is required by the server when the vehicle has no photo yet. */
+  approveVehicle = (id: string, message?: string) =>
+    this.http.post(`${this.base}/vehicles/${id}/approve`, message ? { message } : {});
   rejectVehicle = (id: string, reason: string) => this.http.post(`${this.base}/vehicles/${id}/reject`, { reason });
+  /** Removes a wrongly uploaded document; the owner is notified with the reason and asked to upload it again. */
+  removeVehicleDocument = (vehicleId: string, documentId: string, reason: string) =>
+    this.http.post(`${this.base}/vehicles/${vehicleId}/documents/${documentId}/remove`, { reason });
 
   trips = (q: Query) => this.http.get<Page<Trip>>(`${this.base}/trips`, { params: this.params(q) });
   cancelTrip = (id: string, reason: string) => this.http.post(`${this.base}/trips/${id}/cancel`, { reason });

@@ -28,4 +28,7 @@ public interface VehicleRepository extends JpaRepository<Vehicle, UUID> {
     Page<Vehicle> adminList(@Param("status") VerificationStatus status, Pageable pageable);
 
     long countByVerificationStatus(VerificationStatus status);
+
+    /** Approved without a photo, and the photo deadline has passed. */
+    List<Vehicle> findByVerificationStatusAndPhotoDueAtBefore(VerificationStatus status, java.time.Instant now);
 }

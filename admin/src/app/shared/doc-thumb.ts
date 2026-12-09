@@ -16,15 +16,18 @@ import { AdminApi } from '../core/admin-api.service';
     } @else {
       <span class="ph"></span>
     }`,
+  host: { '[style.--thumb-w.px]': 'width()', '[style.--thumb-h.px]': 'height()' },
   styles: `
     :host { display: inline-block; }
-    img, .ph { display: block; width: 168px; height: 112px; object-fit: cover; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); background: var(--surface-2); }
+    img, .ph { display: block; width: var(--thumb-w, 168px); height: var(--thumb-h, 112px); object-fit: cover;
+      border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-2); }
     a:hover img { box-shadow: var(--shadow-hover); }`,
 })
 export class DocThumb implements OnInit, OnDestroy {
   readonly url = input.required<string>();
   readonly alt = input('Vehicle photo');
+  readonly width = input(168);
+  readonly height = input(112);
   private readonly api = inject(AdminApi);
   protected readonly src = signal<string | null>(null);
   protected readonly failed = signal(false);

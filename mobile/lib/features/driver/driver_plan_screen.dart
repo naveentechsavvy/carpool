@@ -40,7 +40,10 @@ class _DriverPlanScreenState extends ConsumerState<DriverPlanScreen> {
 
   void _load() {
     final api = ref.read(apiProvider);
-    setState(() => _future = (api.driverPlan(), api.driverEarnings()).wait);
+    // Block body: an arrow would return the Future, which setState() rejects.
+    setState(() {
+      _future = (api.driverPlan(), api.driverEarnings()).wait;
+    });
   }
 
   // ---- subscribe (prepaid, Razorpay; the backend verifies the signature)

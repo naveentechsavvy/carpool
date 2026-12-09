@@ -59,6 +59,10 @@ public final class AdminDtos {
     public record RejectRequest(@NotBlank @Size(max = 500) String reason) {
     }
 
+    /** Optional message to the owner. Required when the vehicle has no photo yet. */
+    public record ApproveRequest(@Size(max = 500) String message) {
+    }
+
     public record SuspendRequest(@NotBlank @Size(max = 500) String reason) {
     }
 

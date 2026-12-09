@@ -98,6 +98,8 @@ export interface Vehicle {
   verified: boolean;
   rejectionReason?: string;
   active: boolean;
+  /** Approved without a photo: the photo is due by this time (ISO). */
+  photoDueAt?: string | null;
   documents: VehicleDocument[];
 }
 

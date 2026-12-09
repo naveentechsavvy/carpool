@@ -45,7 +45,7 @@ import { FilterChips, Pager, StatusBadge, inr, km, shortPlace, statusOptions } f
       </div>
       @if (page(); as p) { <app-pager [page]="p.page" [totalPages]="p.totalPages" [total]="p.totalElements" (changed)="go($event)" /> }
       <app-reason-dialog #cancel title="Cancel trip" hint="All passengers are notified and fully refunded."
-        action="Cancel trip" (confirmed)="doCancel($event)" />
+        [presets]="cancelReasons" action="Cancel trip" (confirmed)="doCancel($event)" />
     </div>
   `,
 })
@@ -61,6 +61,14 @@ export class TripsPage implements OnInit {
   protected readonly statuses = statusOptions(['PUBLISHED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'DRAFT']);
   private readonly cancelDialog = viewChild.required<ReasonDialog>('cancel');
   private target: Trip | null = null;
+
+  protected readonly cancelReasons = [
+    'The trip was reported as unsafe',
+    'The driver asked us to cancel it',
+    'This is a duplicate trip',
+    'The route or details are wrong',
+    'The trip breaks our community rules',
+  ];
 
   ngOnInit(): void {
     this.go(0);

@@ -42,7 +42,9 @@ public final class VehicleDtos {
     public record VehicleResponse(UUID id, Vehicle.Type vehicleType, String make, String model, String color,
                                   Short manufactureYear, String registrationNumber, short seatCapacity,
                                   Vehicle.PowerType powerType, VerificationStatus verificationStatus, boolean verified, String rejectionReason,
-                                  boolean active, List<DocumentResponse> documents) {
+                                  boolean active, List<DocumentResponse> documents,
+                                  /** Approved without a photo: the photo is due by then. Null otherwise. */
+                                  java.time.Instant photoDueAt) {
     }
 
     /** Vehicle as shown to passengers. Full registration number only for confirmed passengers. */

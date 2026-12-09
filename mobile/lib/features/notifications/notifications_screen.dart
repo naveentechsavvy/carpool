@@ -9,6 +9,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_config.dart';
 import '../../data/models.dart';
 import '../../shared/format.dart';
+import '../../shared/notification_route.dart';
 import '../../shared/widgets.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
@@ -60,19 +61,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       if (n.data != null) data = jsonDecode(n.data!) as Map<String, dynamic>;
     } catch (_) {}
     if (!mounted) return;
-    if (data['kind'] == 'PLAN') {
-      await context.push('/driver/plan');
-    } else if (data['kind'] == 'REFERRAL') {
-      await context.push('/refer');
-    } else if (n.type == 'RIDE_INVITE') {
-      await context.push('/ride-requests');
-    } else if (data['bookingId'] != null) {
-      await context.push('/bookings/${data['bookingId']}');
-    } else if (data['tripId'] != null) {
-      await context.push('/trips/${data['tripId']}');
-    } else if (n.type == 'VERIFICATION_UPDATE') {
-      await context.push(data['kind'] == 'VEHICLE' ? '/vehicles' : '/driver/verification');
-    }
+    final route = notificationRoute(n.type, data);
+    if (route != null) await context.push(route);
     _load();
   }
 
