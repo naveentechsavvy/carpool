@@ -28,7 +28,9 @@ import { StatusBadge } from '../shared/ui';
             @if (d.driverVerification) {
               <button class="btn" (click)="giftDialog().nativeElement.showModal()">Give free subscription</button>
             }
-            @if (d.user.status === 'SUSPENDED') {
+            @if (d.user.status === 'DELETED') {
+              <span class="muted">The user deleted this account; their personal data was erased.</span>
+            } @else if (d.user.status === 'SUSPENDED') {
               <button class="btn primary" (click)="activate()">Reactivate account</button>
             } @else {
               <button class="btn danger" (click)="suspendDialog().open()">Suspend account</button>

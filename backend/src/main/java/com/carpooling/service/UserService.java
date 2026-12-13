@@ -23,20 +23,33 @@ import com.carpooling.repository.UserRepository;
 import com.carpooling.repository.VehicleRepository;
 import com.carpooling.validation.FileValidator;
 import org.springframework.data.domain.Page;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
 @Service
 public class UserService {
+
+    private static final Logger log = LoggerFactory.getLogger(UserService.class);
+    private static final SecureRandom RANDOM = new SecureRandom();
+    static final String DELETED_NAME = "Deleted user";
 
     private final UserRepository users;
     private final UserProfileRepository profiles;
@@ -53,13 +66,15 @@ public class UserService {
     private final WomenVerificationService women;
     private final EmailVerificationService emailVerification;
     private final AppProperties props;
+    private final JdbcTemplate jdbc;
 
     public UserService(UserRepository users, UserProfileRepository profiles,
                        DriverVerificationRepository driverVerifications, VehicleRepository vehicles,
                        TripRepository trips, BookingRepository bookings, ReviewRepository reviews,
                        RefreshTokenRepository refreshTokens, StorageService storage, PasswordEncoder passwordEncoder,
                        UserMapper userMapper, NotificationService notifications, WomenVerificationService women,
-                       AppProperties props, EmailVerificationService emailVerification) {
+                       AppProperties props, EmailVerificationService emailVerification, JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
         this.emailVerification = emailVerification;
         this.users = users;
         this.profiles = profiles;
@@ -204,6 +219,13 @@ public class UserService {
         if (!passwordEncoder.matches(req.password(), user.getPasswordHash())) {
             throw ApiException.badRequest("WRONG_PASSWORD", "Password is incorrect");
         }
+        ensureNoActiveRides(userId);
+        user.setStatus(User.Status.DEACTIVATED);
+        refreshTokens.revokeAllForUser(userId, Instant.now());
+        notifications.removeAllDevices(userId);
+    }
+
+    private void ensureNoActiveRides(UUID userId) {
         if (!trips.findByDriverAndStatuses(userId, List.of(Trip.Status.PUBLISHED, Trip.Status.IN_PROGRESS)).isEmpty()) {
             throw ApiException.conflict("HAS_ACTIVE_TRIPS", "Cancel or complete your published trips first");
         }
@@ -211,9 +233,90 @@ public class UserService {
                 Instant.now(), Instant.now().plusSeconds(3650L * 86400)).isEmpty()) {
             throw ApiException.conflict("HAS_ACTIVE_BOOKINGS", "Cancel your upcoming bookings first");
         }
-        user.setStatus(User.Status.DEACTIVATED);
-        refreshTokens.revokeAllForUser(userId, Instant.now());
+    }
+
+    /**
+     * Permanently deletes the account (Google Play requires this in the app). Personal data is erased:
+     * phone, email, name, photo, date of birth, bio, licence/ID/vehicle documents and their files,
+     * emergency contacts, payout (UPI) details, saved routes, ride requests, blocks, notifications,
+     * devices and sessions. An anonymous "Deleted user" row remains so other people's trips, bookings,
+     * payments, reviews and chats stay consistent, and the phone number is free to register again.
+     */
+    @Transactional
+    public void deleteAccount(UUID userId, UserDtos.DeleteAccountRequest req) {
+        User user = getUser(userId);
+        if (!"DELETE".equals(req.confirm().trim().toUpperCase(Locale.ROOT))) {
+            throw ApiException.badRequest("CONFIRMATION_REQUIRED", "Type DELETE to confirm");
+        }
+        if (!passwordEncoder.matches(req.password(), user.getPasswordHash())) {
+            throw ApiException.badRequest("WRONG_PASSWORD", "Password is incorrect");
+        }
+        if (user.getRole() == User.Role.ADMIN) {
+            throw ApiException.conflict("ADMIN_ACCOUNT", "Admin accounts can't be deleted from the app");
+        }
+        ensureNoActiveRides(userId);
+        Integer unpaid = jdbc.queryForObject(
+                "SELECT count(*) FROM driver_earnings WHERE driver_id = ? AND status = 'PENDING'", Integer.class, userId);
+        if (unpaid != null && unpaid > 0) {
+            throw ApiException.conflict("UNPAID_EARNINGS",
+                    "You have earnings that haven't been paid out yet. Wait for your payout, or contact support, "
+                            + "before deleting your account.");
+        }
+
+        // Stored files are removed only once the database changes are committed.
+        UserProfile profile = getProfile(userId);
+        List<String> files = new ArrayList<>();
+        if (profile.getPhotoKey() != null) {
+            files.add(profile.getPhotoKey());
+        }
+        files.addAll(jdbc.queryForList("SELECT document_key FROM driver_verifications WHERE user_id = ?", String.class, userId));
+        files.addAll(jdbc.queryForList("SELECT document_key FROM women_verifications WHERE user_id = ?", String.class, userId));
+        files.addAll(jdbc.queryForList("SELECT d.object_key FROM vehicle_documents d JOIN vehicles v ON v.id = d.vehicle_id"
+                + " WHERE v.owner_id = ?", String.class, userId));
+
+        jdbc.update("DELETE FROM vehicle_documents WHERE vehicle_id IN (SELECT id FROM vehicles WHERE owner_id = ?)", userId);
+        // Vehicles stay (past trips point at them) but lose their number plate, so a next owner can register it.
+        jdbc.update("UPDATE vehicles SET active = FALSE, photo_due_at = NULL,"
+                + " registration_number = 'DEL-' || substr(md5(id::text), 1, 12) WHERE owner_id = ?", userId);
+        jdbc.update("DELETE FROM driver_verifications WHERE user_id = ?", userId);
+        jdbc.update("DELETE FROM women_verifications WHERE user_id = ?", userId);
+        jdbc.update("DELETE FROM emergency_contacts WHERE user_id = ?", userId);
+        jdbc.update("DELETE FROM driver_payout_details WHERE driver_id = ?", userId);
+        jdbc.update("DELETE FROM saved_routes WHERE passenger_id = ?", userId);
+        jdbc.update("DELETE FROM ride_requests WHERE passenger_id = ?", userId);
+        jdbc.update("DELETE FROM trip_series WHERE driver_id = ?", userId);
+        jdbc.update("DELETE FROM trip_shares WHERE created_by = ?", userId);
+        jdbc.update("DELETE FROM user_blocks WHERE blocker_id = ? OR blocked_id = ?", userId, userId);
+        jdbc.update("DELETE FROM notifications WHERE user_id = ?", userId);
+        jdbc.update("DELETE FROM referral_codes WHERE user_id = ?", userId);
+        jdbc.update("DELETE FROM refresh_tokens WHERE user_id = ?", userId);
         notifications.removeAllDevices(userId);
+
+        profile.setFullName(DELETED_NAME);
+        profile.setPhotoKey(null);
+        profile.setGender(null);
+        profile.setDateOfBirth(null);
+        profile.setBio(null);
+        profile.setFemalePassengersOnly(false);
+
+        // The phone column is unique and required: a random placeholder frees the real number.
+        byte[] random = new byte[7];
+        RANDOM.nextBytes(random);
+        user.setPhone("del" + HexFormat.of().formatHex(random).substring(0, 13));
+        user.setPhoneVerifiedAt(null);
+        user.setEmail(null);
+        user.setEmailVerifiedAt(null);
+        user.setPasswordHash(passwordEncoder.encode(UUID.randomUUID().toString()));
+        user.setStatus(User.Status.DELETED);
+        user.setDeletedAt(Instant.now());
+
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                files.forEach(storage::deleteQuietly);
+            }
+        });
+        log.info("User {} deleted their account ({} stored files removed)", userId, files.size());
     }
 
     @Transactional(readOnly = true)

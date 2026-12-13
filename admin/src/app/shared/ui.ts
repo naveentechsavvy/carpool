@@ -19,7 +19,7 @@ export class StatusBadge {
         return 'ok';
       case 'PENDING': case 'DRAFT': case 'IN_PROGRESS': case 'OPEN': case 'IN_REVIEW': case 'CREATED': case 'REFUND_PENDING': case 'DEACTIVATED':
         return 'warn';
-      case 'REJECTED': case 'CANCELLED': case 'SUSPENDED': case 'FAILED':
+      case 'REJECTED': case 'CANCELLED': case 'SUSPENDED': case 'FAILED': case 'DELETED':
         return 'danger';
       case 'ADMIN':
         return 'info';

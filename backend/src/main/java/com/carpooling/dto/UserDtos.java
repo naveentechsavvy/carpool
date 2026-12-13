@@ -66,6 +66,11 @@ public final class UserDtos {
     public record DeactivateRequest(@NotBlank @Size(max = 200) String password) {
     }
 
+    /** Permanent deletion: the password, plus the word DELETE typed by the user, so it can't happen by accident. */
+    public record DeleteAccountRequest(@NotBlank @Size(max = 200) String password,
+                                       @NotBlank @Size(max = 20) String confirm) {
+    }
+
     /** Another user's public profile. Phone and email are never included. */
     public record PublicProfileResponse(UUID id, String fullName, String photoUrl, String bio,
                                         BigDecimal ratingAvg, int ratingCount, Instant memberSince,

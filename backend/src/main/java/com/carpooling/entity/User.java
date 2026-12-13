@@ -21,7 +21,7 @@ public class User {
 
     public enum Role { USER, ADMIN }
 
-    public enum Status { ACTIVE, DEACTIVATED, SUSPENDED }
+    public enum Status { ACTIVE, DEACTIVATED, SUSPENDED, DELETED }
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -54,6 +54,10 @@ public class User {
     @Column(name = "last_login_at")
     private Instant lastLoginAt;
 
+    /** When the user deleted their account; their personal data was erased at that moment. */
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -83,6 +87,8 @@ public class User {
     public void setPhoneVerifiedAt(Instant phoneVerifiedAt) { this.phoneVerifiedAt = phoneVerifiedAt; }
     public Instant getLastLoginAt() { return lastLoginAt; }
     public void setLastLoginAt(Instant lastLoginAt) { this.lastLoginAt = lastLoginAt; }
+    public Instant getDeletedAt() { return deletedAt; }
+    public void setDeletedAt(Instant deletedAt) { this.deletedAt = deletedAt; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
     public boolean isAdmin() { return role == Role.ADMIN; }

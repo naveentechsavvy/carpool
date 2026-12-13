@@ -92,6 +92,10 @@ class ApiService {
 
   Future<void> deactivate(String password) => client.post('/api/v1/me/deactivate', body: {'password': password});
 
+  /// Permanently deletes the account and erases personal data. [confirm] must be the word DELETE.
+  Future<void> deleteAccount(String password, String confirm) =>
+      client.post('/api/v1/me/delete', body: {'password': password, 'confirm': confirm});
+
   Future<PublicProfile> publicProfile(String userId) async =>
       PublicProfile.fromJson(await client.get('/api/v1/users/$userId'));
 

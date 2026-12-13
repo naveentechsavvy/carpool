@@ -113,6 +113,14 @@ public class UserController {
         return new CommonDtos.MessageResponse("Your account is deactivated. Log in again any time to reactivate it.");
     }
 
+    /** Permanently deletes the account and erases the user's personal data (Google Play requirement). */
+    @PostMapping("/api/v1/me/delete")
+    public CommonDtos.MessageResponse deleteAccount(@CurrentUserId UUID me,
+                                                    @Valid @RequestBody UserDtos.DeleteAccountRequest req) {
+        users.deleteAccount(me, req);
+        return new CommonDtos.MessageResponse("Your account and personal data have been deleted.");
+    }
+
     @GetMapping("/api/v1/users/{userId}")
     public UserDtos.PublicProfileResponse profile(@PathVariable UUID userId) {
         return users.publicProfile(userId);

@@ -775,6 +775,56 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
+    final password = TextEditingController();
+    final confirm = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) {
+          final typed = confirm.text.trim().toUpperCase() == 'DELETE';
+          return AlertDialog(
+            title: const Text('Delete account permanently?'),
+            content: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('This cannot be undone. We will erase your name, phone number, email, photo, '
+                    'licence, ID and vehicle documents, emergency contacts, saved routes and payout details.'),
+                const SizedBox(height: AppTheme.space2),
+                Text('Past rides stay in other members\' history as "Deleted user". '
+                    'You can sign up again later with the same number as a new account.',
+                    style: Theme.of(ctx).textTheme.bodySmall),
+                const SizedBox(height: AppTheme.space3),
+                PasswordField(controller: password, showPrefixIcon: false),
+                const SizedBox(height: AppTheme.space3),
+                TextField(
+                  controller: confirm,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: const InputDecoration(labelText: 'Type DELETE to confirm'),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ]),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+              FilledButton(
+                  style: FilledButton.styleFrom(backgroundColor: BrandConfig.danger),
+                  onPressed: typed ? () => Navigator.pop(ctx, true) : null,
+                  child: const Text('Delete forever')),
+            ],
+          );
+        },
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await ref.read(apiProvider).deleteAccount(password.text, confirm.text.trim());
+      if (context.mounted) showMessage(context, 'Your account has been deleted');
+      await ref.read(sessionProvider.notifier).logout();
+    } catch (e) {
+      if (context.mounted) showError(context, e);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
@@ -817,6 +867,13 @@ class SettingsScreen extends ConsumerWidget {
             title: 'Deactivate account',
             subtitle: 'Hide your profile. Log in again any time to reactivate.',
             onTap: () => _deactivate(context, ref),
+          ),
+          GroupTile(
+            icon: Icons.delete_forever_outlined,
+            color: BrandConfig.danger,
+            title: 'Delete account',
+            subtitle: 'Permanently erase your account and personal data',
+            onTap: () => _deleteAccount(context, ref),
           ),
         ]),
         Padding(
