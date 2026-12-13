@@ -1,4 +1,4 @@
-package com.carpooling.carpooling_app
+package com.pravasa.app
 
 import io.flutter.embedding.android.FlutterActivity
 

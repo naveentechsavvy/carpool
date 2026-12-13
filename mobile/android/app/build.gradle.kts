@@ -1,4 +1,5 @@
 import java.util.Base64
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -24,8 +25,20 @@ fun dartDefine(name: String): String = (project.findProperty("dart-defines") as 
 val apiBaseUrl: String = dartDefine("API_BASE_URL")
 val allowHttp = apiBaseUrl.isEmpty() || apiBaseUrl.startsWith("http://")
 
+// Release signing for Google Play. android/key.properties (git-ignored) points at the upload keystore:
+//   storeFile=D:/keys/pravasa-upload.jks
+//   storePassword=...
+//   keyAlias=upload
+//   keyPassword=...
+// Without it, release builds fall back to the debug key: fine for test APKs, rejected by Play.
+val keyProperties = Properties().apply {
+    val f = rootProject.file("key.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val hasUploadKey = keyProperties.getProperty("storeFile") != null
+
 android {
-    namespace = "com.carpooling.carpooling_app"
+    namespace = "com.pravasa.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -35,10 +48,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.carpooling.carpooling_app"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        // Permanent once published on Google Play: never change it after the first upload.
+        applicationId = "com.pravasa.app"
         // Firebase Auth needs Android 6.0 (API 23) or newer.
         minSdk = maxOf(flutter.minSdkVersion, 23)
         targetSdk = flutter.targetSdkVersion
@@ -47,11 +58,20 @@ android {
         manifestPlaceholders["usesCleartextTraffic"] = allowHttp.toString()
     }
 
+    signingConfigs {
+        if (hasUploadKey) {
+            create("upload") {
+                storeFile = file(keyProperties.getProperty("storeFile"))
+                storePassword = keyProperties.getProperty("storePassword")
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (hasUploadKey) "upload" else "debug")
         }
     }
 }
