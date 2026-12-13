@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_config.dart';
@@ -286,6 +288,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 value: _accepted,
                 onChanged: (v) => setState(() => _accepted = v ?? false),
                 title: const Text('I accept the Terms of Service and Privacy Policy'),
+                subtitle: Wrap(spacing: AppTheme.space3, children: [
+                  InkWell(
+                    onTap: () => launchUrl(Uri.parse(AppConfig.termsUrl), mode: LaunchMode.externalApplication),
+                    child: Text('Read Terms', style: TextStyle(color: theme.colorScheme.primary, decoration: TextDecoration.underline)),
+                  ),
+                  InkWell(
+                    onTap: () => launchUrl(Uri.parse(AppConfig.privacyUrl), mode: LaunchMode.externalApplication),
+                    child: Text('Read Privacy Policy', style: TextStyle(color: theme.colorScheme.primary, decoration: TextDecoration.underline)),
+                  ),
+                ]),
                 controlAffinity: ListTileControlAffinity.leading,
               ),
               const SizedBox(height: AppTheme.space3),

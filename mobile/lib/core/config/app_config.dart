@@ -27,4 +27,10 @@ class AppConfig {
   /// switch to your own tile server or a paid provider (MapTiler, Stadia, CARTO; these need a key).
   static const String tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   static const String userAgentPackage = 'com.pravasa.app';
+
+  /// Public legal pages (the website/ folder, hosted at pravasa.com). Google Play links to the same URLs.
+  static const String websiteUrl = 'https://pravasa.com';
+  static const String privacyUrl = '$websiteUrl/privacy.html';
+  static const String termsUrl = '$websiteUrl/terms.html';
+  static const String deleteAccountUrl = '$websiteUrl/delete-account.html';
 }

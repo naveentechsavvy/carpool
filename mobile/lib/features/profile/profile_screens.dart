@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_config.dart';
@@ -858,6 +860,18 @@ class SettingsScreen extends ConsumerWidget {
             title: 'About ${BrandConfig.appName}',
             subtitle: 'How it works, safety, payments, version',
             onTap: () => context.push('/about'),
+          ),
+          GroupTile(
+            icon: Icons.privacy_tip_outlined,
+            title: 'Privacy Policy',
+            subtitle: 'What we collect and how we use it',
+            onTap: () => launchUrl(Uri.parse(AppConfig.privacyUrl), mode: LaunchMode.externalApplication),
+          ),
+          GroupTile(
+            icon: Icons.description_outlined,
+            title: 'Terms of Service',
+            subtitle: 'The rules for using ${BrandConfig.appName}',
+            onTap: () => launchUrl(Uri.parse(AppConfig.termsUrl), mode: LaunchMode.externalApplication),
           ),
         ]),
         InfoGroup(title: 'Danger zone', children: [

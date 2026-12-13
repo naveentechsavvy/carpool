@@ -1,0 +1,91 @@
+/* PRAVASA website: legal pages. Brand: navy #1E3A8A, gold #D4A23A, ivory #FBF8F1. */
+:root {
+  --navy: #1E3A8A;
+  --navy-dark: #0B1B3F;
+  --gold: #D4A23A;
+  --ivory: #FBF8F1;
+  --text: #1F1B14;
+  --muted: #6B6458;
+  --border: #E9E2D3;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--text);
+  font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+}
+
+header {
+  background: var(--navy-dark);
+  border-bottom: 3px solid var(--gold);
+}
+
+header .bar {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+header a.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+  text-decoration: none;
+}
+
+header img { width: 40px; height: 40px; border-radius: 10px; }
+header .name { font-weight: 800; letter-spacing: 0.08em; font-size: 20px; }
+header .tag { color: var(--gold); font-size: 13px; }
+
+nav { margin-left: auto; display: flex; gap: 16px; flex-wrap: wrap; }
+nav a { color: #E8E2D2; text-decoration: none; font-size: 14px; }
+nav a:hover, nav a[aria-current="page"] { color: var(--gold); }
+
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+h1 { color: var(--navy-dark); font-size: 32px; line-height: 1.2; margin: 0 0 4px; }
+h2 { color: var(--navy); font-size: 21px; margin: 36px 0 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+h3 { color: var(--navy-dark); font-size: 17px; margin: 22px 0 6px; }
+
+a { color: var(--navy); }
+.updated { color: var(--muted); margin: 0 0 24px; }
+
+.card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--gold);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin: 20px 0;
+}
+
+table { width: 100%; border-collapse: collapse; margin: 12px 0; background: #fff; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border: 1px solid var(--border); }
+th { background: #F4EEDF; color: var(--navy-dark); }
+
+ol.steps li { margin-bottom: 6px; }
+
+footer {
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+footer .bar { max-width: 860px; margin: 0 auto; padding: 20px; display: flex; gap: 18px; flex-wrap: wrap; }
+footer a { color: var(--muted); }
+
+@media (max-width: 600px) {
+  header .tag { display: none; }
+  h1 { font-size: 26px; }
+}
