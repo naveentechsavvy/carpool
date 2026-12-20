@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -23,6 +24,31 @@ class FirebaseSetup {
       ready = true;
     } catch (e) {
       debugPrint('Firebase not configured; push notifications are off ($e)');
+      return;
+    }
+    await _activateAppCheck();
+  }
+
+  /// A test build installed outside Google Play passes App Check with this token, registered in the
+  /// Firebase console (App Check → Apps → Manage debug tokens). Never set it for a Play Store build:
+  /// anyone who opens the APK could read it.
+  static const _appCheckDebugToken = String.fromEnvironment('APP_CHECK_DEBUG_TOKEN');
+
+  /// App Check proves to Firebase that a request, such as "send an OTP SMS", comes from our real app
+  /// installed from Google Play on a real phone, not from a script or a copied app. Firebase rejects
+  /// requests without it once enforcement is turned on in the console.
+  static Future<void> _activateAppCheck() async {
+    final debug = kDebugMode || _appCheckDebugToken.isNotEmpty;
+    final token = _appCheckDebugToken.isEmpty ? null : _appCheckDebugToken;
+    try {
+      await FirebaseAppCheck.instance.activate(
+        providerAndroid: debug ? AndroidDebugProvider(debugToken: token) : const AndroidPlayIntegrityProvider(),
+        providerApple: debug
+            ? AppleDebugProvider(debugToken: token)
+            : const AppleAppAttestWithDeviceCheckFallbackProvider(),
+      );
+    } catch (e) {
+      debugPrint('App Check could not start ($e)');
     }
   }
 }

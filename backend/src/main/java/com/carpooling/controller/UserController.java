@@ -62,12 +62,18 @@ public class UserController {
         return users.removePhoto(me);
     }
 
+    /** Accept the current Terms of Service and Privacy Policy (accounts made earlier, or after the terms changed). */
+    @PostMapping("/api/v1/me/accept-terms")
+    public UserDtos.MeResponse acceptTerms(@CurrentUserId UUID me) {
+        return users.acceptTerms(me);
+    }
+
     // ---- email verification
 
     @PostMapping("/api/v1/me/email/send-code")
     public com.carpooling.dto.AuthDtos.SendOtpResponse sendEmailCode(@CurrentUserId UUID me) {
         return new com.carpooling.dto.AuthDtos.SendOtpResponse("We sent a 6-digit code to your email.",
-                users.sendEmailCode(me));
+                users.sendEmailCode(me), false);
     }
 
     @PostMapping("/api/v1/me/email/verify")

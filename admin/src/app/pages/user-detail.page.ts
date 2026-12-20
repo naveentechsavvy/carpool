@@ -24,7 +24,8 @@ import { StatusBadge } from '../shared/ui';
             <div class="row"><app-status [status]="d.user.role" /><app-status [status]="d.user.status" />
               <span class="muted">Joined {{ d.user.createdAt | date: 'd MMM y' }}</span></div>
           </div>
-          @if (d.user.role !== 'ADMIN') {
+          @if (d.user.role !== 'ADMIN' && d.user.status !== 'DELETED') {
+            <div class="row">
             @if (d.driverVerification) {
               <button class="btn" (click)="giftDialog().nativeElement.showModal()">Give free subscription</button>
             }
@@ -33,6 +34,8 @@ import { StatusBadge } from '../shared/ui';
             } @else {
               <button class="btn danger" (click)="suspendDialog().open()">Suspend account</button>
             }
+            <button class="btn danger" (click)="deleteDialog().open()">Delete account</button>
+            </div>
           }
         </div>
 
@@ -87,6 +90,9 @@ import { StatusBadge } from '../shared/ui';
       }
       <app-reason-dialog #suspend title="Suspend account" hint="The user is logged out everywhere and cannot log in."
         [presets]="suspendReasons" action="Suspend" (confirmed)="doSuspend($event)" />
+      <app-reason-dialog #remove title="Delete account"
+        hint="This can't be undone. The name, phone, email, photo, ID and licence documents, vehicle documents and emergency contacts are erased, and the phone number can sign up again. Past rides and payments stay, shown as 'Deleted user'."
+        [presets]="deleteReasons" action="Delete" (confirmed)="doDelete($event)" />
       <dialog #gift>
         <h2>Give free subscription</h2>
         <p class="muted">The driver keeps 100% of their ride money for these days (added after any current plan).</p>
@@ -110,6 +116,7 @@ export class UserDetailPage implements OnInit {
   protected readonly error = signal('');
   protected readonly message = signal('');
   protected readonly suspendDialog = viewChild.required<ReasonDialog>('suspend');
+  protected readonly deleteDialog = viewChild.required<ReasonDialog>('remove');
   protected readonly giftDialog = viewChild.required<ElementRef<HTMLDialogElement>>('gift');
   protected giftDays = 30;
   protected giftNote = '';
@@ -121,6 +128,19 @@ export class UserDetailPage implements OnInit {
     'Abusive or offensive messages',
     'Suspected payment fraud',
   ];
+
+  protected readonly deleteReasons = [
+    'The user asked to delete their account',
+    'Test account',
+    'Fake or duplicate account',
+  ];
+
+  doDelete(reason: string): void {
+    this.api.deleteUser(this.id(), reason).subscribe({
+      next: () => { this.message.set('Account deleted. The phone number can sign up again.'); this.load(); },
+      error: (e) => this.error.set(errorMessage(e)),
+    });
+  }
 
   doGift(): void {
     this.giftDialog().nativeElement.close();

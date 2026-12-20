@@ -21,7 +21,16 @@ public record AppProperties(
         Push push,
         Payments payments,
         Maps maps,
-        Email email) {
+        Email email,
+        Legal legal) {
+
+    /**
+     * Terms of Service and Privacy Policy. {@code termsVersion} is the version users accept; changing it asks
+     * every user to accept again. The other values are filled into the pages at /legal/terms and /legal/privacy.
+     */
+    public record Legal(String termsVersion, String effectiveDate, String companyName, String address,
+                        String supportEmail, String grievanceOfficer, String grievanceEmail, String jurisdictionCity) {
+    }
 
     /** How email codes are delivered. Only "dev" (written to the server log) exists so far; an SMTP
      *  provider is added once the email service is chosen. */
@@ -37,11 +46,13 @@ public record AppProperties(
     public record Admin(String bootstrapPhone, String bootstrapPassword) {
     }
 
-    public record Otp(String provider, String firebaseProjectId, Duration ttl, int maxAttempts, Duration resendCooldown) {
+    public record Otp(String provider, String firebaseProjectId, Duration ttl, int maxAttempts, Duration resendCooldown,
+                      int dailySmsLimit) {
     }
 
     public record RateLimit(int loginPerIpPer15m, int loginFailuresPerPhonePer15m,
-                            int otpSendPerPhonePerHour, int otpSendPerIpPerHour, int registerPerIpPerHour) {
+                            int otpSendPerPhonePerHour, int otpSendPerPhonePerDay, int otpSendPerIpPerHour,
+                            int registerPerIpPerHour) {
     }
 
     public record Trips(boolean requireVerifiedDriver, int maxStops, int reminderMinutesBefore, int autoCloseHoursAfter) {

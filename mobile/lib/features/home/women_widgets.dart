@@ -220,7 +220,7 @@ class WomenIntroSheet extends StatelessWidget {
           step(1, Icons.badge_outlined, 'Upload a photo ID', 'Aadhaar, PAN, passport, voter ID or driving licence.',
               done: pending),
           step(2, Icons.verified_user_outlined, 'Our team checks it',
-              pending ? 'In review now. We will notify you when it is done.' : 'Usually within a day.',
+              pending ? 'In review now. We will notify you when it is done.' : 'We will notify you when it is done.',
               active: pending),
           step(3, Icons.lock_open_rounded, 'Ride with women only',
               'Find, book and offer rides that only verified women can see.'),

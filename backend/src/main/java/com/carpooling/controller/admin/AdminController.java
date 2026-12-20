@@ -47,12 +47,15 @@ public class AdminController {
     private final AdminService admin;
     private final AdminDashboardService dashboard;
     private final com.carpooling.service.AdminWomenService womenAdmin;
+    private final com.carpooling.service.AccountDeletionService accountDeletion;
 
     public AdminController(AdminService admin, AdminDashboardService dashboard,
-                           com.carpooling.service.AdminWomenService womenAdmin) {
+                           com.carpooling.service.AdminWomenService womenAdmin,
+                           com.carpooling.service.AccountDeletionService accountDeletion) {
         this.admin = admin;
         this.dashboard = dashboard;
         this.womenAdmin = womenAdmin;
+        this.accountDeletion = accountDeletion;
     }
 
     // ---- dashboard
@@ -94,6 +97,14 @@ public class AdminController {
                                               @Valid @RequestBody AdminDtos.SuspendRequest req) {
         admin.suspend(me, userId, req.reason());
         return new CommonDtos.MessageResponse("User suspended");
+    }
+
+    /** Erases the person's data and frees the phone number; past rides and payments stay as "Deleted user". */
+    @PostMapping("/users/{userId}/delete")
+    public CommonDtos.MessageResponse delete(@CurrentUserId UUID me, @PathVariable UUID userId,
+                                             @Valid @RequestBody AdminDtos.SuspendRequest req) {
+        accountDeletion.deleteByAdmin(me, userId, req.reason());
+        return new CommonDtos.MessageResponse("User deleted");
     }
 
     @PostMapping("/users/{userId}/activate")

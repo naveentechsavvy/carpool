@@ -76,7 +76,7 @@ class UnitTests {
         private RazorpayClient client(String keySecret, String webhookSecret) {
             AppProperties props = new AppProperties("Test", null, null, null, null, null, null, null, null, null, null,
                     new AppProperties.Payments(new AppProperties.Razorpay("rzp_test_abc", keySecret, webhookSecret, false,
-                            "http://localhost")), null, null);
+                            "http://localhost")), null, null, null);
             return new RazorpayClient(props, JsonMapper.builder().build());
         }
 
@@ -109,7 +109,7 @@ class UnitTests {
         @Test
         void liveKeysAreRefusedUnlessAllowed() {
             AppProperties props = new AppProperties("Test", null, null, null, null, null, null, null, null, null, null,
-                    new AppProperties.Payments(new AppProperties.Razorpay("rzp_live_abc", "s", "w", false, "http://localhost")), null, null);
+                    new AppProperties.Payments(new AppProperties.Razorpay("rzp_live_abc", "s", "w", false, "http://localhost")), null, null, null);
             RazorpayClient c = new RazorpayClient(props, JsonMapper.builder().build());
             assertThat(c.isEnabled()).isFalse();
             assertThatThrownBy(() -> c.createOrder(100, "INR", "r", java.util.Map.of()))

@@ -32,6 +32,7 @@ export class AdminApi {
   users = (q: Query) => this.http.get<Page<AdminUser>>(`${this.base}/users`, { params: this.params(q) });
   user = (id: string) => this.http.get<AdminUserDetail>(`${this.base}/users/${id}`);
   suspend = (id: string, reason: string) => this.http.post(`${this.base}/users/${id}/suspend`, { reason });
+  deleteUser = (id: string, reason: string) => this.http.post(`${this.base}/users/${id}/delete`, { reason });
   activate = (id: string) => this.http.post(`${this.base}/users/${id}/activate`, {});
 
   driverVerifications = (q: Query) =>

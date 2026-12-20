@@ -18,9 +18,14 @@ class ApiService {
 
   Future<AppSettings> appConfig() async => AppSettings.fromJson(await client.get('/api/v1/app/config'));
 
-  Future<int> sendOtp(String phone, String purpose) async {
+  /// Asks the server for a code. The server checks the sending limits; with the "dev" provider it also
+  /// makes the code. Returns seconds until a resend is allowed and whether an SMS should go out.
+  Future<({int resendAfter, bool sendSms})> sendOtp(String phone, String purpose) async {
     final res = await client.post('/api/v1/auth/otp/send', body: {'phone': phone, 'purpose': purpose}, auth: false);
-    return (res['resendAfterSeconds'] as num?)?.toInt() ?? 60;
+    return (
+      resendAfter: (res['resendAfterSeconds'] as num?)?.toInt() ?? 60,
+      sendSms: res['sendSms'] != false,
+    );
   }
 
   Future<Map<String, dynamic>> register({
@@ -32,8 +37,10 @@ class ApiService {
     String? firebaseIdToken,
     String? gender,
     String? referralCode,
+    required bool acceptTerms,
   }) async =>
       await client.post('/api/v1/auth/register', auth: false, body: {
+        'acceptTerms': acceptTerms,
         if (referralCode != null && referralCode.trim().isNotEmpty) 'referralCode': referralCode.trim(),
         'phone': phone,
         'fullName': fullName,
@@ -77,6 +84,9 @@ class ApiService {
   // ---------------------------------------------------------------- profile
 
   Future<Me> me() async => Me.fromJson(await client.get('/api/v1/me'));
+
+  /// Accept the current Terms of Service and Privacy Policy.
+  Future<Me> acceptTerms() async => Me.fromJson(await client.post('/api/v1/me/accept-terms') as Map<String, dynamic>);
 
   Future<Me> updateProfile(Map<String, dynamic> body) async => Me.fromJson(await client.put('/api/v1/me', body: body));
 

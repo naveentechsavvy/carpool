@@ -8,12 +8,12 @@ import { AdminDriverVerification, Page } from '../core/models';
 import { DocumentLink } from '../shared/document-link';
 import { Icon } from '../shared/icon';
 import { ReasonDialog } from '../shared/reason-dialog';
-import { FilterChips, Pager, StatusBadge, statusOptions } from '../shared/ui';
+import { FilterChips, Pager, StatusBadge, WaitingTag, statusOptions } from '../shared/ui';
 
 /** Driving licence review queue. A user is shown as "verified" in the apps only after approval here. */
 @Component({
   selector: 'app-drivers',
-  imports: [DatePipe, RouterLink, StatusBadge, Pager, FilterChips, ReasonDialog, DocumentLink, Icon],
+  imports: [DatePipe, RouterLink, StatusBadge, WaitingTag, Pager, FilterChips, ReasonDialog, DocumentLink, Icon],
   template: `
     <div class="page">
       <div class="page-header"><div><h1>Driver verification</h1>
@@ -32,7 +32,8 @@ import { FilterChips, Pager, StatusBadge, statusOptions } from '../shared/ui';
                 <td>{{ d.phone }}</td>
                 <td>{{ d.licenceNumber }}</td>
                 <td>{{ d.licenceExpiry | date: 'd MMM y' }}</td>
-                <td>{{ d.submittedAt | date: 'd MMM, HH:mm' }}</td>
+                <td>{{ d.submittedAt | date: 'd MMM, HH:mm' }}
+                  @if (d.status === 'PENDING' || d.bikeStatus === 'PENDING') { <div><app-waiting [since]="d.submittedAt" /></div> }</td>
                 <td>
                   @if (d.coversCar) { <div>🚗 Car</div> }
                   @if (d.bikeStatus !== 'NONE') {

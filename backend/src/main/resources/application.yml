@@ -77,6 +77,18 @@ app:
   email:
     # dev = codes are written to the server log (no email is sent). An SMTP provider comes later.
     provider: ${CARPOOL_EMAIL_PROVIDER:dev}
+  legal:
+    # Users accept this version of the Terms of Service and Privacy Policy. Change it (e.g. to the new
+    # effective date) whenever the documents change: everyone is then asked to accept again.
+    terms-version: ${CARPOOL_TERMS_VERSION:2026-12-10}
+    effective-date: ${CARPOOL_TERMS_EFFECTIVE_DATE:10 December 2026}
+    # Filled into the documents. Replace the [bracketed] defaults before going live.
+    company-name: ${CARPOOL_LEGAL_COMPANY_NAME:[Company legal name]}
+    address: ${CARPOOL_LEGAL_ADDRESS:[Registered office address]}
+    support-email: ${CARPOOL_SUPPORT_EMAIL:[support email]}
+    grievance-officer: ${CARPOOL_GRIEVANCE_OFFICER:[Grievance Officer name]}
+    grievance-email: ${CARPOOL_GRIEVANCE_EMAIL:[grievance email]}
+    jurisdiction-city: ${CARPOOL_LEGAL_CITY:[City]}
   otp:
     # dev | firebase
     provider: ${CARPOOL_OTP_PROVIDER:dev}
@@ -84,10 +96,14 @@ app:
     ttl: 5m
     max-attempts: 5
     resend-cooldown: 60s
+    # Most verification codes sent per day across all users (each costs money with Firebase SMS).
+    # When reached, sign-up and password reset by phone pause until midnight (India time).
+    daily-sms-limit: ${CARPOOL_OTP_DAILY_SMS_LIMIT:300}
   rate-limit:
     login-per-ip-per-15m: 30
     login-failures-per-phone-per-15m: 8
     otp-send-per-phone-per-hour: 5
+    otp-send-per-phone-per-day: 10
     # Also limits password-reset attempts per IP.
     otp-send-per-ip-per-hour: 20
     register-per-ip-per-hour: 10

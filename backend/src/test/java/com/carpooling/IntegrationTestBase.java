@@ -38,6 +38,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
         "app.rate-limit.register-per-ip-per-hour=1000",
         "app.rate-limit.login-per-ip-per-15m=1000",
         "app.rate-limit.otp-send-per-phone-per-hour=1000",
+        "app.rate-limit.otp-send-per-phone-per-day=1000",
+        "app.otp.daily-sms-limit=100000",
         "app.rate-limit.otp-send-per-ip-per-hour=1000",
 })
 @AutoConfigureMockMvc
@@ -72,7 +74,7 @@ public abstract class IntegrationTestBase {
         perform(post("/api/v1/auth/otp/send"), "{\"phone\":\"" + phone + "\",\"purpose\":\"REGISTER\"}", 200);
         redis.opsForValue().set("carpool:otp:code:REGISTER:" + phone, TokenService.sha256("123456"), Duration.ofMinutes(5));
         JsonNode res = perform(post("/api/v1/auth/register"), """
-                {"phone":"%s","fullName":"%s","password":"Password123","otpCode":"123456","referralCode":%s}
+                {"phone":"%s","fullName":"%s","password":"Password123","otpCode":"123456","referralCode":%s,"acceptTerms":true}
                 """.formatted(phone, name, referralCode == null ? "null" : "\"" + referralCode + "\""), 201);
         return new TestUser(UUID.fromString(res.path("user").path("id").asString()), phone,
                 res.path("accessToken").asString());

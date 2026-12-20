@@ -139,6 +139,9 @@ public class AdminService {
         if (u.getId().equals(adminId) || u.isAdmin()) {
             throw ApiException.badRequest("CANNOT_SUSPEND_ADMIN", "Admin accounts can't be suspended here");
         }
+        if (u.getStatus() == User.Status.DELETED) {
+            throw ApiException.conflict("ALREADY_DELETED", "This account is deleted");
+        }
         u.setStatus(User.Status.SUSPENDED);
         refreshTokens.revokeAllForUser(userId, Instant.now());
         audit.record(adminId, "USER_SUSPENDED", "USER", userId, reason);
@@ -147,6 +150,9 @@ public class AdminService {
     @Transactional
     public void activate(UUID adminId, UUID userId) {
         User u = users.findById(userId).orElseThrow(() -> ApiException.notFound("User"));
+        if (u.getStatus() == User.Status.DELETED) {
+            throw ApiException.conflict("ALREADY_DELETED", "This account is deleted");
+        }
         u.setStatus(User.Status.ACTIVE);
         audit.record(adminId, "USER_ACTIVATED", "USER", userId, null);
         notifications.notify(userId, NotificationService.ACCOUNT_UPDATE, "Account active",
@@ -258,7 +264,7 @@ public class AdminService {
                 result.getContent().stream().map(Vehicle::getOwnerId).toList());
         return CommonDtos.PageResponse.of(result, v -> new AdminDtos.AdminVehicleResponse(
                 VehicleMapper.toResponse(v, vehicleDocuments.findByVehicleIdOrderByCreatedAtDesc(v.getId())),
-                owners.get(v.getOwnerId())));
+                owners.get(v.getOwnerId()), v.getUpdatedAt()));
     }
 
     /** How long an owner has to upload the vehicle photo after an approval without one. */

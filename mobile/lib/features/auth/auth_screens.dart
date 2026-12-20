@@ -9,6 +9,7 @@ import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_config.dart';
 import '../../shared/widgets.dart';
+import '../legal/legal.dart';
 import 'phone_otp.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -144,7 +145,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       return;
     }
     if (!_accepted) {
-      showMessage(context, 'Please accept the terms to continue', error: true);
+      showMessage(context, 'Please accept the Terms of Service and Privacy Policy to continue', error: true);
       return;
     }
     setState(() => _busy = true);
@@ -181,6 +182,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             firebaseIdToken: firebaseToken,
             gender: _gender,
             referralCode: _referral.text,
+            acceptTerms: _accepted,
           );
       await ref.read(sessionProvider.notifier).signedIn(res);
     } catch (e) {
@@ -285,7 +287,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 contentPadding: EdgeInsets.zero,
                 value: _accepted,
                 onChanged: (v) => setState(() => _accepted = v ?? false),
-                title: const Text('I accept the Terms of Service and Privacy Policy'),
+                title: const LegalConsentText(),
                 controlAffinity: ListTileControlAffinity.leading,
               ),
               const SizedBox(height: AppTheme.space3),

@@ -590,6 +590,7 @@ set real environment variables instead.
 | `CARPOOL_CORS_ORIGINS` | Browser addresses allowed to call the API (default `http://localhost:4300,http://localhost:5000`) |
 | `CARPOOL_ADMIN_PHONE`, `CARPOOL_ADMIN_PASSWORD` | First admin account (created only while no admin exists) |
 | `CARPOOL_OTP_PROVIDER` | `dev` (codes in the backend log, development only) or `firebase` (real SMS) |
+| `CARPOOL_OTP_DAILY_SMS_LIMIT` | Most codes sent per day for the whole app (default 300). Also: 1 per minute, 5 per hour and 10 per day for one number, 20 per hour from one network address |
 | `CARPOOL_EMAIL_PROVIDER` | `dev` (email codes in the backend log). The only option until an email service (SMTP) is chosen |
 | `CARPOOL_TRIP_AUTO_CLOSE_HOURS` | Hours after departure before a never-started ride is closed automatically (default 6) |
 | `FIREBASE_PROJECT_ID` | Your Firebase project ID (for `firebase` OTP) |
@@ -627,6 +628,16 @@ The app runs fully without these.
 4. **Real SMS codes (optional, paid per SMS on the Blaze plan):** Authentication → Sign-in method →
    enable **Phone**; set `CARPOOL_OTP_PROVIDER=firebase` and `FIREBASE_PROJECT_ID`.
 5. Restart the backend. The log shows `FCM push notifications enabled for project ...`.
+6. **Protect the SMS bill** (with real SMS codes):
+   - Authentication → Settings → **SMS region policy** → *Allow* → only **India**.
+   - Project settings → your Android app → add the **SHA-1 and SHA-256** fingerprints
+     (`cd mobile/android; .\gradlew.bat signingReport`), and later the Play App Signing ones from Play Console.
+   - **App Check** (built into the app): Firebase console → App Check → register the Android app with
+     **Play Integrity**. APKs installed outside Google Play need a debug token: App Check → Apps → ⋮ →
+     *Manage debug tokens* → add one, then build with `--dart-define=APP_CHECK_DEBUG_TOKEN=<token>`.
+     Never use a debug token in the Play Store build. Once the App Check page shows mostly
+     *verified* requests, turn on **Enforce** for Authentication.
+   - The backend also limits codes per number, per network address and per day (`CARPOOL_OTP_DAILY_SMS_LIMIT`).
 
 ### Razorpay test payments
 1. Create an account at https://razorpay.com → **Test mode** → Settings → API Keys → *Generate Test Key*.

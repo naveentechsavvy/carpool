@@ -87,6 +87,11 @@ class _DriverVerificationScreenState extends ConsumerState<DriverVerificationScr
           final v = snap.data;
           final canSubmit = v == null || v.status == 'REJECTED' || v.licenceExpiry.isBefore(DateTime.now()) || v.status == 'PENDING';
           return ListView(padding: const EdgeInsets.all(AppTheme.space4), children: [
+            if (v?.status == 'PENDING')
+              const UnderReviewNote(
+                what: 'driving licence',
+                footnote: 'Need to fix something? Submitting again below replaces the current licence.',
+              ),
             if (v != null)
               Card(
                 child: ListTile(
@@ -111,7 +116,8 @@ class _DriverVerificationScreenState extends ConsumerState<DriverVerificationScr
                     title: const Text('Bike / scooter rides'),
                     subtitle: Text(switch (v.bikeStatus) {
                       'APPROVED' => 'Approved: you can offer bike rides with a verified bike',
-                      'PENDING' => 'Under review: our team is checking your licence covers two-wheelers',
+                      'PENDING' => 'Under review: our team is checking that your licence covers two-wheelers. '
+                          'We\'ll notify you when it\'s done.',
                       'REJECTED' => 'Not approved: ${v.bikeRejectionReason ?? 'please check your licence'}',
                       _ => 'Does your licence also cover two-wheelers? Ask us to approve bike rides',
                     }),
@@ -131,11 +137,6 @@ class _DriverVerificationScreenState extends ConsumerState<DriverVerificationScr
               ),
             if (canSubmit) ...[
               const SectionTitle('Submit your driving licence'),
-              if (v?.status == 'PENDING')
-                const Padding(
-                  padding: EdgeInsets.only(bottom: AppTheme.space3),
-                  child: Text('Your licence is under review. Submitting again replaces the current submission.'),
-                ),
               TextField(
                 controller: _number,
                 textCapitalization: TextCapitalization.characters,
@@ -287,6 +288,12 @@ class _VehiclesScreenState extends ConsumerState<VehiclesScreen> {
                     if (!hasRc)
                       Text('Upload the registration certificate so it can be verified.',
                           style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                    // Everything needed is uploaded and now waits for our team.
+                    if (v.verificationStatus == 'PENDING' && hasRc && photo != null && photo.plateCheck != 'MISMATCH')
+                      const Padding(
+                        padding: EdgeInsets.only(top: AppTheme.space3),
+                        child: UnderReviewNote(what: 'vehicle documents'),
+                      ),
                     Wrap(spacing: AppTheme.space2, children: [
                       TextButton.icon(onPressed: () => _upload(v), icon: const Icon(Icons.upload_file), label: const Text('Upload document')),
                       TextButton(

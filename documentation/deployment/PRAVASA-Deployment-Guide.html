@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PRAVASA - Deployment and Play Store Guide</title>
+<style>
+  :root { --navy:#1E3A8A; --gold:#D4A23A; --ink:#1F2937; --muted:#5B6472; --line:#E5E1D8; --bg:#FBF8F2; --code:#0F172A; }
+  @page { size: A4; margin: 14mm 13mm; }
+  * { box-sizing: border-box; }
+  body { margin:0; color:var(--ink); background:#fff; font:13.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+         -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .cover { background:var(--navy); color:#fff; padding:60px 40px 48px; border-radius:18px; margin-bottom:22px; }
+  .cover .brand { color:var(--gold); font-weight:800; letter-spacing:.12em; font-size:14px; }
+  .cover h1 { font-size:34px; line-height:1.2; margin:10px 0 8px; }
+  .cover p { margin:0; opacity:.9; font-size:15px; }
+  h2 { color:#fff; background:var(--navy); padding:10px 16px; border-radius:10px; font-size:19px; margin:0 0 14px; break-after:avoid; }
+  section.part { break-before:page; }
+  h3 { color:var(--navy); font-size:15.5px; margin:20px 0 6px; break-after:avoid; display:flex; gap:10px; align-items:baseline; }
+  h3 .n { background:var(--gold); color:#1F2937; border-radius:999px; min-width:28px; height:28px; display:inline-flex;
+          align-items:center; justify-content:center; font-size:13px; font-weight:800; padding:0 8px; flex-shrink:0; }
+  p { margin:6px 0; }
+  ol, ul { margin:6px 0; padding-left:22px; } li { margin:3px 0; }
+  pre { background:var(--code); color:#E2E8F0; padding:10px 12px; border-radius:8px; font:12px/1.5 Consolas,"Cascadia Mono",monospace;
+        white-space:pre-wrap; word-break:break-all; margin:8px 0; break-inside:avoid; }
+  code { background:#EEF2FF; color:#1E3A8A; padding:1px 5px; border-radius:4px; font:12px Consolas,monospace; }
+  pre code { background:none; color:inherit; padding:0; }
+  table { width:100%; border-collapse:collapse; margin:8px 0; font-size:12.5px; break-inside:auto; }
+  th, td { text-align:left; vertical-align:top; padding:7px 9px; border:1px solid var(--line); }
+  th { background:#F3EFE6; } tr { break-inside:avoid; }
+  .box { border-radius:10px; padding:10px 14px; margin:10px 0; break-inside:avoid; }
+  .tip { background:#ECFDF5; border-left:5px solid #10B981; }
+  .warn { background:#FFF7E0; border-left:5px solid var(--gold); }
+  .stop { background:#FEF2F2; border-left:5px solid #DC2626; }
+  .box b:first-child { display:block; margin-bottom:2px; }
+  .toc { columns:2; column-gap:28px; }
+  .toc div { break-inside:avoid; margin:3px 0; }
+  .flow { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:10px 0; }
+  .flow span { background:#EEF2FF; color:var(--navy); border-radius:8px; padding:6px 10px; font-weight:700; font-size:12.5px; }
+  .flow i { color:var(--gold); font-style:normal; font-weight:800; }
+  .check li { list-style:none; margin-left:-18px; } .check li::before { content:"☐  "; color:var(--navy); font-weight:700; }
+  .small { color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="brand">PRAVASA · TRAVEL TOGETHER. GO FURTHER.</div>
+  <h1>Deployment and Play Store Guide</h1>
+  <p>Step by step: put the server online, publish the Android app on Google Play, and get the first users riding.</p>
+  <p style="margin-top:18px;font-size:13px;opacity:.75">Version 1 · December 2026 · For the PRAVASA team</p>
+</div>
+
+<h2 style="background:none;color:var(--navy);padding:0">The big picture</h2>
+<p>Today everything runs on one laptop, so only phones on the same Wi-Fi can use it. To serve real users anywhere, we
+do these six things, in this order:</p>
+<div class="flow">
+  <span>A. Decide &amp; buy accounts</span><i>→</i><span>B. Server online (HTTPS)</span><i>→</i>
+  <span>C. Firebase &amp; Razorpay live</span><i>→</i><span>D. Build signed app</span><i>→</i>
+  <span>E. Google Play (test → production)</span><i>→</i><span>F. Users</span>
+</div>
+<pre>  Phones (Google Play app)                Admin team (browser)
+          │ https://api.yourdomain.in              │ https://admin.yourdomain.in
+          ▼                                        ▼
+ ┌──────────────────── Cloud server (Ubuntu Linux) ─────────────────────┐
+ │  Caddy  (HTTPS certificates, free and automatic)                     │
+ │    ├── Backend API (Java, runs as a service)                         │
+ │    └── Admin dashboard (static website files)                        │
+ │  PostgreSQL + PostGIS · Valkey · MinIO   (Docker containers)         │
+ │  Daily database backup → copied off the server                       │
+ └──────────────────────────────────────────────────────────────────────┘
+   Outside services: Firebase (SMS codes + push) · Razorpay (payments) · Maps</pre>
+
+<div class="box warn"><b>How long does it take?</b>Server and builds: 1–2 days of work. Google Play: with a
+<i>personal</i> developer account, Google requires a closed test with at least 12 testers for 14 days before you can
+publish to everyone, then a review (usually a few days). Plan for <b>3–4 weeks</b> from start to public launch.</div>
+
+<h3 style="margin-top:18px">Contents</h3>
+<div class="toc">
+  <div><b>Part A</b> · Decisions and accounts</div>
+  <div><b>Part B</b> · Put the server online</div>
+  <div><b>Part C</b> · Firebase and Razorpay (live)</div>
+  <div><b>Part D</b> · Build the signed Android app</div>
+  <div><b>Part E</b> · Publish on Google Play</div>
+  <div><b>Part F</b> · How users start using PRAVASA</div>
+  <div><b>Part G</b> · Updates, backups and monitoring</div>
+  <div><b>Part H</b> · Final checklist, costs, problems</div>
+</div>
+
+<!-- ============================================================ PART A -->
+<section class="part">
+<h2>Part A · Decisions and accounts (before any technical work)</h2>
+
+<h3><span class="n">A1</span>Choose the app ID (permanent!)</h3>
+<p>Every Play Store app has a unique ID. Ours is currently <code>com.carpooling.carpooling_app</code>.
+<b>Once the first version is uploaded to Google Play, it can never be changed.</b> Choose a proper one now, based on your
+domain, for example <code>in.pravasa.app</code>.</p>
+<p>Changing it means editing <code>mobile/android/app/build.gradle.kts</code> (<code>applicationId</code>) and adding
+the new ID as an Android app in Firebase (step C1). Ask the developer to do this before step D.</p>
+
+<h3><span class="n">A2</span>Buy a domain name</h3>
+<p>Buy a domain such as <code>pravasa.in</code> from GoDaddy, Hostinger, Namecheap or Cloudflare (about ₹500–1,200 per
+year). We will use two addresses on it:</p>
+<table>
+  <tr><th>Address</th><th>Used for</th></tr>
+  <tr><td><code>api.yourdomain.in</code></td><td>The backend: the app talks to this, and the Terms / Privacy pages live here</td></tr>
+  <tr><td><code>admin.yourdomain.in</code></td><td>The admin dashboard for the team</td></tr>
+</table>
+<p class="small">In this guide, replace <code>yourdomain.in</code> with your real domain everywhere.</p>
+
+<h3><span class="n">A3</span>Create these accounts</h3>
+<table>
+  <tr><th>Account</th><th>Why</th><th>Cost</th></tr>
+  <tr><td><b>Google Play Console</b> (play.google.com/console)</td><td>Publish the app</td><td>USD 25, once</td></tr>
+  <tr><td><b>Cloud server</b> (Hetzner, DigitalOcean, AWS Lightsail, Hostinger VPS…)</td><td>Runs the backend 24×7</td><td>₹500–1,500 / month</td></tr>
+  <tr><td><b>Firebase</b> (console.firebase.google.com) – Blaze plan</td><td>Real SMS codes and push notifications</td><td>Push free; SMS paid per message</td></tr>
+  <tr><td><b>Razorpay</b> (dashboard.razorpay.com) with KYC</td><td>Real payments</td><td>Fee per payment</td></tr>
+  <tr><td><b>A support email</b> (e.g. support@yourdomain.in)</td><td>Shown in the store and the Terms</td><td>Free–₹150 / month</td></tr>
+</table>
+
+<div class="box tip"><b>Personal or organisation Play account?</b>If PRAVASA is a registered company, create an
+<b>Organisation</b> account (needs a free D-U-N-S number for the company). Organisation accounts can publish
+without the 12-tester / 14-day closed test. A <b>Personal</b> account must do that test first (step E7).</div>
+
+<h3><span class="n">A4</span>Prepare the legal details</h3>
+<ul>
+  <li>Company legal name, registered address, support email, Grievance Officer name and email, court city.</li>
+  <li>Lawyer review of the Terms of Service and Privacy Policy (draft PDF already shared).</li>
+  <li>These go into the server settings in step B6, and the pages update by themselves.</li>
+</ul>
+
+<h3><span class="n">A5</span>One feature to add before Google review</h3>
+<div class="box stop"><b>Account deletion is required by Google Play.</b>Apps that let users create an account must let
+them <b>delete</b> it inside the app <b>and</b> through a web link. PRAVASA can only <i>deactivate</i> today. The
+developer must add "Delete my account" (in-app) and a public "request account deletion" page before step E5.</div>
+</section>
+
+<!-- ============================================================ PART B -->
+<section class="part">
+<h2>Part B · Put the server online</h2>
+<p>Commands in black boxes are typed on the server (Linux), unless they say "on your laptop".</p>
+
+<h3><span class="n">B1</span>Rent the server</h3>
+<ol>
+  <li>Create a server with <b>Ubuntu 24.04 LTS</b>, at least <b>2 vCPU, 4 GB RAM, 80 GB disk</b>. Choose a region in
+    or near India (e.g. Mumbai, Bangalore or Singapore).</li>
+  <li>When asked, add an <b>SSH key</b> (safer than a password). On your laptop, create one if you have none:
+    <pre>ssh-keygen -t ed25519</pre> and paste the contents of <code>~/.ssh/id_ed25519.pub</code> into the provider.</li>
+  <li>Note the server's <b>public IP address</b> (e.g. <code>203.0.113.10</code>).</li>
+</ol>
+
+<h3><span class="n">B2</span>Point the domain at the server</h3>
+<p>In your domain provider's <b>DNS</b> settings, add two records:</p>
+<table>
+  <tr><th>Type</th><th>Name</th><th>Value</th></tr>
+  <tr><td>A</td><td><code>api</code></td><td>your server IP</td></tr>
+  <tr><td>A</td><td><code>admin</code></td><td>your server IP</td></tr>
+</table>
+<p>Check after 5–30 minutes (on your laptop): <code>ping api.yourdomain.in</code> should show the server IP.</p>
+
+<h3><span class="n">B3</span>Log in and secure the server</h3>
+<pre># on your laptop
+ssh root@YOUR_SERVER_IP
+
+# on the server: updates, a normal user, and a firewall
+apt update &amp;&amp; apt upgrade -y
+adduser pravasa                      # choose a strong password
+usermod -aG sudo pravasa
+rsync --archive --chown=pravasa:pravasa ~/.ssh /home/pravasa
+ufw allow OpenSSH
+ufw allow 80
+ufw allow 443
+ufw enable                           # only SSH, HTTP and HTTPS are open
+timedatectl set-timezone Asia/Kolkata</pre>
+<p>From now on log in as <code>ssh pravasa@YOUR_SERVER_IP</code>.</p>
+
+<h3><span class="n">B4</span>Install the software</h3>
+<pre># Docker (database, Valkey, MinIO)
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker pravasa      # log out and in again after this
+
+# Java 21 (backend), Node.js 22 (admin build), Git
+sudo apt install -y openjdk-21-jdk-headless git
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt install -y nodejs
+
+# Caddy (web server with free automatic HTTPS)
+sudo apt install -y debian-keyring debian-archive-keyring apt-transport-https curl
+curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | sudo gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo tee /etc/apt/sources.list.d/caddy-stable.list
+sudo apt update &amp;&amp; sudo apt install -y caddy
+
+# check
+docker --version; java -version; node -v; caddy version</pre>
+
+<h3><span class="n">B5</span>Get the code onto the server</h3>
+<pre>sudo mkdir -p /opt/pravasa &amp;&amp; sudo chown pravasa:pravasa /opt/pravasa
+git clone https://github.com/naveentechsavvy/&lt;repository-name&gt;.git /opt/pravasa
+cd /opt/pravasa</pre>
+<p class="small">The repository is private: GitHub will ask you to log in. Use a GitHub "personal access token" as the
+password, or add a deploy key.</p>
+
+<h3><span class="n">B6</span>Create the production settings file</h3>
+<p>Create strong secrets (run this 5 times and copy each result):</p>
+<pre>openssl rand -base64 36</pre>
+<p>Then create the settings file: <code>nano /opt/pravasa/infrastructure/.env</code> and paste, filling every value:</p>
+<pre># ---- Database (Docker container on this server) ----
+CARPOOL_DB_HOST=localhost
+CARPOOL_DB_PORT=5433
+CARPOOL_LOCAL_DB_PORT=5433
+CARPOOL_DB_NAME=carpooling_db
+CARPOOL_DB_USER=carpool_app
+CARPOOL_DB_PASSWORD=&lt;secret 1&gt;
+
+# ---- Backend ----
+CARPOOL_SERVER_PORT=8081
+CARPOOL_JWT_SECRET=&lt;secret 2&gt;
+CARPOOL_CORS_ORIGINS=https://admin.yourdomain.in
+CARPOOL_API_DOCS_ENABLED=false
+CARPOOL_ADMIN_PHONE=+91XXXXXXXXXX          # first admin's mobile number
+CARPOOL_ADMIN_PASSWORD=&lt;strong password, 12+ characters&gt;
+
+# ---- Phone codes: "dev" first, "firebase" after step C1 ----
+CARPOOL_OTP_PROVIDER=dev
+FIREBASE_PROJECT_ID=
+
+# ---- Valkey and MinIO ----
+CARPOOL_VALKEY_HOST=localhost
+CARPOOL_VALKEY_PORT=6380
+CARPOOL_VALKEY_PASSWORD=&lt;secret 3&gt;
+CARPOOL_MINIO_API_PORT=9010
+CARPOOL_MINIO_CONSOLE_PORT=9011
+CARPOOL_MINIO_ROOT_USER=pravasa
+CARPOOL_MINIO_ROOT_PASSWORD=&lt;secret 4&gt;
+CARPOOL_MINIO_BUCKET=carpool-files
+
+# ---- Push (step C2) and payments (step C3) ----
+FCM_SERVICE_ACCOUNT_FILE=
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+RAZORPAY_WEBHOOK_SECRET=
+RAZORPAY_ALLOW_LIVE=false
+
+# ---- Legal pages (/legal/terms, /legal/privacy) ----
+CARPOOL_LEGAL_COMPANY_NAME=&lt;company legal name&gt;
+CARPOOL_LEGAL_ADDRESS=&lt;registered address&gt;
+CARPOOL_SUPPORT_EMAIL=support@yourdomain.in
+CARPOOL_GRIEVANCE_OFFICER=&lt;name&gt;
+CARPOOL_GRIEVANCE_EMAIL=grievance@yourdomain.in
+CARPOOL_LEGAL_CITY=&lt;city, e.g. Bengaluru&gt;</pre>
+<p>Save (Ctrl+O, Enter, Ctrl+X) and protect it: <code>chmod 600 /opt/pravasa/infrastructure/.env</code></p>
+<div class="box warn"><b>Never reuse the laptop's development passwords</b>, and never commit this file to Git.
+Keep a copy of the secrets in a password manager.</div>
+
+<h3><span class="n">B7</span>Start the database, Valkey and MinIO</h3>
+<pre>cd /opt/pravasa/infrastructure
+docker compose --profile local-db up -d
+docker compose --profile local-db ps      # wait until postgres and valkey say "healthy"</pre>
+<p>These ports are only open inside the server (127.0.0.1), never to the internet.</p>
+
+<h3><span class="n">B8</span>Build the backend and run it as a service</h3>
+<pre>cd /opt/pravasa/backend
+./mvnw -DskipTests package
+ls target/*.jar                           # carpooling-backend-0.1.0-SNAPSHOT.jar</pre>
+<p>Create the service: <code>sudo nano /etc/systemd/system/pravasa-backend.service</code></p>
+<pre>[Unit]
+Description=PRAVASA backend
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=pravasa
+WorkingDirectory=/opt/pravasa/backend
+ExecStart=/usr/bin/java -Xms256m -Xmx1g -jar target/carpooling-backend-0.1.0-SNAPSHOT.jar
+Environment=SERVER_FORWARD_HEADERS_STRATEGY=framework
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target</pre>
+<pre>sudo systemctl daemon-reload
+sudo systemctl enable --now pravasa-backend
+sudo journalctl -u pravasa-backend -f     # watch the log; Ctrl+C to stop watching
+curl http://localhost:8081/actuator/health   # should print {"status":"UP"}</pre>
+<p class="small">The database tables are created automatically on the first start. The first admin account is
+created from CARPOOL_ADMIN_PHONE / CARPOOL_ADMIN_PASSWORD.</p>
+
+<h3><span class="n">B9</span>Build the admin dashboard</h3>
+<p>Point the dashboard at the live API: edit <code>/opt/pravasa/admin/src/app/core/config.ts</code> and set</p>
+<pre>export const API_BASE_URL = 'https://api.yourdomain.in';</pre>
+<pre>cd /opt/pravasa/admin
+npm ci
+npm run build
+sudo mkdir -p /var/www/pravasa-admin
+sudo cp -r dist/*/browser/* /var/www/pravasa-admin/</pre>
+
+<h3><span class="n">B10</span>Turn on HTTPS with Caddy</h3>
+<p><code>sudo nano /etc/caddy/Caddyfile</code> – replace everything with:</p>
+<pre>api.yourdomain.in {
+    encode gzip
+    reverse_proxy localhost:8081
+}
+
+admin.yourdomain.in {
+    root * /var/www/pravasa-admin
+    encode gzip
+    try_files {path} /index.html
+    file_server
+}</pre>
+<pre>sudo systemctl reload caddy</pre>
+<p>Caddy gets the HTTPS certificates by itself (takes a minute). Live chat (WebSocket <code>/ws</code>) works through it
+automatically.</p>
+
+<h3><span class="n">B11</span>Check that everything works</h3>
+<table>
+  <tr><th>Open in a browser</th><th>Expected</th></tr>
+  <tr><td><code>https://api.yourdomain.in/actuator/health</code></td><td><code>{"status":"UP"}</code> with a padlock</td></tr>
+  <tr><td><code>https://api.yourdomain.in/legal/privacy</code></td><td>Privacy Policy with your company details (no yellow [brackets])</td></tr>
+  <tr><td><code>https://admin.yourdomain.in</code></td><td>Admin login; log in with the admin phone and password</td></tr>
+</table>
+
+<h3><span class="n">B12</span>Daily database backup</h3>
+<pre>mkdir -p /opt/pravasa/backups
+crontab -e        # add this line at the bottom:
+30 2 * * * docker exec carpool-postgres pg_dump -U carpool_app -Fc carpooling_db &gt; /opt/pravasa/backups/db-$(date +\%F).dump &amp;&amp; find /opt/pravasa/backups -name 'db-*.dump' -mtime +14 -delete</pre>
+<p>This saves a backup every night at 2:30 AM and keeps 14 days. <b>Also copy backups off the server</b> (most
+providers sell automatic server snapshots for a small fee – turn them on), and back up the MinIO files
+(<code>docker volume</code> <code>carpooling-app_minio-data</code>), which hold photos and documents.
+Test a restore once before launch.</p>
+</section>
+
+<!-- ============================================================ PART C -->
+<section class="part">
+<h2>Part C · Firebase and Razorpay (live)</h2>
+
+<h3><span class="n">C1</span>Firebase: real SMS codes</h3>
+<ol>
+  <li>Open <b>console.firebase.google.com</b> → our project → bottom-left <b>Upgrade</b> → choose <b>Blaze</b> (pay as you
+    go). Set a <b>budget alert</b> (e.g. ₹2,000/month) under Google Cloud Billing.</li>
+  <li><b>Build → Authentication → Sign-in method → Phone → Enable</b>.</li>
+  <li><b>Project settings → Your apps → Android app</b>. If the app ID changed in step A1, click <b>Add app → Android</b> with
+    the new ID.</li>
+  <li>Add the <b>SHA-1 and SHA-256 fingerprints</b> of the release key (from step D1) <b>and</b> of Google's app-signing key
+    (from step E4, Play Console → App integrity). Phone sign-in fails on Play Store installs without them.</li>
+  <li>Download the new <code>google-services.json</code> and put it in <code>mobile/android/app/</code> (replace the old one).</li>
+  <li>On the server, in <code>.env</code>: <code>CARPOOL_OTP_PROVIDER=firebase</code> and
+    <code>FIREBASE_PROJECT_ID=&lt;project id&gt;</code>, then <code>sudo systemctl restart pravasa-backend</code>.</li>
+</ol>
+<p class="small">Get a key's fingerprints with: <code>keytool -list -v -keystore upload-keystore.jks -alias upload</code></p>
+
+<h3><span class="n">C2</span>Firebase: push notifications</h3>
+<ol>
+  <li>Firebase <b>Project settings → Service accounts → Generate new private key</b>. A JSON file downloads.</li>
+  <li>Copy it to the server (on your laptop):
+    <pre>scp firebase-key.json pravasa@YOUR_SERVER_IP:/opt/pravasa/fcm.json</pre></li>
+  <li>On the server: <code>chmod 600 /opt/pravasa/fcm.json</code>, set
+    <code>FCM_SERVICE_ACCOUNT_FILE=/opt/pravasa/fcm.json</code> in <code>.env</code>, restart the backend.</li>
+</ol>
+
+<h3><span class="n">C3</span>Razorpay: live payments</h3>
+<ol>
+  <li>Finish <b>KYC</b> in the Razorpay dashboard (business details, bank account, website/app link, Terms and Privacy
+    links: use <code>https://api.yourdomain.in/legal/terms</code> and <code>/legal/privacy</code>).</li>
+  <li>First test everything with <b>Test mode</b> keys (<code>rzp_test_…</code>).</li>
+  <li>When KYC is approved: <b>Settings → API Keys → Generate Live Key</b>. Put the key ID and secret in <code>.env</code>.</li>
+  <li><b>Settings → Webhooks → Add</b>: URL <code>https://api.yourdomain.in/api/v1/webhooks/razorpay</code>, events
+    <i>payment.captured, order.paid, payment.failed, refund.processed</i>, a secret → <code>RAZORPAY_WEBHOOK_SECRET</code>.</li>
+  <li>Only now set <code>RAZORPAY_ALLOW_LIVE=true</code> and restart the backend. Make one real ₹1–10 payment and refund it.</li>
+</ol>
+<div class="box warn"><b>GST and payouts</b>Talk to a CA about GST on commission and driver plans, and about weekly UPI
+payouts to drivers, before taking real money.</div>
+</section>
+
+<!-- ============================================================ PART D -->
+<section class="part">
+<h2>Part D · Build the signed Android app (on your laptop)</h2>
+
+<h3><span class="n">D1</span>Create the upload key (once, ever)</h3>
+<pre># on your laptop, in PowerShell
+cd C:\Users\gowtham\Downloads\carpool\mobile\android
+keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload</pre>
+<p>It asks for a password and your name/organisation. Then create <code>mobile/android/key.properties</code>:</p>
+<pre>storePassword=&lt;the password&gt;
+keyPassword=&lt;the password&gt;
+keyAlias=upload
+storeFile=../upload-keystore.jks</pre>
+<div class="box stop"><b>Back up the key file and passwords now</b>Store <code>upload-keystore.jks</code> and the
+passwords in two safe places (password manager + encrypted drive). Both files are already git-ignored. If the upload key
+is lost, you must ask Google to reset it, which takes days.</div>
+
+<h3><span class="n">D2</span>Use the key for release builds</h3>
+<p>Today release builds are signed with the <b>debug key</b>, which Google Play rejects. The developer changes
+<code>mobile/android/app/build.gradle.kts</code>:</p>
+<pre>import java.util.Properties
+import java.io.FileInputStream
+
+val keystoreProperties = Properties().apply {
+    val f = rootProject.file("key.properties")
+    if (f.exists()) load(FileInputStream(f))
+}
+
+android {
+    // ...existing settings...
+    signingConfigs {
+        create("release") {
+            keyAlias = keystoreProperties["keyAlias"] as String?
+            keyPassword = keystoreProperties["keyPassword"] as String?
+            storeFile = (keystoreProperties["storeFile"] as String?)?.let { file(it) }
+            storePassword = keystoreProperties["storePassword"] as String?
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName("release")
+        }
+    }
+}</pre>
+
+<h3><span class="n">D3</span>Set the version</h3>
+<p>In <code>mobile/pubspec.yaml</code>: <code>version: 1.0.0+1</code>. The part after <b>+</b> (the version code) must go up
+by one for <b>every</b> upload (1, 2, 3…). The first part is what users see.</p>
+
+<h3><span class="n">D4</span>Build the app bundle</h3>
+<pre>cd C:\Users\gowtham\Downloads\carpool\mobile
+flutter clean
+flutter build appbundle --release --dart-define=API_BASE_URL=https://api.yourdomain.in</pre>
+<p>The file to upload is <code>mobile\build\app\outputs\bundle\release\app-release.aab</code>.</p>
+<div class="box tip"><b>Quick test before the store</b>Build an APK the same way
+(<code>flutter build apk --release --dart-define=API_BASE_URL=https://api.yourdomain.in</code>), install it on 2–3 phones
+and try: sign up, offer a ride, book, chat, pay (test mode), SOS, admin approval.</div>
+</section>
+
+<!-- ============================================================ PART E -->
+<section class="part">
+<h2>Part E · Publish on Google Play</h2>
+
+<h3><span class="n">E1</span>Create the developer account</h3>
+<ol>
+  <li>Go to <b>play.google.com/console</b>, sign in with the company Google account (not a personal Gmail that may be lost).</li>
+  <li>Choose <b>Organisation</b> (company, needs D-U-N-S) or <b>Personal</b>; pay USD 25.</li>
+  <li>Complete <b>identity verification</b> (ID / company documents). This can take a few days.</li>
+</ol>
+
+<h3><span class="n">E2</span>Create the app</h3>
+<p><b>Home → Create app</b>: name <b>PRAVASA</b>, default language English (India), type <b>App</b>, <b>Free</b>,
+accept the declarations.</p>
+
+<h3><span class="n">E3</span>Prepare the store listing</h3>
+<p><b>Grow users → Store presence → Main store listing</b>:</p>
+<table>
+  <tr><th>Item</th><th>Requirement</th></tr>
+  <tr><td>App name</td><td>PRAVASA (up to 30 characters), e.g. "PRAVASA: Carpool &amp; Bike Pool"</td></tr>
+  <tr><td>Short description</td><td>Up to 80 characters, e.g. "Share rides, split costs. Verified drivers, women-only rides, SOS."</td></tr>
+  <tr><td>Full description</td><td>Up to 4,000 characters: what it does, safety, women-only section, payments, how it works</td></tr>
+  <tr><td>App icon</td><td>512 × 512 PNG</td></tr>
+  <tr><td>Feature graphic</td><td>1024 × 500 PNG/JPG</td></tr>
+  <tr><td>Phone screenshots</td><td>At least 2 (better 4–8): Find, trip details, booking, chat, profile, women-only</td></tr>
+  <tr><td>Category, contact</td><td>Category <b>Maps &amp; Navigation</b> or <b>Travel &amp; Local</b>; support email; website</td></tr>
+</table>
+
+<h3><span class="n">E4</span>Upload the first build and turn on app signing</h3>
+<ol>
+  <li><b>Test and release → Testing → Internal testing → Create new release</b>.</li>
+  <li>Accept <b>Play App Signing</b> (Google keeps the final signing key; you keep the upload key).</li>
+  <li>Upload <code>app-release.aab</code>, write release notes, <b>Save → Review → Start rollout</b>.</li>
+  <li>Open <b>Test and release → App integrity → App signing</b>, copy the <b>SHA-1 and SHA-256</b> of the app-signing key
+    and add them in Firebase (step C1.4). Download the new <code>google-services.json</code>, rebuild and upload again
+    (version code +1).</li>
+  <li>Add your team's Gmail addresses as internal testers and share the opt-in link. They install from the Play Store.</li>
+</ol>
+
+<h3><span class="n">E5</span>Complete "App content" (Policy and programs → App content)</h3>
+<table>
+  <tr><th>Section</th><th>What to enter</th></tr>
+  <tr><td><b>Privacy policy</b></td><td><code>https://api.yourdomain.in/legal/privacy</code></td></tr>
+  <tr><td><b>App access</b></td><td>"All or some functionality is restricted" → give Google a test phone number and password
+      (and how to get past the code: in Firebase add a <b>test phone number</b> with a fixed code under Authentication →
+      Sign-in method → Phone)</td></tr>
+  <tr><td><b>Ads</b></td><td>No ads</td></tr>
+  <tr><td><b>Content rating</b></td><td>Fill in the questionnaire (category: Utility/Productivity/Other; users can chat
+      with each other and share location → answer Yes to those)</td></tr>
+  <tr><td><b>Target audience</b></td><td>18 and over only</td></tr>
+  <tr><td><b>Data safety</b></td><td>Collected: name, phone number, email, user IDs; photos; precise and approximate location;
+      in-app messages; purchase history; other info (ID documents, driving licence); device IDs (push token).
+      Encrypted in transit: Yes. Users can request deletion: Yes. Data not sold. Shared with payment processor (Razorpay).</td></tr>
+  <tr><td><b>Account deletion</b></td><td>Link to the deletion request page (see step A5)</td></tr>
+  <tr><td><b>Financial features</b></td><td>Declare that the app takes payments through a payment gateway; no loans, no wallet of our own</td></tr>
+  <tr><td><b>Government apps, news, health</b></td><td>No</td></tr>
+</table>
+<p>Also set <b>countries</b>: Test and release → Production → Countries/regions → <b>India</b>.</p>
+
+<h3><span class="n">E6</span>Location and other permissions</h3>
+<p>PRAVASA uses location only <b>while the app is open</b> (no background location), so no special location form is
+needed. If background location is added later, Google asks for a declaration and a video.</p>
+
+<h3><span class="n">E7</span>Closed testing (required for Personal accounts)</h3>
+<ol>
+  <li><b>Testing → Closed testing → Create track</b>, upload the same build, add testers by email or a Google Group.</li>
+  <li>At least <b>12 testers</b> must opt in and keep the app installed for <b>14 days in a row</b>.</li>
+  <li>Ask testers to really use it: sign up, offer and book rides, chat, report problems. Fix bugs and upload new versions.</li>
+  <li>After 14 days: <b>Dashboard → Apply for production access</b>, answer the questions about the test.</li>
+</ol>
+<p class="small">Organisation accounts can skip to E8 (closed testing is still a good idea).</p>
+
+<h3><span class="n">E8</span>Release to everyone</h3>
+<ol>
+  <li><b>Test and release → Production → Create new release</b>, add the latest build (or "promote" it from testing).</li>
+  <li>Optional: start with a <b>staged rollout</b> (e.g. 20% of users), then increase.</li>
+  <li><b>Send for review</b>. Google reviews in a few hours to about 7 days. You get an email when it is live.</li>
+  <li>Your store link: <code>https://play.google.com/store/apps/details?id=&lt;your app ID&gt;</code></li>
+</ol>
+<div class="box warn"><b>If Google rejects the app</b>The email names the policy. Most common for apps like ours:
+missing account deletion, Data safety answers that don't match the Privacy Policy, or the reviewer could not log in
+(give a working test account in App access). Fix, upload a new version, and resubmit.</div>
+</section>
+
+<!-- ============================================================ PART F -->
+<section class="part">
+<h2>Part F · How users start using PRAVASA</h2>
+
+<h3><span class="n">F1</span>Getting the app</h3>
+<ul>
+  <li>Share the Play Store link on WhatsApp, Instagram, posters (QR code) and with office / college groups on the same routes.</li>
+  <li>Users search "PRAVASA" on Google Play → <b>Install</b>.</li>
+</ul>
+
+<h3><span class="n">F2</span>Sign up (every user)</h3>
+<ol>
+  <li>Open the app → <b>Create an account</b>.</li>
+  <li>Enter full name, gender, mobile number, optional email, password, optional friend's referral code.</li>
+  <li>Tick <b>"I am 18 or older and I accept the Terms of Service and Privacy Policy"</b>.</li>
+  <li>Enter the 6-digit SMS code → the account is ready.</li>
+  <li>Allow <b>location</b> and <b>notifications</b> when asked; add <b>emergency contacts</b> in Profile.</li>
+</ol>
+
+<h3><span class="n">F3</span>Passenger: find and book a ride</h3>
+<ol>
+  <li><b>Find</b> → pickup, destination, date, seats → <b>Search</b> (or see "rides near you").</li>
+  <li>Open a ride → check the driver, rating, vehicle and price → <b>Request seat</b>.</li>
+  <li>When the driver accepts → <b>Pay</b> in the app (UPI/card) → chat to agree the pickup.</li>
+  <li>At pickup, check the <b>number plate</b> matches the app. During the ride, use <b>Share live trip</b> and <b>SOS</b> if needed.</li>
+  <li>After the ride → <b>rate</b> the driver.</li>
+  <li>No ride found? <b>Post a ride request</b> or save a <b>regular route</b>; drivers going that way invite you.</li>
+</ol>
+
+<h3><span class="n">F4</span>Driver / bike rider: offer a ride</h3>
+<ol>
+  <li><b>Profile → Become a driver</b>: upload driving licence (number, expiry, car / bike).</li>
+  <li><b>My vehicles → Add</b>: vehicle details, RC, insurance, PUC, and a photo showing the number plate.</li>
+  <li>Wait for the team's approval (notification arrives).</li>
+  <li><b>Offer a ride</b>: from, to, stops, date/time, seats, price per seat → <b>Publish</b>. Or <b>repeat</b> it on weekdays.</li>
+  <li>Accept seat requests → <b>Start</b> the trip → <b>Complete</b> it → rate passengers.</li>
+  <li>Add a <b>UPI ID</b> in <b>Profile → Earnings &amp; plan</b> to receive weekly payouts. First rides are free of commission.</li>
+</ol>
+
+<h3><span class="n">F5</span>Women-only section</h3>
+<p>Women set gender Female, upload a government photo ID in <b>Profile → Women-only rides</b>, and the team verifies it.
+Then they can find and offer rides with women only.</p>
+
+<h3><span class="n">F6</span>The admin team's daily work (admin.yourdomain.in)</h3>
+<table>
+  <tr><th>Task</th><th>Where</th><th>How often</th></tr>
+  <tr><td>Respond to <b>SOS alerts</b></td><td>SOS (auto-refreshes)</td><td>Immediately – keep a phone on duty</td></tr>
+  <tr><td>Approve driving licences and vehicles</td><td>Drivers, Vehicles</td><td>Several times a day</td></tr>
+  <tr><td>Verify women's IDs</td><td>Women verification</td><td>Daily</td></tr>
+  <tr><td>Handle reports and complaints</td><td>Reports</td><td>Daily (acknowledge within 24 h)</td></tr>
+  <tr><td>Pay drivers by UPI and mark paid</td><td>Plans &amp; payouts</td><td>Weekly</td></tr>
+  <tr><td>Check failed refunds</td><td>Payments</td><td>Daily</td></tr>
+</table>
+</section>
+
+<!-- ============================================================ PART G -->
+<section class="part">
+<h2>Part G · Updates, backups and monitoring</h2>
+
+<h3><span class="n">G1</span>Update the server (new backend or admin version)</h3>
+<pre>cd /opt/pravasa
+# 1. backup before updating
+docker exec carpool-postgres pg_dump -U carpool_app -Fc carpooling_db &gt; backups/before-update.dump
+# 2. get the new code, rebuild, restart
+git pull
+cd backend &amp;&amp; ./mvnw -DskipTests package &amp;&amp; sudo systemctl restart pravasa-backend
+cd ../admin &amp;&amp; npm ci &amp;&amp; npm run build &amp;&amp; sudo cp -r dist/*/browser/* /var/www/pravasa-admin/
+curl https://api.yourdomain.in/actuator/health</pre>
+<p class="small">Database changes run automatically when the backend starts.</p>
+
+<h3><span class="n">G2</span>Update the app</h3>
+<ol>
+  <li>Increase the version in <code>pubspec.yaml</code>, e.g. <code>1.0.1+2</code>.</li>
+  <li>Build the app bundle again (step D4) with the same upload key.</li>
+  <li>Upload to closed testing first, check, then promote to production.</li>
+</ol>
+<div class="box warn"><b>Server first, app second</b>When a change needs both, update the server first. Old app versions
+must keep working, because users update slowly.</div>
+
+<h3><span class="n">G3</span>Changing the Terms or Privacy Policy</h3>
+<p>Edit the files in <code>backend/src/main/resources/legal/</code>, set a new <code>CARPOOL_TERMS_VERSION</code> (e.g. the
+new date) and <code>CARPOOL_TERMS_EFFECTIVE_DATE</code> in <code>.env</code>, and update the server. Every user is asked
+to accept the new version when they next open the app.</p>
+
+<h3><span class="n">G4</span>Monitoring</h3>
+<ul>
+  <li>Free uptime check (UptimeRobot, Better Stack): watch <code>https://api.yourdomain.in/actuator/health</code> every 5
+    minutes and alert by email/SMS.</li>
+  <li>Logs: <code>sudo journalctl -u pravasa-backend --since "1 hour ago"</code></li>
+  <li>Disk space: <code>df -h</code> (keep under 80%). Play Console → <b>Android vitals</b> shows app crashes.</li>
+</ul>
+
+<h3><span class="n">G5</span>When usage grows</h3>
+<p>The free public map servers (route, place search) are for small use only. Move to your own map servers or a paid
+provider before heavy traffic. A bigger server or a separate database server comes later.</p>
+</section>
+
+<!-- ============================================================ PART H -->
+<section class="part">
+<h2>Part H · Final checklist, costs and common problems</h2>
+
+<h3>Launch checklist</h3>
+<ul class="check">
+  <li>App ID chosen; account deletion feature added (A1, A5)</li>
+  <li>Domain points to server; HTTPS works for api. and admin. (B2, B10)</li>
+  <li>Strong secrets in <code>.env</code>; Swagger off; firewall on (B3, B6)</li>
+  <li>Legal details filled in; Terms and Privacy reviewed by a lawyer (A4)</li>
+  <li>Daily backup running and one restore tested (B12)</li>
+  <li>Firebase Blaze, phone sign-in, both SHA fingerprints, push key (C1, C2)</li>
+  <li>Razorpay KYC, live keys, webhook, one real payment and refund tested (C3)</li>
+  <li>Upload key created and backed up; release signing set up (D1, D2)</li>
+  <li>Store listing, App content, Data safety, Account deletion complete (E3, E5)</li>
+  <li>Closed test 12 testers × 14 days done (E7, personal accounts)</li>
+  <li>Admin team trained; SOS duty phone; support email answered (F6)</li>
+  <li>Uptime monitoring on (G4)</li>
+</ul>
+
+<h3>Estimated costs</h3>
+<table>
+  <tr><th>Item</th><th>Cost</th></tr>
+  <tr><td>Google Play developer account</td><td>USD 25 once</td></tr>
+  <tr><td>Server (2 vCPU / 4 GB)</td><td>₹500–1,500 per month</td></tr>
+  <tr><td>Domain</td><td>₹500–1,200 per year</td></tr>
+  <tr><td>HTTPS certificates (Caddy / Let's Encrypt)</td><td>Free</td></tr>
+  <tr><td>Firebase push notifications</td><td>Free</td></tr>
+  <tr><td>Firebase SMS codes</td><td>Paid per SMS (check current Firebase pricing for India)</td></tr>
+  <tr><td>Razorpay</td><td>About 2% per successful payment</td></tr>
+  <tr><td>Backups / snapshots</td><td>₹100–300 per month</td></tr>
+  <tr><td>Lawyer review of Terms and Privacy Policy</td><td>One-time fee</td></tr>
+</table>
+
+<h3>Common problems</h3>
+<table>
+  <tr><th>Problem</th><th>Fix</th></tr>
+  <tr><td>App says it can't reach the server</td><td>App built without <code>--dart-define=API_BASE_URL=https://api.yourdomain.in</code>, or the backend is down (<code>systemctl status pravasa-backend</code>)</td></tr>
+  <tr><td>SMS code never arrives / "app not authorized"</td><td>SHA-1/SHA-256 of the Play app-signing key missing in Firebase; Blaze not on; Phone sign-in not enabled</td></tr>
+  <tr><td>Admin dashboard login fails with a CORS error</td><td><code>CARPOOL_CORS_ORIGINS</code> must be exactly <code>https://admin.yourdomain.in</code>; restart backend</td></tr>
+  <tr><td>No padlock / certificate error</td><td>DNS not pointing to the server yet, or ports 80/443 closed; check <code>sudo journalctl -u caddy</code></td></tr>
+  <tr><td>Backend won't start</td><td><code>sudo journalctl -u pravasa-backend -n 100</code>; usually a wrong password in <code>.env</code> or the Docker containers are stopped</td></tr>
+  <tr><td>Play Console: "version code already used"</td><td>Increase the number after + in <code>pubspec.yaml</code></td></tr>
+  <tr><td>Live chat doesn't update</td><td>Check <code>/ws</code> works through Caddy; the server must be one backend instance</td></tr>
+</table>
+
+<p class="small" style="margin-top:20px">Play Console menu names and Google's rules change from time to time; if a menu
+is not where this guide says, search for it in the Console's search bar. This guide matches the PRAVASA code as of
+December 2026.</p>
+</section>
+
+</body>
+</html>

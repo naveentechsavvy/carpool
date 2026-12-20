@@ -18,6 +18,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Locale;
 
 /**
@@ -34,6 +36,7 @@ public class PhoneVerificationService {
 
     private static final Logger log = LoggerFactory.getLogger(PhoneVerificationService.class);
     private static final SecureRandom RANDOM = new SecureRandom();
+    private static final ZoneId INDIA = ZoneId.of("Asia/Kolkata");
 
     private final AppProperties.Otp props;
     private final AppProperties.RateLimit limits;
@@ -65,11 +68,14 @@ public class PhoneVerificationService {
         return props.provider() == null ? "dev" : props.provider().trim().toLowerCase(Locale.ROOT);
     }
 
-    /** Dev provider only: generates and "sends" (logs) a code. Returns seconds until a resend is allowed. */
+    /**
+     * Checks the sending limits and counts one code. Every code costs money with Firebase SMS, so the app
+     * asks here before Firebase sends anything: per phone (a resend wait, per hour, per day) and for the
+     * whole service per day, so a script cannot run up the SMS bill.
+     * <p>dev: also generates the code and writes it to the log. firebase: the app now sends the SMS.
+     * Returns seconds until a resend is allowed.
+     */
     public long sendCode(String phone, OtpPurpose purpose) {
-        if (!provider().equals("dev")) {
-            throw ApiException.badRequest("USE_APP_VERIFICATION", "Phone verification is done in the app with Firebase");
-        }
         String cooldownKey = key("cooldown", purpose, phone);
         Long ttl = redis.getExpire(cooldownKey);
         if (ttl != null && ttl > 0) {
@@ -77,11 +83,22 @@ public class PhoneVerificationService {
                     "Please wait " + ttl + " seconds before requesting a new code");
         }
         rateLimiter.hit("otp-send:" + phone, limits.otpSendPerPhonePerHour(), Duration.ofHours(1));
+        rateLimiter.hit("otp-send-day:" + phone, limits.otpSendPerPhonePerDay(), Duration.ofDays(1));
+        String dailyKey = dailyLimitKey();
+        if (rateLimiter.increment(dailyKey, Duration.ofHours(25)) > props.dailySmsLimit()) {
+            log.warn("Daily verification-code limit ({}) reached; phone sign-up is paused until midnight",
+                    props.dailySmsLimit());
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "DAILY_SMS_LIMIT",
+                    "We can't send codes right now. Please try again tomorrow.");
+        }
+        redis.opsForValue().set(cooldownKey, "1", props.resendCooldown());
+        if (provider().equals("firebase")) {
+            return props.resendCooldown().toSeconds();
+        }
 
         String code = String.format("%06d", RANDOM.nextInt(1_000_000));
         redis.opsForValue().set(key("code", purpose, phone), TokenService.sha256(code), props.ttl());
         redis.delete(key("attempts", purpose, phone));
-        redis.opsForValue().set(cooldownKey, "1", props.resendCooldown());
         log.warn("[DEV OTP] {} code for {} is {} (valid {} min)", purpose, PhoneNumbers.mask(phone), code,
                 props.ttl().toMinutes());
         return props.resendCooldown().toSeconds();
@@ -121,6 +138,11 @@ public class PhoneVerificationService {
         }
         redis.delete(codeKey);
         redis.delete(attemptsKey);
+    }
+
+    /** The rate-limit counter for today's codes; the day changes at midnight India time. */
+    public static String dailyLimitKey() {
+        return "otp-daily:" + LocalDate.now(INDIA);
     }
 
     private static String key(String kind, OtpPurpose purpose, String phone) {

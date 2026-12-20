@@ -119,7 +119,7 @@ class WomenStatus {
 class Me {
   Me(this.id, this.phone, this.email, this.role, this.status, this.fullName, this.photoUrl, this.gender,
       this.dateOfBirth, this.bio, this.ratingAvg, this.ratingCount, this.memberSince, this.driver, this.women,
-      [this.emailVerified = false]);
+      [this.emailVerified = false, this.termsAccepted = true]);
 
   bool get isFemale => gender == 'FEMALE';
 
@@ -142,6 +142,9 @@ class Me {
   /// True once the email was confirmed with a code; only then can it be used to log in.
   final bool emailVerified;
 
+  /// False until the user accepts the current Terms of Service and Privacy Policy (the app then asks first).
+  final bool termsAccepted;
+
   factory Me.fromJson(Map<String, dynamic> j) => Me(
       j['id'] as String,
       j['phone'] as String,
@@ -158,7 +161,9 @@ class Me {
       _date(j['memberSince']),
       DriverStatus.fromJson(j['driver'] as Map<String, dynamic>),
       WomenStatus.fromJson(j['women'] as Map<String, dynamic>?),
-      j['emailVerified'] == true);
+      j['emailVerified'] == true,
+      // Missing (an older server) counts as accepted, so nobody is locked out.
+      j['termsAccepted'] != false);
 }
 
 class PublicProfile {

@@ -21,7 +21,7 @@ public class User {
 
     public enum Role { USER, ADMIN }
 
-    public enum Status { ACTIVE, DEACTIVATED, SUSPENDED }
+    public enum Status { ACTIVE, DEACTIVATED, SUSPENDED, DELETED }
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -54,6 +54,20 @@ public class User {
     @Column(name = "last_login_at")
     private Instant lastLoginAt;
 
+    /** The Terms of Service / Privacy Policy version the user accepted (null: not accepted yet). */
+    @Column(name = "terms_version", length = 32)
+    private String termsVersion;
+
+    @Column(name = "terms_accepted_at")
+    private Instant termsAcceptedAt;
+
+    /** When an admin deleted the account (its personal data is erased). */
+
+    @Column(name = "deleted_at")
+
+    private Instant deletedAt;
+
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -83,7 +97,26 @@ public class User {
     public void setPhoneVerifiedAt(Instant phoneVerifiedAt) { this.phoneVerifiedAt = phoneVerifiedAt; }
     public Instant getLastLoginAt() { return lastLoginAt; }
     public void setLastLoginAt(Instant lastLoginAt) { this.lastLoginAt = lastLoginAt; }
+    public String getTermsVersion() { return termsVersion; }
+    public Instant getTermsAcceptedAt() { return termsAcceptedAt; }
+    public void acceptTerms(String version, Instant at) {
+        this.termsVersion = version;
+        this.termsAcceptedAt = at;
+    }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
     public boolean isAdmin() { return role == Role.ADMIN; }
+
+    public Instant getDeletedAt() { return deletedAt; }
+
+    /** Erases what identifies the person. The phone becomes a unique placeholder so the number can sign up again. */
+    public void markDeleted(String placeholderPhone, String unusablePasswordHash, Instant at) {
+        this.phone = placeholderPhone;
+        this.email = null;
+        this.emailVerifiedAt = null;
+        this.passwordHash = unusablePasswordHash;
+        this.phoneVerifiedAt = null;
+        this.status = Status.DELETED;
+        this.deletedAt = at;
+    }
 }

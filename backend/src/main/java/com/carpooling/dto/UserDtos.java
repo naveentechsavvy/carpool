@@ -22,7 +22,9 @@ public final class UserDtos {
     public record MeResponse(UUID id, String phone, String email, String role, String status, String fullName,
                              String photoUrl, String gender, LocalDate dateOfBirth, String bio,
                              BigDecimal ratingAvg, int ratingCount, Instant memberSince,
-                             DriverStatus driver, WomenStatus women, boolean emailVerified) {
+                             DriverStatus driver, WomenStatus women, boolean emailVerified,
+                             // False until the user accepts the current Terms of Service and Privacy Policy.
+                             boolean termsAccepted) {
     }
 
     /**

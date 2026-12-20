@@ -9,7 +9,7 @@ import { DocThumb } from '../shared/doc-thumb';
 import { DocumentLink } from '../shared/document-link';
 import { Icon } from '../shared/icon';
 import { ReasonDialog } from '../shared/reason-dialog';
-import { FilterChips, Pager, StatusBadge, statusOptions } from '../shared/ui';
+import { FilterChips, Pager, StatusBadge, WaitingTag, statusOptions } from '../shared/ui';
 
 /**
  * Vehicle verification queue. Approval requires an uploaded registration certificate (enforced by the API).
@@ -18,7 +18,7 @@ import { FilterChips, Pager, StatusBadge, statusOptions } from '../shared/ui';
  */
 @Component({
   selector: 'app-vehicles',
-  imports: [DatePipe, RouterLink, StatusBadge, Pager, FilterChips, ReasonDialog, DocumentLink, DocThumb, Icon],
+  imports: [DatePipe, RouterLink, StatusBadge, WaitingTag, Pager, FilterChips, ReasonDialog, DocumentLink, DocThumb, Icon],
   template: `
     <div class="page">
       <div class="page-header"><div><h1>Vehicle verification</h1>
@@ -68,6 +68,7 @@ import { FilterChips, Pager, StatusBadge, statusOptions } from '../shared/ui';
                   @if (row.vehicle.manufactureYear) { <span class="muted year">{{ row.vehicle.manufactureYear }}</span> }
                 </h3>
                 <app-status [status]="row.vehicle.verificationStatus" />
+                @if (row.vehicle.verificationStatus === 'PENDING') { <app-waiting [since]="row.submittedAt" /> }
               </div>
 
               <div class="facts muted">

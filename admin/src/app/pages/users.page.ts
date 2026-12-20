@@ -51,7 +51,7 @@ export class UsersPage implements OnInit {
   protected readonly status = signal('');
   protected readonly page = signal<Page<AdminUser> | null>(null);
   protected readonly error = signal('');
-  protected readonly statuses = statusOptions(['ACTIVE', 'SUSPENDED', 'DEACTIVATED']);
+  protected readonly statuses = statusOptions(['ACTIVE', 'SUSPENDED', 'DEACTIVATED', 'DELETED']);
 
   ngOnInit(): void {
     this.go(0);

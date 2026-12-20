@@ -80,7 +80,7 @@ public class UserService {
     @Transactional(readOnly = true)
     public UserDtos.MeResponse me(UUID userId) {
         User user = getUser(userId);
-        return UserMapper.me(user, getProfile(userId), driverStatus(userId), women.status(userId));
+        return UserMapper.me(user, getProfile(userId), driverStatus(userId), women.status(userId), props.legal().termsVersion());
     }
 
     @Transactional(readOnly = true)
@@ -129,7 +129,7 @@ public class UserService {
         profile.setGender(req.gender());
         profile.setDateOfBirth(req.dateOfBirth());
         profile.setBio(AuthService.blankToNull(req.bio()));
-        return UserMapper.me(user, profile, driverStatus(userId), women.status(userId));
+        return UserMapper.me(user, profile, driverStatus(userId), women.status(userId), props.legal().termsVersion());
     }
 
     /** Sends a 6-digit code to the user's email. Returns seconds until a resend is allowed. */
@@ -155,7 +155,7 @@ public class UserService {
             emailVerification.verify(user.getEmail(), EmailVerificationService.Purpose.VERIFY_EMAIL, code);
             user.setEmailVerifiedAt(Instant.now());
         }
-        return UserMapper.me(user, getProfile(userId), driverStatus(userId), women.status(userId));
+        return UserMapper.me(user, getProfile(userId), driverStatus(userId), women.status(userId), props.legal().termsVersion());
     }
 
     @Transactional
@@ -165,7 +165,18 @@ public class UserService {
         String old = profile.getPhotoKey();
         profile.setPhotoKey(stored.key());
         storage.deleteQuietly(old);
-        return UserMapper.me(getUser(userId), profile, driverStatus(userId), women.status(userId));
+        return UserMapper.me(getUser(userId), profile, driverStatus(userId), women.status(userId), props.legal().termsVersion());
+    }
+
+    /** Records that the user accepted the current Terms of Service and Privacy Policy. */
+    @Transactional
+    public UserDtos.MeResponse acceptTerms(UUID userId) {
+        User user = getUser(userId);
+        String current = props.legal().termsVersion();
+        if (!current.equals(user.getTermsVersion())) {
+            user.acceptTerms(current, Instant.now());
+        }
+        return UserMapper.me(user, getProfile(userId), driverStatus(userId), women.status(userId), current);
     }
 
     /** Removes the profile photo; the app then shows the user's initials. */
@@ -175,7 +186,7 @@ public class UserService {
         String old = profile.getPhotoKey();
         profile.setPhotoKey(null);
         storage.deleteQuietly(old);
-        return UserMapper.me(getUser(userId), profile, driverStatus(userId), women.status(userId));
+        return UserMapper.me(getUser(userId), profile, driverStatus(userId), women.status(userId), props.legal().termsVersion());
     }
 
     @Transactional(readOnly = true)
