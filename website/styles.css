@@ -1,12 +1,12 @@
-/* PRAVASA website: legal pages. Brand: navy #1E3A8A, gold #D4A23A, ivory #FBF8F1. */
+/* DriVIND website. Brand: teal #0F766E, saffron #F59E0B, soft mint white #F4FAF9. */
 :root {
-  --navy: #1E3A8A;
-  --navy-dark: #0B1B3F;
-  --gold: #D4A23A;
-  --ivory: #FBF8F1;
-  --text: #1F1B14;
-  --muted: #6B6458;
-  --border: #E9E2D3;
+  --navy: #0F766E;
+  --navy-dark: #134E4A;
+  --gold: #F59E0B;
+  --ivory: #F4FAF9;
+  --text: #0F1F1E;
+  --muted: #52625F;
+  --border: #DCE8E6;
 }
 
 * { box-sizing: border-box; }
@@ -41,11 +41,12 @@ header a.brand {
 }
 
 header img { width: 40px; height: 40px; border-radius: 10px; }
-header .name { font-weight: 800; letter-spacing: 0.08em; font-size: 20px; }
+header .name { font-weight: 800; letter-spacing: 0.02em; font-size: 22px; }
+header .name .ind, .ind { color: var(--gold); }
 header .tag { color: var(--gold); font-size: 13px; }
 
 nav { margin-left: auto; display: flex; gap: 16px; flex-wrap: wrap; }
-nav a { color: #E8E2D2; text-decoration: none; font-size: 14px; }
+nav a { color: #D5F0EC; text-decoration: none; font-size: 14px; }
 nav a:hover, nav a[aria-current="page"] { color: var(--gold); }
 
 main {
@@ -72,7 +73,7 @@ a { color: var(--navy); }
 
 table { width: 100%; border-collapse: collapse; margin: 12px 0; background: #fff; font-size: 15px; }
 th, td { text-align: left; vertical-align: top; padding: 10px 12px; border: 1px solid var(--border); }
-th { background: #F4EEDF; color: var(--navy-dark); }
+th { background: #E8F1EF; color: var(--navy-dark); }
 
 ol.steps li { margin-bottom: 6px; }
 

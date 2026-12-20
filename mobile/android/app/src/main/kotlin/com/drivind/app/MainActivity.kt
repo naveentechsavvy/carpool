@@ -1,4 +1,4 @@
-package com.pravasa.app
+package com.drivind.app
 
 import io.flutter.embedding.android.FlutterActivity
 

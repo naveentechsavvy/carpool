@@ -442,9 +442,16 @@ class BrandMark extends StatelessWidget {
       SizedBox(width: size * 0.3),
       Flexible(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(BrandConfig.appName,
-              style: (size >= 56 ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)
-                  ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1.2, color: theme.colorScheme.primary)),
+          // Two-colour wordmark: "DriV" in the brand colour, "IND" (India) in saffron.
+          Text.rich(
+            TextSpan(children: [
+              TextSpan(text: BrandConfig.namePrimary, style: TextStyle(color: theme.colorScheme.primary)),
+              const TextSpan(text: BrandConfig.nameAccent, style: TextStyle(color: BrandConfig.accent)),
+            ]),
+            semanticsLabel: BrandConfig.appName,
+            style: (size >= 56 ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)
+                ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.4),
+          ),
           Text(BrandConfig.tagline,
               style: theme.textTheme.labelMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant, fontStyle: FontStyle.italic, letterSpacing: 0.3)),

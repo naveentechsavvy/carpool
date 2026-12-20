@@ -26,5 +26,5 @@ class AppConfig {
   /// OpenStreetMap standard tiles: free, no API key (fair-use policy). For heavy production use,
   /// switch to your own tile server or a paid provider (MapTiler, Stadia, CARTO; these need a key).
   static const String tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-  static const String userAgentPackage = 'com.pravasa.app';
+  static const String userAgentPackage = 'com.drivind.app';
 }

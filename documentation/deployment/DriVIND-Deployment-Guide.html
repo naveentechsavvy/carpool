@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>PRAVASA - Deployment and Play Store Guide</title>
+<title>DriVIND - Deployment and Play Store Guide</title>
 <style>
-  :root { --navy:#1E3A8A; --gold:#D4A23A; --ink:#1F2937; --muted:#5B6472; --line:#E5E1D8; --bg:#FBF8F2; --code:#0F172A; }
+  :root { --navy:#0F766E; --gold:#F59E0B; --ink:#1F2937; --muted:#5B6472; --line:#E5E1D8; --bg:#FBF8F2; --code:#0F172A; }
   @page { size: A4; margin: 14mm 13mm; }
   * { box-sizing: border-box; }
   body { margin:0; color:var(--ink); background:#fff; font:13.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -22,7 +22,7 @@
   ol, ul { margin:6px 0; padding-left:22px; } li { margin:3px 0; }
   pre { background:var(--code); color:#E2E8F0; padding:10px 12px; border-radius:8px; font:12px/1.5 Consolas,"Cascadia Mono",monospace;
         white-space:pre-wrap; word-break:break-all; margin:8px 0; break-inside:avoid; }
-  code { background:#EEF2FF; color:#1E3A8A; padding:1px 5px; border-radius:4px; font:12px Consolas,monospace; }
+  code { background:#EEF2FF; color:#0F766E; padding:1px 5px; border-radius:4px; font:12px Consolas,monospace; }
   pre code { background:none; color:inherit; padding:0; }
   table { width:100%; border-collapse:collapse; margin:8px 0; font-size:12.5px; break-inside:auto; }
   th, td { text-align:left; vertical-align:top; padding:7px 9px; border:1px solid var(--line); }
@@ -44,10 +44,10 @@
 <body>
 
 <div class="cover">
-  <div class="brand">PRAVASA · TRAVEL TOGETHER. GO FURTHER.</div>
+  <div class="brand">DriVIND · TRAVEL TOGETHER. GO FURTHER.</div>
   <h1>Deployment and Play Store Guide</h1>
   <p>Step by step: put the server online, publish the Android app on Google Play, and get the first users riding.</p>
-  <p style="margin-top:18px;font-size:13px;opacity:.75">Version 1 · December 2026 · For the PRAVASA team</p>
+  <p style="margin-top:18px;font-size:13px;opacity:.75">Version 1 · December 2026 · For the DriVIND team</p>
 </div>
 
 <h2 style="background:none;color:var(--navy);padding:0">The big picture</h2>
@@ -81,7 +81,7 @@ publish to everyone, then a review (usually a few days). Plan for <b>3–4 weeks
   <div><b>Part C</b> · Firebase and Razorpay (live)</div>
   <div><b>Part D</b> · Build the signed Android app</div>
   <div><b>Part E</b> · Publish on Google Play</div>
-  <div><b>Part F</b> · How users start using PRAVASA</div>
+  <div><b>Part F</b> · How users start using DriVIND</div>
   <div><b>Part G</b> · Updates, backups and monitoring</div>
   <div><b>Part H</b> · Final checklist, costs, problems</div>
 </div>
@@ -93,12 +93,12 @@ publish to everyone, then a review (usually a few days). Plan for <b>3–4 weeks
 <h3><span class="n">A1</span>Choose the app ID (permanent!)</h3>
 <p>Every Play Store app has a unique ID. Ours is currently <code>com.carpooling.carpooling_app</code>.
 <b>Once the first version is uploaded to Google Play, it can never be changed.</b> Choose a proper one now, based on your
-domain, for example <code>in.pravasa.app</code>.</p>
+domain, for example <code>com.drivind.app</code> (already set in this project).</p>
 <p>Changing it means editing <code>mobile/android/app/build.gradle.kts</code> (<code>applicationId</code>) and adding
 the new ID as an Android app in Firebase (step C1). Ask the developer to do this before step D.</p>
 
 <h3><span class="n">A2</span>Buy a domain name</h3>
-<p>Buy a domain such as <code>pravasa.in</code> from GoDaddy, Hostinger, Namecheap or Cloudflare (about ₹500–1,200 per
+<p>Buy a domain such as <code>drivind.in</code> from GoDaddy, Hostinger, Namecheap or Cloudflare (about ₹500–1,200 per
 year). We will use two addresses on it:</p>
 <table>
   <tr><th>Address</th><th>Used for</th></tr>
@@ -117,7 +117,7 @@ year). We will use two addresses on it:</p>
   <tr><td><b>A support email</b> (e.g. support@yourdomain.in)</td><td>Shown in the store and the Terms</td><td>Free–₹150 / month</td></tr>
 </table>
 
-<div class="box tip"><b>Personal or organisation Play account?</b>If PRAVASA is a registered company, create an
+<div class="box tip"><b>Personal or organisation Play account?</b>If DriVIND is a registered company, create an
 <b>Organisation</b> account (needs a free D-U-N-S number for the company). Organisation accounts can publish
 without the 12-tester / 14-day closed test. A <b>Personal</b> account must do that test first (step E7).</div>
 
@@ -130,7 +130,7 @@ without the 12-tester / 14-day closed test. A <b>Personal</b> account must do th
 
 <h3><span class="n">A5</span>One feature to add before Google review</h3>
 <div class="box stop"><b>Account deletion is required by Google Play.</b>Apps that let users create an account must let
-them <b>delete</b> it inside the app <b>and</b> through a web link. PRAVASA can only <i>deactivate</i> today. The
+them <b>delete</b> it inside the app <b>and</b> through a web link. DriVIND can only <i>deactivate</i> today. The
 developer must add "Delete my account" (in-app) and a public "request account deletion" page before step E5.</div>
 </section>
 
@@ -163,20 +163,20 @@ ssh root@YOUR_SERVER_IP
 
 # on the server: updates, a normal user, and a firewall
 apt update &amp;&amp; apt upgrade -y
-adduser pravasa                      # choose a strong password
-usermod -aG sudo pravasa
-rsync --archive --chown=pravasa:pravasa ~/.ssh /home/pravasa
+adduser drivind                      # choose a strong password
+usermod -aG sudo drivind
+rsync --archive --chown=drivind:drivind ~/.ssh /home/drivind
 ufw allow OpenSSH
 ufw allow 80
 ufw allow 443
 ufw enable                           # only SSH, HTTP and HTTPS are open
 timedatectl set-timezone Asia/Kolkata</pre>
-<p>From now on log in as <code>ssh pravasa@YOUR_SERVER_IP</code>.</p>
+<p>From now on log in as <code>ssh drivind@YOUR_SERVER_IP</code>.</p>
 
 <h3><span class="n">B4</span>Install the software</h3>
 <pre># Docker (database, Valkey, MinIO)
 curl -fsSL https://get.docker.com | sudo sh
-sudo usermod -aG docker pravasa      # log out and in again after this
+sudo usermod -aG docker drivind      # log out and in again after this
 
 # Java 21 (backend), Node.js 22 (admin build), Git
 sudo apt install -y openjdk-21-jdk-headless git
@@ -193,16 +193,16 @@ sudo apt update &amp;&amp; sudo apt install -y caddy
 docker --version; java -version; node -v; caddy version</pre>
 
 <h3><span class="n">B5</span>Get the code onto the server</h3>
-<pre>sudo mkdir -p /opt/pravasa &amp;&amp; sudo chown pravasa:pravasa /opt/pravasa
-git clone https://github.com/naveentechsavvy/&lt;repository-name&gt;.git /opt/pravasa
-cd /opt/pravasa</pre>
+<pre>sudo mkdir -p /opt/drivind &amp;&amp; sudo chown drivind:drivind /opt/drivind
+git clone https://github.com/naveentechsavvy/&lt;repository-name&gt;.git /opt/drivind
+cd /opt/drivind</pre>
 <p class="small">The repository is private: GitHub will ask you to log in. Use a GitHub "personal access token" as the
 password, or add a deploy key.</p>
 
 <h3><span class="n">B6</span>Create the production settings file</h3>
 <p>Create strong secrets (run this 5 times and copy each result):</p>
 <pre>openssl rand -base64 36</pre>
-<p>Then create the settings file: <code>nano /opt/pravasa/infrastructure/.env</code> and paste, filling every value:</p>
+<p>Then create the settings file: <code>nano /opt/drivind/infrastructure/.env</code> and paste, filling every value:</p>
 <pre># ---- Database (Docker container on this server) ----
 CARPOOL_DB_HOST=localhost
 CARPOOL_DB_PORT=5433
@@ -229,7 +229,7 @@ CARPOOL_VALKEY_PORT=6380
 CARPOOL_VALKEY_PASSWORD=&lt;secret 3&gt;
 CARPOOL_MINIO_API_PORT=9010
 CARPOOL_MINIO_CONSOLE_PORT=9011
-CARPOOL_MINIO_ROOT_USER=pravasa
+CARPOOL_MINIO_ROOT_USER=drivind
 CARPOOL_MINIO_ROOT_PASSWORD=&lt;secret 4&gt;
 CARPOOL_MINIO_BUCKET=carpool-files
 
@@ -247,29 +247,29 @@ CARPOOL_SUPPORT_EMAIL=support@yourdomain.in
 CARPOOL_GRIEVANCE_OFFICER=&lt;name&gt;
 CARPOOL_GRIEVANCE_EMAIL=grievance@yourdomain.in
 CARPOOL_LEGAL_CITY=&lt;city, e.g. Bengaluru&gt;</pre>
-<p>Save (Ctrl+O, Enter, Ctrl+X) and protect it: <code>chmod 600 /opt/pravasa/infrastructure/.env</code></p>
+<p>Save (Ctrl+O, Enter, Ctrl+X) and protect it: <code>chmod 600 /opt/drivind/infrastructure/.env</code></p>
 <div class="box warn"><b>Never reuse the laptop's development passwords</b>, and never commit this file to Git.
 Keep a copy of the secrets in a password manager.</div>
 
 <h3><span class="n">B7</span>Start the database, Valkey and MinIO</h3>
-<pre>cd /opt/pravasa/infrastructure
+<pre>cd /opt/drivind/infrastructure
 docker compose --profile local-db up -d
 docker compose --profile local-db ps      # wait until postgres and valkey say "healthy"</pre>
 <p>These ports are only open inside the server (127.0.0.1), never to the internet.</p>
 
 <h3><span class="n">B8</span>Build the backend and run it as a service</h3>
-<pre>cd /opt/pravasa/backend
+<pre>cd /opt/drivind/backend
 ./mvnw -DskipTests package
 ls target/*.jar                           # carpooling-backend-0.1.0-SNAPSHOT.jar</pre>
-<p>Create the service: <code>sudo nano /etc/systemd/system/pravasa-backend.service</code></p>
+<p>Create the service: <code>sudo nano /etc/systemd/system/drivind-backend.service</code></p>
 <pre>[Unit]
-Description=PRAVASA backend
+Description=DriVIND backend
 After=network-online.target docker.service
 Wants=network-online.target
 
 [Service]
-User=pravasa
-WorkingDirectory=/opt/pravasa/backend
+User=drivind
+WorkingDirectory=/opt/drivind/backend
 ExecStart=/usr/bin/java -Xms256m -Xmx1g -jar target/carpooling-backend-0.1.0-SNAPSHOT.jar
 Environment=SERVER_FORWARD_HEADERS_STRATEGY=framework
 Restart=always
@@ -278,20 +278,20 @@ RestartSec=5
 [Install]
 WantedBy=multi-user.target</pre>
 <pre>sudo systemctl daemon-reload
-sudo systemctl enable --now pravasa-backend
-sudo journalctl -u pravasa-backend -f     # watch the log; Ctrl+C to stop watching
+sudo systemctl enable --now drivind-backend
+sudo journalctl -u drivind-backend -f     # watch the log; Ctrl+C to stop watching
 curl http://localhost:8081/actuator/health   # should print {"status":"UP"}</pre>
 <p class="small">The database tables are created automatically on the first start. The first admin account is
 created from CARPOOL_ADMIN_PHONE / CARPOOL_ADMIN_PASSWORD.</p>
 
 <h3><span class="n">B9</span>Build the admin dashboard</h3>
-<p>Point the dashboard at the live API: edit <code>/opt/pravasa/admin/src/app/core/config.ts</code> and set</p>
+<p>Point the dashboard at the live API: edit <code>/opt/drivind/admin/src/app/core/config.ts</code> and set</p>
 <pre>export const API_BASE_URL = 'https://api.yourdomain.in';</pre>
-<pre>cd /opt/pravasa/admin
+<pre>cd /opt/drivind/admin
 npm ci
 npm run build
-sudo mkdir -p /var/www/pravasa-admin
-sudo cp -r dist/*/browser/* /var/www/pravasa-admin/</pre>
+sudo mkdir -p /var/www/drivind-admin
+sudo cp -r dist/*/browser/* /var/www/drivind-admin/</pre>
 
 <h3><span class="n">B10</span>Turn on HTTPS with Caddy</h3>
 <p><code>sudo nano /etc/caddy/Caddyfile</code> – replace everything with:</p>
@@ -301,7 +301,7 @@ sudo cp -r dist/*/browser/* /var/www/pravasa-admin/</pre>
 }
 
 admin.yourdomain.in {
-    root * /var/www/pravasa-admin
+    root * /var/www/drivind-admin
     encode gzip
     try_files {path} /index.html
     file_server
@@ -319,9 +319,9 @@ automatically.</p>
 </table>
 
 <h3><span class="n">B12</span>Daily database backup</h3>
-<pre>mkdir -p /opt/pravasa/backups
+<pre>mkdir -p /opt/drivind/backups
 crontab -e        # add this line at the bottom:
-30 2 * * * docker exec carpool-postgres pg_dump -U carpool_app -Fc carpooling_db &gt; /opt/pravasa/backups/db-$(date +\%F).dump &amp;&amp; find /opt/pravasa/backups -name 'db-*.dump' -mtime +14 -delete</pre>
+30 2 * * * docker exec carpool-postgres pg_dump -U carpool_app -Fc carpooling_db &gt; /opt/drivind/backups/db-$(date +\%F).dump &amp;&amp; find /opt/drivind/backups -name 'db-*.dump' -mtime +14 -delete</pre>
 <p>This saves a backup every night at 2:30 AM and keeps 14 days. <b>Also copy backups off the server</b> (most
 providers sell automatic server snapshots for a small fee – turn them on), and back up the MinIO files
 (<code>docker volume</code> <code>carpooling-app_minio-data</code>), which hold photos and documents.
@@ -343,7 +343,7 @@ Test a restore once before launch.</p>
     (from step E4, Play Console → App integrity). Phone sign-in fails on Play Store installs without them.</li>
   <li>Download the new <code>google-services.json</code> and put it in <code>mobile/android/app/</code> (replace the old one).</li>
   <li>On the server, in <code>.env</code>: <code>CARPOOL_OTP_PROVIDER=firebase</code> and
-    <code>FIREBASE_PROJECT_ID=&lt;project id&gt;</code>, then <code>sudo systemctl restart pravasa-backend</code>.</li>
+    <code>FIREBASE_PROJECT_ID=&lt;project id&gt;</code>, then <code>sudo systemctl restart drivind-backend</code>.</li>
 </ol>
 <p class="small">Get a key's fingerprints with: <code>keytool -list -v -keystore upload-keystore.jks -alias upload</code></p>
 
@@ -351,9 +351,9 @@ Test a restore once before launch.</p>
 <ol>
   <li>Firebase <b>Project settings → Service accounts → Generate new private key</b>. A JSON file downloads.</li>
   <li>Copy it to the server (on your laptop):
-    <pre>scp firebase-key.json pravasa@YOUR_SERVER_IP:/opt/pravasa/fcm.json</pre></li>
-  <li>On the server: <code>chmod 600 /opt/pravasa/fcm.json</code>, set
-    <code>FCM_SERVICE_ACCOUNT_FILE=/opt/pravasa/fcm.json</code> in <code>.env</code>, restart the backend.</li>
+    <pre>scp firebase-key.json drivind@YOUR_SERVER_IP:/opt/drivind/fcm.json</pre></li>
+  <li>On the server: <code>chmod 600 /opt/drivind/fcm.json</code>, set
+    <code>FCM_SERVICE_ACCOUNT_FILE=/opt/drivind/fcm.json</code> in <code>.env</code>, restart the backend.</li>
 </ol>
 
 <h3><span class="n">C3</span>Razorpay: live payments</h3>
@@ -441,14 +441,14 @@ and try: sign up, offer a ride, book, chat, pay (test mode), SOS, admin approval
 </ol>
 
 <h3><span class="n">E2</span>Create the app</h3>
-<p><b>Home → Create app</b>: name <b>PRAVASA</b>, default language English (India), type <b>App</b>, <b>Free</b>,
+<p><b>Home → Create app</b>: name <b>DriVIND</b>, default language English (India), type <b>App</b>, <b>Free</b>,
 accept the declarations.</p>
 
 <h3><span class="n">E3</span>Prepare the store listing</h3>
 <p><b>Grow users → Store presence → Main store listing</b>:</p>
 <table>
   <tr><th>Item</th><th>Requirement</th></tr>
-  <tr><td>App name</td><td>PRAVASA (up to 30 characters), e.g. "PRAVASA: Carpool &amp; Bike Pool"</td></tr>
+  <tr><td>App name</td><td>DriVIND (up to 30 characters), e.g. "DriVIND: Carpool &amp; Bike Pool"</td></tr>
   <tr><td>Short description</td><td>Up to 80 characters, e.g. "Share rides, split costs. Verified drivers, women-only rides, SOS."</td></tr>
   <tr><td>Full description</td><td>Up to 4,000 characters: what it does, safety, women-only section, payments, how it works</td></tr>
   <tr><td>App icon</td><td>512 × 512 PNG</td></tr>
@@ -489,7 +489,7 @@ accept the declarations.</p>
 <p>Also set <b>countries</b>: Test and release → Production → Countries/regions → <b>India</b>.</p>
 
 <h3><span class="n">E6</span>Location and other permissions</h3>
-<p>PRAVASA uses location only <b>while the app is open</b> (no background location), so no special location form is
+<p>DriVIND uses location only <b>while the app is open</b> (no background location), so no special location form is
 needed. If background location is added later, Google asks for a declaration and a video.</p>
 
 <h3><span class="n">E7</span>Closed testing (required for Personal accounts)</h3>
@@ -515,12 +515,12 @@ missing account deletion, Data safety answers that don't match the Privacy Polic
 
 <!-- ============================================================ PART F -->
 <section class="part">
-<h2>Part F · How users start using PRAVASA</h2>
+<h2>Part F · How users start using DriVIND</h2>
 
 <h3><span class="n">F1</span>Getting the app</h3>
 <ul>
   <li>Share the Play Store link on WhatsApp, Instagram, posters (QR code) and with office / college groups on the same routes.</li>
-  <li>Users search "PRAVASA" on Google Play → <b>Install</b>.</li>
+  <li>Users search "DriVIND" on Google Play → <b>Install</b>.</li>
 </ul>
 
 <h3><span class="n">F2</span>Sign up (every user)</h3>
@@ -573,13 +573,13 @@ Then they can find and offer rides with women only.</p>
 <h2>Part G · Updates, backups and monitoring</h2>
 
 <h3><span class="n">G1</span>Update the server (new backend or admin version)</h3>
-<pre>cd /opt/pravasa
+<pre>cd /opt/drivind
 # 1. backup before updating
 docker exec carpool-postgres pg_dump -U carpool_app -Fc carpooling_db &gt; backups/before-update.dump
 # 2. get the new code, rebuild, restart
 git pull
-cd backend &amp;&amp; ./mvnw -DskipTests package &amp;&amp; sudo systemctl restart pravasa-backend
-cd ../admin &amp;&amp; npm ci &amp;&amp; npm run build &amp;&amp; sudo cp -r dist/*/browser/* /var/www/pravasa-admin/
+cd backend &amp;&amp; ./mvnw -DskipTests package &amp;&amp; sudo systemctl restart drivind-backend
+cd ../admin &amp;&amp; npm ci &amp;&amp; npm run build &amp;&amp; sudo cp -r dist/*/browser/* /var/www/drivind-admin/
 curl https://api.yourdomain.in/actuator/health</pre>
 <p class="small">Database changes run automatically when the backend starts.</p>
 
@@ -601,7 +601,7 @@ to accept the new version when they next open the app.</p>
 <ul>
   <li>Free uptime check (UptimeRobot, Better Stack): watch <code>https://api.yourdomain.in/actuator/health</code> every 5
     minutes and alert by email/SMS.</li>
-  <li>Logs: <code>sudo journalctl -u pravasa-backend --since "1 hour ago"</code></li>
+  <li>Logs: <code>sudo journalctl -u drivind-backend --since "1 hour ago"</code></li>
   <li>Disk space: <code>df -h</code> (keep under 80%). Play Console → <b>Android vitals</b> shows app crashes.</li>
 </ul>
 
@@ -647,17 +647,17 @@ provider before heavy traffic. A bigger server or a separate database server com
 <h3>Common problems</h3>
 <table>
   <tr><th>Problem</th><th>Fix</th></tr>
-  <tr><td>App says it can't reach the server</td><td>App built without <code>--dart-define=API_BASE_URL=https://api.yourdomain.in</code>, or the backend is down (<code>systemctl status pravasa-backend</code>)</td></tr>
+  <tr><td>App says it can't reach the server</td><td>App built without <code>--dart-define=API_BASE_URL=https://api.yourdomain.in</code>, or the backend is down (<code>systemctl status drivind-backend</code>)</td></tr>
   <tr><td>SMS code never arrives / "app not authorized"</td><td>SHA-1/SHA-256 of the Play app-signing key missing in Firebase; Blaze not on; Phone sign-in not enabled</td></tr>
   <tr><td>Admin dashboard login fails with a CORS error</td><td><code>CARPOOL_CORS_ORIGINS</code> must be exactly <code>https://admin.yourdomain.in</code>; restart backend</td></tr>
   <tr><td>No padlock / certificate error</td><td>DNS not pointing to the server yet, or ports 80/443 closed; check <code>sudo journalctl -u caddy</code></td></tr>
-  <tr><td>Backend won't start</td><td><code>sudo journalctl -u pravasa-backend -n 100</code>; usually a wrong password in <code>.env</code> or the Docker containers are stopped</td></tr>
+  <tr><td>Backend won't start</td><td><code>sudo journalctl -u drivind-backend -n 100</code>; usually a wrong password in <code>.env</code> or the Docker containers are stopped</td></tr>
   <tr><td>Play Console: "version code already used"</td><td>Increase the number after + in <code>pubspec.yaml</code></td></tr>
   <tr><td>Live chat doesn't update</td><td>Check <code>/ws</code> works through Caddy; the server must be one backend instance</td></tr>
 </table>
 
 <p class="small" style="margin-top:20px">Play Console menu names and Google's rules change from time to time; if a menu
-is not where this guide says, search for it in the Console's search bar. This guide matches the PRAVASA code as of
+is not where this guide says, search for it in the Console's search bar. This guide matches the DriVIND code as of
 December 2026.</p>
 </section>
 

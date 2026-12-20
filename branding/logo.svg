@@ -1,24 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- PRAVASA mark: an asphalt road drawn as the letter P (gold edge lines, white centre line)
-       on an ivory tile, with a gold car driving up the road. -->
+  <!-- DriVIND mark ("Drive" + IND for India): a road drawn as the letter D (saffron edge lines, white
+       lane dashes) on a teal tile, with a car driving up it and a bold saffron V inside: D + V for "DriV". -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBF8F1"/><stop offset="1" stop-color="#EFE7D6"/></linearGradient>
-    <path id="P" d="M340 840 V262 Q340 182 420 182 H530 C658 182 738 262 738 348 C738 434 658 514 530 514 H340"/>
-    <g id="car">
-      <rect x="-32" y="-56" width="64" height="112" rx="24" fill="#D4A23A"/>
-      <rect x="-32" y="-56" width="64" height="112" rx="24" fill="none" stroke="#8A6414" stroke-width="3"/>
-      <path d="M-24 -26 Q0 -37 24 -26 L21 -7 Q0 -12 -21 -7 Z" fill="#0F1B33"/>
-      <path d="M-21 28 Q0 24 21 28 L23 41 Q0 47 -23 41 Z" fill="#0F1B33"/>
-      <rect x="-21" y="-7" width="42" height="35" rx="6" fill="#E9BC5A"/>
-      <rect x="-26" y="-54" width="13" height="8" rx="3" fill="#FFF6D8"/><rect x="13" y="-54" width="13" height="8" rx="3" fill="#FFF6D8"/>
-      <rect x="-26" y="49" width="13" height="5" rx="2" fill="#B42318"/><rect x="13" y="49" width="13" height="5" rx="2" fill="#B42318"/>
-    </g>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14857B"/>
+      <stop offset="1" stop-color="#134E4A"/>
+    </linearGradient>
+    <path id="D" d="M300 836 V188 H462 C664 188 776 330 776 512 C776 694 664 836 462 836 Z"/>
   </defs>
   <rect width="1024" height="1024" fill="url(#bg)"/>
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <use href="#P" stroke="#D4A23A" stroke-width="124"/>
-    <use href="#P" stroke="#1F2329" stroke-width="104"/>
-    <use href="#P" stroke="#F8FAFC" stroke-width="8" stroke-dasharray="32 28"/>
+  <g id="mark" transform="translate(-26 0)">
+    <g fill="none" stroke-linejoin="round">
+      <use href="#D" stroke="#F59E0B" stroke-width="128"/>
+      <use href="#D" stroke="#1F2A2A" stroke-width="104"/>
+      <use href="#D" stroke="#FFFFFF" stroke-width="9" stroke-dasharray="34 30"/>
+    </g>
+    <!-- A car (seen from above) driving up the road -->
+    <g transform="translate(300 600)">
+      <rect x="-36" y="-64" width="72" height="128" rx="26" fill="#FFFFFF"/>
+      <path d="M-27 -30 Q0 -42 27 -30 L24 -8 Q0 -14 -24 -8 Z" fill="#0B3B37"/>
+      <path d="M-24 30 Q0 25 24 30 L26 44 Q0 51 -26 44 Z" fill="#0B3B37"/>
+      <rect x="-24" y="-8" width="48" height="38" rx="7" fill="#E6F4F2"/>
+      <rect x="-30" y="-62" width="15" height="9" rx="3" fill="#FDE68A"/>
+      <rect x="15" y="-62" width="15" height="9" rx="3" fill="#FDE68A"/>
+      <rect x="-30" y="56" width="15" height="6" rx="2" fill="#DC2626"/>
+      <rect x="15" y="56" width="15" height="6" rx="2" fill="#DC2626"/>
+    </g>
+    <!-- The V -->
+    <path transform="translate(540 520)" d="M-120 -110 L0 150 L120 -110 L0 -40 Z"
+          fill="#F59E0B" stroke="#FFFFFF" stroke-width="18" stroke-linejoin="round"/>
   </g>
-  <use href="#car" transform="translate(340 700)"/>
 </svg>

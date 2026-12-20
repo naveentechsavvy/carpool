@@ -26,7 +26,7 @@ val apiBaseUrl: String = dartDefine("API_BASE_URL")
 val allowHttp = apiBaseUrl.isEmpty() || apiBaseUrl.startsWith("http://")
 
 // Release signing for Google Play. android/key.properties (git-ignored) points at the upload keystore:
-//   storeFile=D:/keys/pravasa-upload.jks
+//   storeFile=D:/keys/drivind-upload.jks
 //   storePassword=...
 //   keyAlias=upload
 //   keyPassword=...
@@ -38,7 +38,7 @@ val keyProperties = Properties().apply {
 val hasUploadKey = keyProperties.getProperty("storeFile") != null
 
 android {
-    namespace = "com.pravasa.app"
+    namespace = "com.drivind.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -49,7 +49,7 @@ android {
 
     defaultConfig {
         // Permanent once published on Google Play: never change it after the first upload.
-        applicationId = "com.pravasa.app"
+        applicationId = "com.drivind.app"
         // Firebase Auth needs Android 6.0 (API 23) or newer.
         minSdk = maxOf(flutter.minSdkVersion, 23)
         targetSdk = flutter.targetSdkVersion

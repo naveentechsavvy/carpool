@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from './core/auth.service';
-import { APP_NAME } from './core/config';
+import { APP_NAME, APP_NAME_ACCENT, APP_NAME_PRIMARY } from './core/config';
 import { ConfirmHost } from './shared/confirm-dialog';
 import { Icon } from './shared/icon';
 
@@ -16,7 +16,7 @@ import { Icon } from './shared/icon';
       <aside [class.open]="menuOpen()">
         <div class="brand">
           <span class="logo"><img src="logo.png" alt="" width="44" height="44" /></span>
-          <div><div class="name">{{ appName }}</div><div class="sub">Admin console</div></div>
+          <div><div class="name">{{ namePrimary }}<span class="accent-text">{{ nameAccent }}</span></div><div class="sub">Admin console</div></div>
         </div>
         <nav>
           @for (item of nav; track item.path) {
@@ -41,7 +41,7 @@ import { Icon } from './shared/icon';
       <div class="content">
         <header class="topbar">
           <button class="icon-btn" aria-label="Open menu" (click)="menuOpen.set(true)"><app-icon name="menu" /></button>
-          <span class="name">{{ appName }} Admin</span>
+          <span class="name">{{ namePrimary }}<span class="accent-text">{{ nameAccent }}</span> Admin</span>
         </header>
         <main><router-outlet /></main>
         <app-confirm-host />
@@ -100,6 +100,8 @@ import { Icon } from './shared/icon';
 export class Layout {
   protected readonly auth = inject(AuthService);
   protected readonly appName = APP_NAME;
+  protected readonly namePrimary = APP_NAME_PRIMARY;
+  protected readonly nameAccent = APP_NAME_ACCENT;
   protected readonly menuOpen = signal(false);
   protected readonly nav: { path: string; label: string; icon: string; section?: string }[] = [
     { path: '/dashboard', label: 'Dashboard', icon: 'dashboard' },

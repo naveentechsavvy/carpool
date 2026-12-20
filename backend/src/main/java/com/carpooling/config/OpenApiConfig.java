@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Configuration;
  * copy the accessToken, click Authorize and paste it; every request then sends "Authorization: Bearer ...".
  */
 @Configuration
-@OpenAPIDefinition(info = @Info(title = "PRAVASA API", version = "v1"),
+@OpenAPIDefinition(info = @Info(title = "DriVIND API", version = "v1"),
         security = @SecurityRequirement(name = "bearerAuth"))
 @SecurityScheme(name = "bearerAuth", type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT")
 public class OpenApiConfig {

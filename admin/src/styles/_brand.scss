@@ -1,22 +1,22 @@
-// Branding tokens: PRAVASA (deep navy + journey gold, premium and trustworthy). Change the brand here only (the mobile app's
+// Branding tokens: DriVIND (teal + saffron; fresh, calm and modern). Change the brand here only (the mobile app's
 // equivalent is mobile/lib/core/theme/brand_config.dart). Everything else reads these variables.
 :root {
-  --brand: #1e3a8a;          // deep navy: buttons, links, active items
-  --brand-strong: #0b1b3f;   // midnight navy: hover / pressed
-  --brand-soft: #dfe6f5;     // tinted backgrounds (active nav, icon chips)
-  --brand-softer: #faf6ee;   // very light tint (table row hover, page glow)
+  --brand: #0f766e;          // teal: buttons, links, active items
+  --brand-strong: #134e4a;   // deep teal: hover / pressed
+  --brand-soft: #d5f0ec;     // tinted backgrounds (active nav, icon chips)
+  --brand-softer: #eef7f6;   // very light tint (table row hover, page glow)
   --on-brand: #ffffff;
 
-  --accent: #d4a23a;         // journey gold: highlights
-  --accent-soft: #f8edd3;
-  --on-accent: #0f172a;
+  --accent: #f59e0b;         // saffron: highlights, the "IND" of the wordmark
+  --accent-soft: #fef3c7;
+  --on-accent: #1c1a10;
 
-  --bg: #fbf8f1;             // warm ivory, as in the logo
+  --bg: #f4faf9;             // soft mint white
   --surface: #ffffff;
-  --surface-2: #f4efe5;
-  --border: #e9e2d3;
-  --text: #0f172a;
-  --text-muted: #6b6458;
+  --surface-2: #e8f1ef;
+  --border: #dce8e6;
+  --text: #0f1f1e;
+  --text-muted: #52625f;
 
   // Status colours are reserved for states and always appear with a text label.
   --ok: #16a34a;
@@ -25,8 +25,8 @@
   --warn-soft: #fef3c7;
   --danger: #dc2626;
   --danger-soft: #fee2e2;
-  --info: #1e3a8a;
-  --info-soft: #dfe6f5;
+  --info: #0f766e;
+  --info-soft: #d5f0ec;
 
   --radius: 16px;            // cards
   --radius-sm: 10px;         // inputs, buttons, small panels
@@ -38,22 +38,22 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --brand: #93b4f5;
-    --brand-strong: #bcd0f8;
-    --brand-soft: #1e3a8a;
-    --brand-softer: #13203a;
-    --on-brand: #0b1220;
+    --brand: #2dd4bf;
+    --brand-strong: #5eead4;
+    --brand-soft: #0f766e;
+    --brand-softer: #0c211e;
+    --on-brand: #042f2c;
 
-    --accent: #e8b955;
-    --accent-soft: #4a3812;
-    --on-accent: #0f172a;
+    --accent: #fbbf24;
+    --accent-soft: #4a3008;
+    --on-accent: #1c1a10;
 
-    --bg: #0b1220;
-    --surface: #111a2e;
-    --surface-2: #16213a;
-    --border: #243250;
-    --text: #e2e8f0;
-    --text-muted: #94a3b8;
+    --bg: #071816;
+    --surface: #0c211e;
+    --surface-2: #102824;
+    --border: #1f3a36;
+    --text: #e3f0ee;
+    --text-muted: #9ab3ae;
 
     --ok: #4ade80;
     --ok-soft: #12321f;
@@ -61,8 +61,8 @@
     --warn-soft: #3a2c0b;
     --danger: #f87171;
     --danger-soft: #3b1515;
-    --info: #93c5fd;
-    --info-soft: #172a4a;
+    --info: #5eead4;
+    --info-soft: #113a35;
 
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
     --shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.45), 0 14px 32px rgba(0, 0, 0, 0.45);

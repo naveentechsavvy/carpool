@@ -272,7 +272,7 @@ A bike or scooter owner shares the **one back seat** of their daily ride. It wor
 - ⚠️ **Have a lawyer review** the text before launch. It is a careful draft, not legal advice
 
 ### Design and quality
-- ✅ PRAVASA brand (*Travel Together. Go Further.*): deep navy `#1E3A8A`, journey-gold accent `#D4A23A`, warm ivory background, Plus Jakarta Sans,
+- ✅ DriVIND brand (*Travel Together. Go Further.*): teal `#0F766E`, saffron accent `#F59E0B`, soft mint-white background, Plus Jakarta Sans,
   light cards with 16px corners; dark mode follows the phone setting
 - ✅ About page (how it works, safety, payments, version, licences)
 - ✅ Works on phones; on a desktop browser it shows as a phone-width column

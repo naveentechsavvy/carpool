@@ -1,4 +1,4 @@
-# PRAVASA
+# DriVIND
 
 *Travel Together. Go Further.* · Shared Mobility
 
@@ -693,14 +693,15 @@ The app runs fully without these.
 
 ## 13. Branding
 
-The brand and app name is **PRAVASA** everywhere (app, admin console, © lines). Category: **Shared Mobility**.
-Tagline *Travel Together. Go Further.*; premium, trustworthy and modern. Deep navy `#1E3A8A`, journey-gold accent `#D4A23A`,
-warm ivory page background `#FBF8F1` (matching the logo tile) with white cards and warm borders `#E9E2D3`,
-Plus Jakarta Sans font. The tagline shows next to the logo on the welcome, log-in and sign-up screens.
+The brand and app name is **DriVIND** ("Drive" + IND for India) everywhere (app, admin console, © lines). Category: **Shared Mobility**.
+Tagline *Travel Together. Go Further.* Fresh, calm and modern: teal `#0F766E` (primary), saffron `#F59E0B`
+(accent, and the "IND" (India) of the two-colour wordmark DriV**IND**), soft mint-white page background `#F4FAF9` with white
+cards and borders `#DCE8E6`, Plus Jakarta Sans font. The tagline shows next to the logo on the welcome, log-in and
+sign-up screens.
 
 | What | File |
 |---|---|
-| Logo source (an asphalt road drawn as the letter P on ivory, with gold edges and a car driving up it) | `branding/logo.svg`, rendered to `branding/logo.png` |
+| Logo source (a road drawn as the letter D, with saffron edges and white lane dashes, on a teal tile, with a bold saffron V inside: D + V) | `branding/logo.svg`, rendered to `branding/logo.png` |
 | App name, tagline, colours, font (mobile) | `mobile/lib/core/theme/brand_config.dart` |
 | Shapes, buttons, inputs, cards (mobile) | `mobile/lib/core/theme/app_theme.dart` |
 | Colours and design tokens (admin, light + dark) | `admin/src/styles/_brand.scss` |

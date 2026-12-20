@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'brand_config.dart';
 
-/// One design system for the whole app: PRAVASA brand colours with a clean, bold layout.
-/// Deep-navy primary and journey-gold accent on a warm ivory page (matching the logo); white cards with a thin border,
+/// One design system for the whole app: DriVIND brand colours with a clean, bold layout.
+/// Teal primary and saffron accent on a soft mint-white page (matching the logo); white cards with a thin border,
 /// bold dark headings, big full-width buttons, a simple tab bar, and the Plus Jakarta Sans font.
 class AppTheme {
   AppTheme._();
@@ -34,47 +34,47 @@ class AppTheme {
       return base.copyWith(
         primary: BrandConfig.primary,
         onPrimary: Colors.white,
-        primaryContainer: const Color(0xFFE3E8F4),
-        onPrimaryContainer: const Color(0xFF1E3A8A),
+        primaryContainer: const Color(0xFFD5F0EC),
+        onPrimaryContainer: BrandConfig.primaryDark,
         secondary: BrandConfig.accent,
         onSecondary: BrandConfig.onAccent,
-        secondaryContainer: const Color(0xFFF8EDD3),
-        onSecondaryContainer: const Color(0xFF6B4A0E),
-        tertiary: const Color(0xFF0EA5E9),
+        secondaryContainer: const Color(0xFFFEF3C7),
+        onSecondaryContainer: const Color(0xFF78350F),
+        tertiary: BrandConfig.success,
         error: BrandConfig.danger,
         onError: Colors.white,
-        surface: BrandConfig.background, // pages: warm ivory; cards and inputs stay white
+        surface: BrandConfig.background, // pages: soft mint white; cards and inputs stay white
         onSurface: BrandConfig.text,
         onSurfaceVariant: BrandConfig.textMuted,
         surfaceContainerLowest: BrandConfig.card,
-        surfaceContainerLow: const Color(0xFFF7F3EA),
-        surfaceContainer: const Color(0xFFF2EDE2),
-        surfaceContainerHigh: const Color(0xFFEAE3D4),
-        surfaceContainerHighest: const Color(0xFFE2DACA),
-        outline: const Color(0xFFA39C8E),
+        surfaceContainerLow: const Color(0xFFEEF6F5),
+        surfaceContainer: const Color(0xFFE8F1EF),
+        surfaceContainerHigh: const Color(0xFFE0EBE9),
+        surfaceContainerHighest: const Color(0xFFD7E4E1),
+        outline: const Color(0xFF8AA19D),
         outlineVariant: BrandConfig.border,
       );
     }
     return base.copyWith(
-      primary: const Color(0xFF93B4F5),
-      onPrimary: const Color(0xFF0B1220),
-      primaryContainer: const Color(0xFF1E3A8A),
-      onPrimaryContainer: const Color(0xFFDBEAFE),
+      primary: const Color(0xFF2DD4BF),
+      onPrimary: const Color(0xFF042F2C),
+      primaryContainer: BrandConfig.primary,
+      onPrimaryContainer: const Color(0xFFCCFBF1),
       secondary: BrandConfig.accent,
       onSecondary: BrandConfig.onAccent,
-      secondaryContainer: const Color(0xFF4A3812),
-      onSecondaryContainer: const Color(0xFFFBEFD3),
+      secondaryContainer: const Color(0xFF4A3008),
+      onSecondaryContainer: const Color(0xFFFEF3C7),
       error: const Color(0xFFF87171),
-      surface: const Color(0xFF0B1220),
-      onSurface: const Color(0xFFE2E8F0),
-      onSurfaceVariant: const Color(0xFF94A3B8),
-      surfaceContainerLowest: const Color(0xFF111A2E),
-      surfaceContainerLow: const Color(0xFF16213A),
-      surfaceContainer: const Color(0xFF1A2642),
-      surfaceContainerHigh: const Color(0xFF223050),
-      surfaceContainerHighest: const Color(0xFF2A3A5E),
-      outline: const Color(0xFF64748B),
-      outlineVariant: const Color(0xFF243250),
+      surface: const Color(0xFF071816),
+      onSurface: const Color(0xFFE3F0EE),
+      onSurfaceVariant: const Color(0xFF9AB3AE),
+      surfaceContainerLowest: const Color(0xFF0C211E),
+      surfaceContainerLow: const Color(0xFF102824),
+      surfaceContainer: const Color(0xFF14302B),
+      surfaceContainerHigh: const Color(0xFF193833),
+      surfaceContainerHighest: const Color(0xFF1F413B),
+      outline: const Color(0xFF5F7D78),
+      outlineVariant: const Color(0xFF1F3A36),
     );
   }
 
