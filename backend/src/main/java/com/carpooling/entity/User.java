@@ -54,7 +54,14 @@ public class User {
     @Column(name = "last_login_at")
     private Instant lastLoginAt;
 
-    /** When the user deleted their account; their personal data was erased at that moment. */
+    /** The Terms of Service / Privacy Policy version the user accepted (null: not accepted yet). */
+    @Column(name = "terms_version", length = 32)
+    private String termsVersion;
+
+    @Column(name = "terms_accepted_at")
+    private Instant termsAcceptedAt;
+
+    /** When the account was deleted (by its owner or an admin); its personal data was erased then. */
     @Column(name = "deleted_at")
     private Instant deletedAt;
 
@@ -87,9 +94,26 @@ public class User {
     public void setPhoneVerifiedAt(Instant phoneVerifiedAt) { this.phoneVerifiedAt = phoneVerifiedAt; }
     public Instant getLastLoginAt() { return lastLoginAt; }
     public void setLastLoginAt(Instant lastLoginAt) { this.lastLoginAt = lastLoginAt; }
-    public Instant getDeletedAt() { return deletedAt; }
-    public void setDeletedAt(Instant deletedAt) { this.deletedAt = deletedAt; }
+    public String getTermsVersion() { return termsVersion; }
+    public Instant getTermsAcceptedAt() { return termsAcceptedAt; }
+    public void acceptTerms(String version, Instant at) {
+        this.termsVersion = version;
+        this.termsAcceptedAt = at;
+    }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
     public boolean isAdmin() { return role == Role.ADMIN; }
+
+    public Instant getDeletedAt() { return deletedAt; }
+
+    /** Erases what identifies the person. The phone becomes a unique placeholder so the number can sign up again. */
+    public void markDeleted(String placeholderPhone, String unusablePasswordHash, Instant at) {
+        this.phone = placeholderPhone;
+        this.email = null;
+        this.emailVerifiedAt = null;
+        this.passwordHash = unusablePasswordHash;
+        this.phoneVerifiedAt = null;
+        this.status = Status.DELETED;
+        this.deletedAt = at;
+    }
 }

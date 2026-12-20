@@ -71,17 +71,22 @@ public class AuthService {
             throw ApiException.conflict("PHONE_TAKEN", "An account with this phone number already exists. Please log in.");
         }
         if (req.purpose() == OtpPurpose.RESET_PASSWORD && !users.existsByPhone(phone)) {
-            // Same answer as success, so this endpoint can't be used to discover registered numbers.
-            return new AuthDtos.SendOtpResponse("If this number is registered, a code has been sent.", 60);
+            // No code for a number without an account: with Firebase each SMS costs money. (Sign-up already
+            // tells whether a number is registered, so sendSms reveals nothing new.)
+            return new AuthDtos.SendOtpResponse("If this number is registered, a code has been sent.", 60, false);
         }
         long resendAfter = phoneVerification.sendCode(phone, req.purpose());
         return new AuthDtos.SendOtpResponse(req.purpose() == OtpPurpose.RESET_PASSWORD
-                ? "If this number is registered, a code has been sent." : "Verification code sent.", resendAfter);
+                ? "If this number is registered, a code has been sent." : "Verification code sent.", resendAfter, true);
     }
 
     @Transactional
     public AuthDtos.AuthResponse register(AuthDtos.RegisterRequest req, String clientIp) {
         rateLimiter.hit("register-ip:" + clientIp, props.rateLimit().registerPerIpPerHour(), Duration.ofHours(1));
+        if (!Boolean.TRUE.equals(req.acceptTerms())) {
+            throw ApiException.badRequest("TERMS_NOT_ACCEPTED",
+                    "Please accept the Terms of Service and Privacy Policy to create an account");
+        }
         String phone = PhoneNumbers.normalize(req.phone());
         if (users.existsByPhone(phone)) {
             throw ApiException.conflict("PHONE_TAKEN", "An account with this phone number already exists. Please log in.");
@@ -103,6 +108,7 @@ public class AuthService {
         user.setPasswordHash(passwordEncoder.encode(req.password()));
         user.setPhoneVerifiedAt(Instant.now());
         user.setLastLoginAt(Instant.now());
+        user.acceptTerms(props.legal().termsVersion(), Instant.now());
         users.saveAndFlush(user);
         UserProfile profile = new UserProfile(user.getId(), req.fullName().trim());
         profile.setGender(req.gender());
@@ -160,7 +166,7 @@ public class AuthService {
         if (user != null && user.isEmailVerified()) {
             resendAfter = emailVerification.sendCode(user.getEmail(), EmailVerificationService.Purpose.RESET_PASSWORD);
         }
-        return new AuthDtos.SendOtpResponse("If this email is registered and verified, a code has been sent.", resendAfter);
+        return new AuthDtos.SendOtpResponse("If this email is registered and verified, a code has been sent.", resendAfter, false);
     }
 
     @Transactional

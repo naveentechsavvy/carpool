@@ -65,6 +65,8 @@ class VehicleApproveWithoutPhotoTests extends IntegrationTestBase {
         for (JsonNode row : list.path("items")) {
             if (row.path("vehicle").path("id").asString().equals(vehicle.toString())) {
                 shown = !row.path("vehicle").path("photoDueAt").isNull();
+                // The admin queue shows how long a vehicle has been waiting, from this time.
+                assertThat(row.path("submittedAt").asString()).isNotBlank();
             }
         }
         assertThat(shown).as("admin list shows photoDueAt").isTrue();

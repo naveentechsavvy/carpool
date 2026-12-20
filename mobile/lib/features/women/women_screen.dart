@@ -131,11 +131,10 @@ class _WomenVerificationScreenState extends ConsumerState<WomenVerificationScree
           ),
         ] else ...[
           if (w.status == 'PENDING')
-            const _Note(
-              icon: Icons.hourglass_top_rounded,
-              color: BrandConfig.warning,
-              text: 'Your ID is under review. You\'ll get a notification when it\'s approved. '
-                  'Uploading again replaces the current photo.',
+            const UnderReviewNote(
+              what: 'ID',
+              meanwhile: 'Meanwhile, you can use all other rides as usual.',
+              footnote: 'Uploading again replaces the current photo.',
             ),
           if (w.status == 'REJECTED')
             _Note(

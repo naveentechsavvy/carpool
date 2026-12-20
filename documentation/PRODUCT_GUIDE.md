@@ -255,6 +255,22 @@ A bike or scooter owner shares the **one back seat** of their daily ride. It wor
 - ✅ **Plans & payouts:** money due to each driver with their UPI ID, *Mark paid* with the UPI reference,
   subscriptions, payout history, plan settings; *Give free subscription* on a driver's page
 
+### Legal: Terms of Service and Privacy Policy
+- ✅ **Terms of Service** and **Privacy Policy** written for this app under Indian law (IT Act 2000, DPDP Act 2023,
+  Consumer Protection e-commerce rules, Motor Vehicles Act): the platform is an intermediary for **cost-sharing**,
+  rules for drivers and passengers, payments, refunds, driver plans, offers, the women-only section, SOS, data
+  collected, who sees what, retention, user rights and the Grievance Officer
+- ✅ Public web pages at **`/legal/terms`** and **`/legal/privacy`** on the backend (use the privacy URL in the Play
+  Console). The text is in `backend/src/main/resources/legal/`. The refund rules on the page come from the same settings
+  the server uses for refunds; the company name, address, emails, Grievance Officer and court city come from the
+  `CARPOOL_LEGAL_*` settings (shown **highlighted in [brackets]** until set)
+- ✅ **Accepting is required to sign up:** the sign-up checkbox links to both documents, and the server refuses a
+  sign-up without it (`TERMS_NOT_ACCEPTED`). The accepted version and time are saved on the user
+- ✅ **Existing users, and everyone after the terms change:** the app shows an *Our terms* screen (accept, or log
+  out) until they accept. To publish new terms, edit the pages and change `CARPOOL_TERMS_VERSION`
+- ✅ Links to both documents on the **About** page
+- ⚠️ **Have a lawyer review** the text before launch. It is a careful draft, not legal advice
+
 ### Design and quality
 - ✅ PRAVASA brand (*Travel Together. Go Further.*): deep navy `#1E3A8A`, journey-gold accent `#D4A23A`, warm ivory background, Plus Jakarta Sans,
   light cards with 16px corners; dark mode follows the phone setting
@@ -354,8 +370,8 @@ rides in the app is not the only protection, so they can't be reached by calling
 | **Driver payouts** | Built: weekly manual UPI payouts recorded in the admin portal | Later, Razorpay Route can automate them (needs business KYC). Check with a CA about GST on commission and subscriptions |
 | **Refund rules** | Fairness to drivers and passengers | Confirm or change 100% / 50% / 0% (one setting each) |
 | **Firebase Blaze plan** | Real SMS codes | Enable when launching (paid per SMS) |
-| Terms of Service and Privacy Policy | Required for the stores and by law | Write or get them written; link them in the app |
-| **ID photo policy** for the women-only section | ID photos are personal data (India's DPDP Act) | Decide how long to keep them and add it to the Privacy Policy; ask consent on the upload screen |
+| Terms of Service and Privacy Policy | Required for the stores and by law | **Drafted and built in** (see *Legal* in section 2). Have a lawyer review the text, then fill in the company name, address, support email, Grievance Officer and court city (`CARPOOL_LEGAL_*` settings) |
+| **ID photo policy** for the women-only section | ID photos are personal data (India's DPDP Act) | The Privacy Policy promises deletion within 30 days after verification ends or the account is deleted: confirm, and set up that deletion (it is manual today) |
 
 ### B. Needed before going live
 - Put the backend **online** with **HTTPS** (see section 4)
@@ -499,7 +515,7 @@ Approximate, to help planning; check current prices with each provider.
 - [ ] Final name, icon and colours
 - [ ] Release signing key created and backed up safely
 - [ ] App bundle built with the live `API_BASE_URL`
-- [ ] Privacy policy and terms published and linked
+- [ ] Terms and Privacy Policy reviewed by a lawyer, `CARPOOL_LEGAL_*` settings filled in, `/legal/privacy` URL given in the Play Console
 - [ ] Play Store listing, data-safety form, content rating; internal → closed → production testing
 - [ ] (iOS) TestFlight and App Store review
 

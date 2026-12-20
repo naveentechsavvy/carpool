@@ -1,29 +1,31 @@
 # pravasa.com website
 
-Static pages for pravasa.com. Google Play needs the first three as public URLs.
+Static pages for pravasa.com.
 
 | Page | URL once hosted | Used for |
 |---|---|---|
-| `privacy.html` | https://pravasa.com/privacy.html | Play Console → App content → Privacy policy; the app's sign-up screen and Settings |
-| `delete-account.html` | https://pravasa.com/delete-account.html | Play Console → App content → Data deletion |
-| `terms.html` | https://pravasa.com/terms.html | The app's sign-up screen and Settings |
+| `delete-account.html` | https://pravasa.com/delete-account.html | Play Console → App content → **Data deletion** |
+| `privacy.html` | https://pravasa.com/privacy.html | Redirects to the backend's Privacy Policy (`/legal/privacy`) |
+| `terms.html` | https://pravasa.com/terms.html | Redirects to the backend's Terms of Service (`/legal/terms`) |
 | `index.html` | https://pravasa.com | Home page |
 
-The app's links are set in `mobile/lib/core/config/app_config.dart` (`privacyUrl`, `termsUrl`, `deleteAccountUrl`).
+## Terms of Service and Privacy Policy
+
+The texts live in one place, the backend (`backend/src/main/resources/legal/`), and are served at
+`/legal/terms` and `/legal/privacy`. The app, this website and the Play listing all show that one version.
+The two pages here only redirect to `https://api.pravasa.com/legal/...`. If the backend ends up on another
+domain, change the URL in both files.
+
+Fill in the company name, address, support email, Grievance Officer and city through the `CARPOOL_LEGAL_*`
+settings in `infrastructure/.env` (see `.env.example`), not in these files. For the Play Console's
+**Privacy policy** field you can use either `https://pravasa.com/privacy.html` or the backend URL.
 
 ## Before publishing
 
-Fill in every `[PLACEHOLDER]` in the HTML files:
-
-- `[LEGAL ENTITY NAME]` and `[REGISTERED ADDRESS]`: the company or person that operates PRAVASA
-- `[GRIEVANCE OFFICER NAME]`: required under Indian IT and data-protection rules
-- `[EFFECTIVE DATE]`: the date you publish
-- `[CITY]`: courts for disputes (Terms, section 13)
-
-Then make sure `privacy@pravasa.com` and `support@pravasa.com` receive mail.
-
-These texts are a starting draft written to match what the app actually does. Have a lawyer check them
-before launch, especially the Terms (carpooling and the Motor Vehicles Act, liability, refunds).
+- Check that `privacy@pravasa.com` (named on `delete-account.html`) receives mail, or change the address there.
+- Email deletion requests are handled in the admin portal: Users → the user → **Delete account**, after
+  confirming the request with a code sent to the registered number.
+- Have a lawyer review the legal texts before launch.
 
 ## Hosting
 

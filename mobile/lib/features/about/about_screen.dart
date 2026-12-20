@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_config.dart';
 import '../../shared/widgets.dart';
+import '../legal/legal.dart';
 
 /// What the app is, how it works, how it keeps people safe, and version / legal information.
 class AboutScreen extends StatelessWidget {
@@ -103,6 +104,16 @@ class AboutScreen extends StatelessWidget {
         // ---- app info
         InfoGroup(title: 'App information', children: [
           const GroupTile(icon: Icons.info_outline, title: 'Version', trailing: Text(version)),
+          GroupTile(
+            icon: Icons.gavel_rounded,
+            title: LegalPage.terms.title,
+            onTap: () => openLegalPage(context, LegalPage.terms),
+          ),
+          GroupTile(
+            icon: Icons.privacy_tip_outlined,
+            title: LegalPage.privacy.title,
+            onTap: () => openLegalPage(context, LegalPage.privacy),
+          ),
           GroupTile(
             icon: Icons.description_outlined,
             title: 'Open-source licences',

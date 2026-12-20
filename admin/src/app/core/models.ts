@@ -162,6 +162,8 @@ export interface AdminDriverVerification {
 export interface AdminVehicle {
   vehicle: Vehicle;
   owner: UserSummary;
+  /** Last change by the owner: for a pending vehicle, when it started waiting for review. */
+  submittedAt: string;
 }
 
 export interface Trip {

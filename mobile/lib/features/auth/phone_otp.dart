@@ -18,8 +18,11 @@ class PhoneOtp {
   bool get usesFirebase => provider == 'firebase';
 
   /// Sends the code. Returns seconds until another code can be requested.
+  /// The server is always asked first: it limits how many codes a number, a device and the whole service
+  /// may get, because every Firebase SMS costs money.
   Future<int> send(String phone, String purpose) async {
-    if (!usesFirebase) return api.sendOtp(phone, purpose);
+    final allowed = await api.sendOtp(phone, purpose);
+    if (!usesFirebase || !allowed.sendSms) return allowed.resendAfter;
     if (!FirebaseSetup.ready) {
       throw Exception('Firebase is not configured in this build');
     }
@@ -32,7 +35,7 @@ class PhoneOtp {
       },
       codeSent: (id, _) {
         _verificationId = id;
-        if (!completer.isCompleted) completer.complete(60);
+        if (!completer.isCompleted) completer.complete(allowed.resendAfter);
       },
       codeAutoRetrievalTimeout: (id) => _verificationId = id,
     );

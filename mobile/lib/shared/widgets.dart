@@ -372,6 +372,59 @@ class GroupTile extends StatelessWidget {
   }
 }
 
+/// Shown while our team checks something the user uploaded (licence, vehicle, women-only ID). No waiting time is
+/// promised, because a person reviews it: we say what happens next and what the user can do meanwhile.
+class UnderReviewNote extends StatelessWidget {
+  const UnderReviewNote({
+    super.key,
+    required this.what,
+    this.meanwhile = 'Meanwhile, you can still find and book rides as a passenger.',
+    this.footnote,
+  });
+
+  /// What is being checked, e.g. "driving licence".
+  final String what;
+  final String? meanwhile;
+
+  /// An extra line, e.g. that uploading again replaces the current file.
+  final String? footnote;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    const c = BrandConfig.warning;
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppTheme.space3),
+      padding: const EdgeInsets.all(AppTheme.space3),
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        border: Border.all(color: c.withValues(alpha: 0.25)),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Icon(Icons.hourglass_top_rounded, size: 20, color: c),
+        const SizedBox(width: AppTheme.space2),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Under review', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 2),
+            Text('Our team is checking your $what. We\'ll send you a notification as soon as it\'s done.',
+                style: theme.textTheme.bodyMedium),
+            if (meanwhile != null) ...[
+              const SizedBox(height: AppTheme.space1),
+              Text(meanwhile!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ],
+            if (footnote != null) ...[
+              const SizedBox(height: AppTheme.space1),
+              Text(footnote!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ],
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
 /// Logo, app name and tagline side by side: the brand line on the welcome and sign-in screens.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 40});

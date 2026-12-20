@@ -1,14 +1,27 @@
 package com.carpooling;
 
+import com.carpooling.config.AppProperties;
+import com.carpooling.security.TokenService;
+import com.carpooling.service.PhoneVerificationService;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import tools.jackson.databind.JsonNode;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Registration, login, token rotation and role-based access control. */
 class AuthAndSecurityTests extends IntegrationTestBase {
+
+    @Autowired
+    private AppProperties props;
 
     @Test
     void registerLoginAndProfile() throws Exception {
@@ -28,6 +41,59 @@ class AuthAndSecurityTests extends IntegrationTestBase {
     }
 
     @Test
+    void registrationNeedsTheTermsAccepted() throws Exception {
+        String phone = uniquePhone();
+        perform(post("/api/v1/auth/otp/send"), "{\"phone\":\"" + phone + "\",\"purpose\":\"REGISTER\"}", 200);
+        redis.opsForValue().set("carpool:otp:code:REGISTER:" + phone, TokenService.sha256("123456"), Duration.ofMinutes(5));
+        String body = """
+                {"phone":"%s","fullName":"Kavya","password":"Password123","otpCode":"123456"%s}
+                """;
+        JsonNode missing = perform(post("/api/v1/auth/register"), body.formatted(phone, ""), 400);
+        assertThat(missing.path("code").asString()).isEqualTo("TERMS_NOT_ACCEPTED");
+        JsonNode declined = perform(post("/api/v1/auth/register"), body.formatted(phone, ",\"acceptTerms\":false"), 400);
+        assertThat(declined.path("code").asString()).isEqualTo("TERMS_NOT_ACCEPTED");
+
+        // The refusal comes before the code is used, so the same code still works once the terms are accepted.
+        JsonNode ok = perform(post("/api/v1/auth/register"), body.formatted(phone, ",\"acceptTerms\":true"), 201);
+        assertThat(ok.path("user").path("termsAccepted").asBoolean()).isTrue();
+        var row = jdbc.queryForMap("SELECT terms_version, terms_accepted_at FROM users WHERE phone = ?", phone);
+        assertThat(row.get("terms_version")).isEqualTo(props.legal().termsVersion());
+        assertThat(row.get("terms_accepted_at")).isNotNull();
+    }
+
+    @Test
+    void earlierAccountsAcceptTheTermsLater() throws Exception {
+        TestUser u = register("Old Account");
+        jdbc.update("UPDATE users SET terms_version = NULL, terms_accepted_at = NULL WHERE id = ?", u.id());
+        assertThat(getJson("/api/v1/me", u.token(), 200).path("termsAccepted").asBoolean()).isFalse();
+
+        JsonNode me = perform(post("/api/v1/me/accept-terms"), null, 200, u.token());
+        assertThat(me.path("termsAccepted").asBoolean()).isTrue();
+        assertThat(jdbc.queryForObject("SELECT terms_version FROM users WHERE id = ?", String.class, u.id()))
+                .isEqualTo(props.legal().termsVersion());
+
+        // An older version counts as not accepted (the terms changed since).
+        jdbc.update("UPDATE users SET terms_version = 'old' WHERE id = ?", u.id());
+        assertThat(getJson("/api/v1/me", u.token(), 200).path("termsAccepted").asBoolean()).isFalse();
+        perform(post("/api/v1/me/accept-terms"), null, 401);
+    }
+
+    @Test
+    void legalPagesArePublicAndFilledIn() throws Exception {
+        for (String page : new String[] {"/legal/terms", "/legal/privacy"}) {
+            String html = mvc.perform(get(page)).andExpect(status().isOk())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML))
+                    .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+            assertThat(html).startsWith("<!DOCTYPE html>").contains("Grievance Officer").doesNotContain("{{");
+        }
+        String terms = mvc.perform(get("/legal/terms")).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        // Refund rules on the page come from the same settings the server uses for refunds.
+        assertThat(terms).contains(props.booking().fullRefundHoursBefore() + " hours or more before departure");
+        assertThat(getJson("/api/v1/app/config", null, 200).path("termsVersion").asString())
+                .isEqualTo(props.legal().termsVersion());
+    }
+
+    @Test
     void wrongOtpIsRejectedAndDuplicatePhoneConflicts() throws Exception {
         TestUser u = register("Ravi");
         // Same phone again -> 409 before any code is sent.
@@ -36,9 +102,37 @@ class AuthAndSecurityTests extends IntegrationTestBase {
         String phone = uniquePhone();
         perform(post("/api/v1/auth/otp/send"), "{\"phone\":\"" + phone + "\",\"purpose\":\"REGISTER\"}", 200);
         JsonNode res = perform(post("/api/v1/auth/register"), """
-                {"phone":"%s","fullName":"Mallory","password":"Password123","otpCode":"000000"}
+                {"phone":"%s","fullName":"Mallory","password":"Password123","otpCode":"000000","acceptTerms":true}
                 """.formatted(phone), 400);
         assertThat(res.path("code").asString()).isEqualTo("OTP_INVALID");
+    }
+
+    @Test
+    void codesStopAtTheDailyLimitAndUnknownNumbersGetNoSms() throws Exception {
+        // A reset for a number with no account must not make the app send a (paid) SMS.
+        JsonNode reset = perform(post("/api/v1/auth/otp/send"),
+                "{\"phone\":\"" + uniquePhone() + "\",\"purpose\":\"RESET_PASSWORD\"}", 200);
+        assertThat(reset.path("sendSms").asBoolean()).isFalse();
+
+        JsonNode ok = perform(post("/api/v1/auth/otp/send"),
+                "{\"phone\":\"" + uniquePhone() + "\",\"purpose\":\"REGISTER\"}", 200);
+        assertThat(ok.path("sendSms").asBoolean()).isTrue();
+
+        // When the whole service has used today's codes, nobody gets another one.
+        String dailyKey = "carpool:rl:" + PhoneVerificationService.dailyLimitKey();
+        String before = redis.opsForValue().get(dailyKey);
+        redis.opsForValue().set(dailyKey, "100000", Duration.ofHours(25));
+        try {
+            JsonNode res = perform(post("/api/v1/auth/otp/send"),
+                    "{\"phone\":\"" + uniquePhone() + "\",\"purpose\":\"REGISTER\"}", 429);
+            assertThat(res.path("code").asString()).isEqualTo("DAILY_SMS_LIMIT");
+        } finally {
+            if (before == null) {
+                redis.delete(dailyKey);
+            } else {
+                redis.opsForValue().set(dailyKey, before, Duration.ofHours(25));
+            }
+        }
     }
 
     @Test

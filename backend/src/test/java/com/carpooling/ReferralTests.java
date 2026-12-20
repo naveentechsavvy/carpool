@@ -28,7 +28,7 @@ class ReferralTests extends IntegrationTestBase {
         String phone = uniquePhone();
         perform(post("/api/v1/auth/otp/send"), "{\"phone\":\"" + phone + "\",\"purpose\":\"REGISTER\"}", 200);
         perform(post("/api/v1/auth/register"), """
-                {"phone":"%s","fullName":"Typo","password":"Password123","otpCode":"123456","referralCode":"ZZZZZZ"}
+                {"phone":"%s","fullName":"Typo","password":"Password123","otpCode":"123456","referralCode":"ZZZZZZ","acceptTerms":true}
                 """.formatted(phone), 400);
         TestUser friend = register("Friend Referred", code.toLowerCase());
 

@@ -41,6 +41,8 @@ public class SecurityConfig {
             "/ws", "/ws/**",
             // Live-trip links for family: an unguessable token in the path is the only key.
             "/share/**", "/api/v1/public/**",
+            // Terms of Service and Privacy Policy pages (read before signing up, and by the app stores).
+            "/legal/**",
             "/actuator/health", "/actuator/health/**",
             "/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**",
             "/error"

@@ -1,28 +1,29 @@
 package com.carpooling;
 
-import com.carpooling.security.TokenService;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
+import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
+
+import com.carpooling.security.TokenService;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-/** Self-service account deletion (Google Play): personal data is erased, shared history is kept anonymously. */
 class AccountDeletionTests extends IntegrationTestBase {
 
-    private static final String DELETE = "/api/v1/me/delete";
+    private static final String SELF_DELETE = "/api/v1/me/delete";
 
     private int count(String sql, Object... args) {
         return jdbc.queryForObject(sql, Integer.class, args);
     }
 
     @Test
-    void deletingErasesPersonalDataAndFreesThePhoneNumber() throws Exception {
-        TestUser user = register("Delete Me");
+    void userDeletesTheirOwnAccountAndPersonalDataIsErased() throws Exception {
+        TestUser user = register("Delete Me Myself");
         UUID vehicle = verifiedDriverWithVehicle(user, 4);
         jdbc.update("""
                 INSERT INTO vehicle_documents (id, vehicle_id, document_type, object_key, content_type, size_bytes)
@@ -33,56 +34,44 @@ class AccountDeletionTests extends IntegrationTestBase {
         jdbc.update("INSERT INTO driver_payout_details (driver_id, upi_id, account_name) VALUES (?, 'me@upi', 'Delete Me')",
                 user.id());
 
-        perform(post(DELETE), "{\"password\":\"Password123\",\"confirm\":\"DELETE\"}", 200, user.token());
+        perform(post(SELF_DELETE), "{\"password\":\"Password123\",\"confirm\":\"DELETE\"}", 200, user.token());
 
         Map<String, Object> row = jdbc.queryForMap("SELECT phone, email, status, deleted_at FROM users WHERE id = ?", user.id());
         assertThat(row.get("status")).isEqualTo("DELETED");
         assertThat(row.get("deleted_at")).isNotNull();
         assertThat(row.get("email")).isNull();
-        assertThat((String) row.get("phone")).startsWith("del").isNotEqualTo(user.phone());
+        assertThat((String) row.get("phone")).startsWith("DEL").isNotEqualTo(user.phone());
         assertThat(jdbc.queryForObject("SELECT full_name FROM user_profiles WHERE user_id = ?", String.class, user.id()))
                 .isEqualTo("Deleted user");
-
         assertThat(count("SELECT count(*) FROM driver_verifications WHERE user_id = ?", user.id())).isZero();
         assertThat(count("SELECT count(*) FROM vehicle_documents WHERE vehicle_id = ?", vehicle)).isZero();
         assertThat(count("SELECT count(*) FROM emergency_contacts WHERE user_id = ?", user.id())).isZero();
         assertThat(count("SELECT count(*) FROM driver_payout_details WHERE driver_id = ?", user.id())).isZero();
-        assertThat(count("SELECT count(*) FROM refresh_tokens WHERE user_id = ?", user.id())).isZero();
         // The vehicle row stays for past trips but no longer holds the number plate.
         assertThat(jdbc.queryForObject("SELECT registration_number FROM vehicles WHERE id = ?", String.class, vehicle))
                 .startsWith("DEL-");
+        assertThat(count("SELECT count(*) FROM audit_logs WHERE action = 'USER_DELETED_SELF' AND target_id = ?",
+                user.id().toString())).isEqualTo(1);
 
-        // The old token stops working at once, and the old password no longer logs in.
+        // Logged out at once, and the old phone and password no longer log in.
         perform(get("/api/v1/me"), null, 401, user.token());
         perform(post("/api/v1/auth/login"), "{\"phone\":\"" + user.phone() + "\",\"password\":\"Password123\"}", 401);
-        perform(get("/api/v1/users/" + user.id()), null, 404, admin().token());
-
-        // The same phone number can sign up again as a brand-new account (skipping the resend cooldown
-        // left over from the first sign-up a moment ago).
-        redis.delete("carpool:otp:cooldown:REGISTER:" + user.phone());
-        perform(post("/api/v1/auth/otp/send"), "{\"phone\":\"" + user.phone() + "\",\"purpose\":\"REGISTER\"}", 200);
-        redis.opsForValue().set("carpool:otp:code:REGISTER:" + user.phone(), TokenService.sha256("123456"),
-                java.time.Duration.ofMinutes(5));
-        JsonNode again = perform(post("/api/v1/auth/register"), """
-                {"phone":"%s","fullName":"Fresh Start","password":"Password123","otpCode":"123456"}
-                """.formatted(user.phone()), 201);
-        assertThat(again.path("user").path("id").asString()).isNotEqualTo(user.id().toString());
     }
 
     @Test
-    void deletionNeedsThePasswordAndTheWordDelete() throws Exception {
+    void selfDeletionNeedsThePasswordAndTheWordDelete() throws Exception {
         TestUser user = register("Careful User");
 
-        JsonNode wrong = perform(post(DELETE), "{\"password\":\"wrong-pass1\",\"confirm\":\"DELETE\"}", 400, user.token());
+        JsonNode wrong = perform(post(SELF_DELETE), "{\"password\":\"wrong-pass1\",\"confirm\":\"DELETE\"}", 400, user.token());
         assertThat(wrong.path("code").asString()).isEqualTo("WRONG_PASSWORD");
-        JsonNode unconfirmed = perform(post(DELETE), "{\"password\":\"Password123\",\"confirm\":\"yes\"}", 400, user.token());
+        JsonNode unconfirmed = perform(post(SELF_DELETE), "{\"password\":\"Password123\",\"confirm\":\"yes\"}", 400, user.token());
         assertThat(unconfirmed.path("code").asString()).isEqualTo("CONFIRMATION_REQUIRED");
 
         assertThat(jdbc.queryForObject("SELECT status FROM users WHERE id = ?", String.class, user.id())).isEqualTo("ACTIVE");
     }
 
     @Test
-    void unpaidEarningsBlockDeletion() throws Exception {
+    void unpaidEarningsBlockSelfDeletion() throws Exception {
         TestUser driver = register("Unpaid Driver");
         UUID vehicle = verifiedDriverWithVehicle(driver, 4);
         UUID trip = UUID.randomUUID();
@@ -104,7 +93,55 @@ class AccountDeletionTests extends IntegrationTestBase {
                 VALUES (?, ?, ?, ?, 100, 0, 0, 100, 'FREE_RIDE')
                 """, UUID.randomUUID(), booking, trip, driver.id());
 
-        JsonNode res = perform(post(DELETE), "{\"password\":\"Password123\",\"confirm\":\"DELETE\"}", 409, driver.token());
+        JsonNode res = perform(post(SELF_DELETE), "{\"password\":\"Password123\",\"confirm\":\"DELETE\"}", 409, driver.token());
         assertThat(res.path("code").asString()).isEqualTo("UNPAID_EARNINGS");
+    }
+
+    @Test
+    void adminDeleteErasesTheUserAndFreesThePhoneNumber() throws Exception {
+        TestUser user = register("Delete Me");
+        verifiedDriverWithVehicle(user, 3);
+        TestUser admin = admin();
+
+        perform(post("/api/v1/admin/users/" + user.id() + "/delete"), "{\"reason\":\"Test account\"}", 200, admin.token());
+
+        // Logged out at once; the old phone and password no longer log in.
+        perform(get("/api/v1/me"), null, 401, user.token());
+        perform(post("/api/v1/auth/login"), "{\"phone\":\"" + user.phone() + "\",\"password\":\"Password123\"}", 401);
+
+        // Personal data is gone; the row stays for past rides and payments.
+        assertThat(jdbc.queryForObject("SELECT status FROM users WHERE id = ?", String.class, user.id())).isEqualTo("DELETED");
+        assertThat(jdbc.queryForObject("SELECT phone FROM users WHERE id = ?", String.class, user.id())).startsWith("DEL");
+        assertThat(jdbc.queryForObject("SELECT full_name FROM user_profiles WHERE user_id = ?", String.class, user.id()))
+                .isEqualTo("Deleted user");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM driver_verifications WHERE user_id = ?", Integer.class, user.id()))
+                .isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM vehicles WHERE owner_id = ? AND active", Integer.class, user.id()))
+                .isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE action = 'USER_DELETED' AND target_id = ?",
+                Integer.class, user.id().toString())).isEqualTo(1);
+
+        // The same number can sign up again as a new account (after the 1-minute resend wait).
+        redis.delete("carpool:otp:cooldown:REGISTER:" + user.phone());
+        perform(post("/api/v1/auth/otp/send"), "{\"phone\":\"" + user.phone() + "\",\"purpose\":\"REGISTER\"}", 200);
+        redis.opsForValue().set("carpool:otp:code:REGISTER:" + user.phone(), TokenService.sha256("123456"), Duration.ofMinutes(5));
+        JsonNode again = perform(post("/api/v1/auth/register"), """
+                {"phone":"%s","fullName":"New Me","password":"Password123","otpCode":"123456","acceptTerms":true}
+                """.formatted(user.phone()), 201);
+        assertThat(again.path("user").path("id").asString()).isNotEqualTo(user.id().toString());
+
+        // A deleted account can't be deleted, suspended or reactivated again.
+        perform(post("/api/v1/admin/users/" + user.id() + "/delete"), "{\"reason\":\"Again\"}", 409, admin.token());
+        perform(post("/api/v1/admin/users/" + user.id() + "/activate"), null, 409, admin.token());
+    }
+
+    @Test
+    void adminsCantBeDeletedAndOrdinaryUsersCantDelete() throws Exception {
+        TestUser admin = admin();
+        perform(post("/api/v1/admin/users/" + admin.id() + "/delete"), "{\"reason\":\"Oops\"}", 400, admin.token());
+
+        TestUser a = register("Ordinary");
+        TestUser b = register("Target");
+        perform(post("/api/v1/admin/users/" + b.id() + "/delete"), "{\"reason\":\"Not allowed\"}", 403, a.token());
     }
 }

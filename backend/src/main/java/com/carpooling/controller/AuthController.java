@@ -40,7 +40,8 @@ public class AuthController {
     @GetMapping("/api/v1/app/config")
     public AuthDtos.AppConfigResponse config() {
         return new AuthDtos.AppConfigResponse(props.name(), phoneVerification.provider(), payments.enabled(),
-                payments.enabled() ? props.payments().razorpay().keyId() : null, fcm.isEnabled(), "INR");
+                payments.enabled() ? props.payments().razorpay().keyId() : null, fcm.isEnabled(), "INR",
+                props.legal().termsVersion());
     }
 
     @PostMapping("/api/v1/auth/otp/send")

@@ -53,7 +53,9 @@ public final class AdminDtos {
                                                  Instant reviewedAt, String documentUrl) {
     }
 
-    public record AdminVehicleResponse(VehicleDtos.VehicleResponse vehicle, CommonDtos.UserSummary owner) {
+    /** {@code submittedAt}: last change by the owner; for a pending vehicle, how long it has waited for review. */
+    public record AdminVehicleResponse(VehicleDtos.VehicleResponse vehicle, CommonDtos.UserSummary owner,
+                                       Instant submittedAt) {
     }
 
     public record RejectRequest(@NotBlank @Size(max = 500) String reason) {

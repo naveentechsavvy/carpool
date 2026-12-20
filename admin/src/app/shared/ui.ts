@@ -29,6 +29,46 @@ export class StatusBadge {
   }
 }
 
+/** Review within this many hours; items waiting longer are shown in red. */
+export const REVIEW_TARGET_HOURS = 24;
+
+/** "3 h", "2 d": how long ago, in whole hours or days (under an hour: "under 1 h"). */
+export function waitingFor(since: string | Date, now: Date = new Date()): string {
+  const hours = Math.max(0, (now.getTime() - new Date(since).getTime()) / 3_600_000);
+  if (hours < 1) return 'under 1 h';
+  if (hours < 48) return `${Math.floor(hours)} h`;
+  return `${Math.floor(hours / 24)} d`;
+}
+
+export function isOverdue(since: string | Date, now: Date = new Date()): boolean {
+  return now.getTime() - new Date(since).getTime() > REVIEW_TARGET_HOURS * 3_600_000;
+}
+
+/** "Waiting 5 h" for an item still in the review queue; red once past the review target. */
+@Component({
+  selector: 'app-waiting',
+  template: `<span class="waiting" [class.overdue]="overdue()"
+    [title]="overdue() ? 'Waiting longer than ' + target + ' hours: please review soon' : 'Time since submitted'">
+    Waiting {{ label() }}</span>`,
+  styles: `
+    .waiting { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+               background: #FEF3C7; color: #92400E; white-space: nowrap; }
+    .waiting.overdue { background: #FEE2E2; color: #B91C1C; }
+  `,
+})
+export class WaitingTag {
+  readonly since = input.required<string>();
+  readonly target = REVIEW_TARGET_HOURS;
+
+  label(): string {
+    return waitingFor(this.since());
+  }
+
+  overdue(): boolean {
+    return isOverdue(this.since());
+  }
+}
+
 /** Previous / next pagination. */
 @Component({
   selector: 'app-pager',

@@ -16,7 +16,8 @@ public final class AuthDtos {
     public record SendOtpRequest(@NotBlank String phone, @NotNull OtpPurpose purpose) {
     }
 
-    public record SendOtpResponse(String message, long resendAfterSeconds) {
+    /** sendSms: false when no code should go out (a reset for a number with no account). */
+    public record SendOtpResponse(String message, long resendAfterSeconds, boolean sendSms) {
     }
 
     /**
@@ -32,7 +33,9 @@ public final class AuthDtos {
             @Size(max = 4096) String firebaseIdToken,
             com.carpooling.entity.UserProfile.Gender gender,
             // Optional: a friend's "Refer friends" code.
-            @Size(max = 16) String referralCode) {
+            @Size(max = 16) String referralCode,
+            // Must be true: the user accepted the Terms of Service and Privacy Policy.
+            Boolean acceptTerms) {
     }
 
     /** Log in with the phone number OR a verified email, plus the password. */
@@ -66,6 +69,7 @@ public final class AuthDtos {
     }
 
     public record AppConfigResponse(String appName, String otpProvider, boolean paymentsEnabled,
-                                    String razorpayKeyId, boolean pushEnabled, String currency) {
+                                    String razorpayKeyId, boolean pushEnabled, String currency,
+                                    String termsVersion) {
     }
 }

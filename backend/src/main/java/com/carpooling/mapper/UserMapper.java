@@ -68,12 +68,12 @@ public class UserMapper {
     }
 
     public static UserDtos.MeResponse me(User user, UserProfile profile, UserDtos.DriverStatus driver,
-                                         UserDtos.WomenStatus women) {
+                                         UserDtos.WomenStatus women, String currentTermsVersion) {
         return new UserDtos.MeResponse(user.getId(), user.getPhone(), user.getEmail(), user.getRole().name(),
                 user.getStatus().name(), profile.getFullName(), photoUrl(user.getId(), profile.getPhotoKey()),
                 profile.getGender() == null ? null : profile.getGender().name(), profile.getDateOfBirth(),
                 profile.getBio(), profile.getRatingAvg(), profile.getRatingCount(), user.getCreatedAt(), driver, women,
-                user.isEmailVerified());
+                user.isEmailVerified(), currentTermsVersion.equals(user.getTermsVersion()));
     }
 
     public static UserDtos.EmergencyContactResponse contact(EmergencyContact c) {

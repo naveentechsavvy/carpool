@@ -7,7 +7,7 @@ import { ConfirmService } from '../shared/confirm-dialog';
 import { AdminWomenVerification, Page } from '../core/models';
 import { DocumentLink } from '../shared/document-link';
 import { ReasonDialog } from '../shared/reason-dialog';
-import { FilterChips, Pager, StatusBadge, statusOptions } from '../shared/ui';
+import { FilterChips, Pager, StatusBadge, WaitingTag, statusOptions } from '../shared/ui';
 
 /**
  * Women-only section review queue. Only approved women can see, offer or book women-only rides,
@@ -15,7 +15,7 @@ import { FilterChips, Pager, StatusBadge, statusOptions } from '../shared/ui';
  */
 @Component({
   selector: 'app-women',
-  imports: [DatePipe, RouterLink, StatusBadge, Pager, FilterChips, ReasonDialog, DocumentLink],
+  imports: [DatePipe, RouterLink, StatusBadge, WaitingTag, Pager, FilterChips, ReasonDialog, DocumentLink],
   template: `
     <div class="page">
       <div class="page-header"><div><h1>Women verification</h1>
@@ -34,7 +34,8 @@ import { FilterChips, Pager, StatusBadge, statusOptions } from '../shared/ui';
                 <td><a [routerLink]="['/users', w.user.id]">{{ w.user.fullName }}</a></td>
                 <td>{{ w.phone }}</td>
                 <td>{{ w.gender ?? 'Not set' }}</td>
-                <td>{{ w.submittedAt | date: 'd MMM, HH:mm' }}</td>
+                <td>{{ w.submittedAt | date: 'd MMM, HH:mm' }}
+                  @if (w.status === 'PENDING') { <div><app-waiting [since]="w.submittedAt" /></div> }</td>
                 <td><app-status [status]="w.status" />
                   @if (w.rejectionReason) { <div class="small muted">{{ w.rejectionReason }}</div> }</td>
                 <td><app-document-link [url]="w.documentUrl" label="View ID" /></td>

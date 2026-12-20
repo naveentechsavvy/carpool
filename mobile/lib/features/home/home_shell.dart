@@ -16,6 +16,7 @@ import '../../core/theme/brand_config.dart';
 import '../../data/models.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets.dart';
+import '../legal/legal.dart';
 import '../search/search_screens.dart';
 import '../trips/trip_widgets.dart';
 import 'women_widgets.dart';
@@ -87,6 +88,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    // Accounts that have not accepted the current terms must do so before using the app.
+    final needsTerms = ref.watch(sessionProvider.select((s) => s.me != null && !s.me!.termsAccepted));
+    if (needsTerms) return const AcceptTermsScreen();
     return Scaffold(
       body: widget.shell,
       bottomNavigationBar: DecoratedBox(
