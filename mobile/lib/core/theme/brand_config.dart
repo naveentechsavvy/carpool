@@ -12,17 +12,24 @@ class BrandConfig {
   /// The brand and app name, used everywhere (app, admin console, legal lines).
   static const String appName = 'DriVIND';
 
-  /// The wordmark is drawn in two colours: "DriV" in teal and "IND" (India) in saffron.
-  static const String namePrimary = 'DriV';
+  /// The wordmark is drawn in three colours: "Dri" in teal, "V" in maroon and "IND" (India) in saffron.
+  static const String namePrimary = 'Dri';
+  static const String nameV = 'V';
   static const String nameAccent = 'IND';
+
+  /// Classic maroon for the "V" of the wordmark (light theme).
+  static const Color wordmarkV = Color(0xFF800000);
+
+  /// The "V" in dark theme: true maroon cannot be read on a near-black background.
+  static const Color wordmarkVDark = Color(0xFFF28B82);
 
   /// Business category, shown under the name on the About screen.
   static const String category = 'Shared Mobility';
 
-  static const String tagline = 'Travel Together. Go Further.';
+  static const String tagline = 'Empty Seats, Full Journeys.';
 
   /// Brand font (bundled in assets/fonts, see pubspec.yaml).
-  static const String fontFamily = 'PlusJakartaSans';
+  static const String fontFamily = 'Manrope';
 
   /// Teal: buttons, links, active tab, route line.
   static const Color primary = Color(0xFF0F766E);
@@ -42,7 +49,7 @@ class BrandConfig {
 
   /// Main and secondary text.
   static const Color text = Color(0xFF0F1F1E);
-  static const Color textMuted = Color(0xFF52625F);
+  static const Color textMuted = Color(0xFF44544F);
 
   /// Hairlines and input borders.
   static const Color border = Color(0xFFDCE8E6);

@@ -442,10 +442,16 @@ class BrandMark extends StatelessWidget {
       SizedBox(width: size * 0.3),
       Flexible(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          // Two-colour wordmark: "DriV" in the brand colour, "IND" (India) in saffron.
+          // Three-colour wordmark: "Dri" in the brand colour, "V" in maroon, "IND" (India) in saffron.
           Text.rich(
             TextSpan(children: [
               TextSpan(text: BrandConfig.namePrimary, style: TextStyle(color: theme.colorScheme.primary)),
+              TextSpan(
+                text: BrandConfig.nameV,
+                style: TextStyle(
+                  color: theme.brightness == Brightness.dark ? BrandConfig.wordmarkVDark : BrandConfig.wordmarkV,
+                ),
+              ),
               const TextSpan(text: BrandConfig.nameAccent, style: TextStyle(color: BrandConfig.accent)),
             ]),
             semanticsLabel: BrandConfig.appName,
@@ -463,10 +469,10 @@ class BrandMark extends StatelessWidget {
 
 /// Branded header used on the auth screens: logo with the name and tagline, then title and subtitle.
 class BrandHeader extends StatelessWidget {
-  const BrandHeader({super.key, required this.title, required this.subtitle});
+  const BrandHeader({super.key, required this.title, this.subtitle});
 
   final String title;
-  final String subtitle;
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -475,8 +481,10 @@ class BrandHeader extends StatelessWidget {
       const BrandMark(size: 64),
       const SizedBox(height: AppTheme.space5),
       Text(title, style: theme.textTheme.headlineSmall),
-      const SizedBox(height: AppTheme.space2),
-      Text(subtitle, style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      if (subtitle != null) ...[
+        const SizedBox(height: AppTheme.space2),
+        Text(subtitle!, style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      ],
     ]);
   }
 }

@@ -1,6 +1,6 @@
 # DriVIND
 
-*Travel Together. Go Further.* · Shared Mobility
+*Empty Seats, Full Journeys.* · Shared Mobility
 
 A complete carpooling platform. **Drivers** publish the trips they are already making and offer their
 empty seats. **Passengers** search for a driver going their way, request a seat and share the travel
@@ -59,7 +59,7 @@ spelling-tolerant place search · admin dashboard. A plain-language tour is in
 | **flutter_secure_storage** | Keeps login tokens on the phone | Uses the phone's secure keystore |
 | **flutter_map + OpenStreetMap** | Maps in the app | Free and open, no API key or billing |
 | **Google ML Kit text recognition** | Reads the number plate in a vehicle photo and checks it against the typed registration number | Free, runs on the phone (works offline, photo never leaves the device for this); Android and iOS only |
-| **Plus Jakarta Sans** | Font used in the app and the dashboard | Modern and very readable; bundled in the app so it works offline |
+| **Manrope** | Font used in the app, dashboard, website and legal pages | Modern, clean and very readable (includes ₹); bundled in the app so it works offline |
 | **Java 21** | Language of the backend | Long-term-support version: stable, fast and widely known |
 | **Spring Boot 4** | Backend framework | The standard for Java servers; security, database, validation and WebSocket built in |
 | **Maven** | Builds the backend | Standard and simple for Spring Boot |
@@ -123,7 +123,7 @@ carpooling-app/
 │           ├── application.yml       all settings (read from environment variables)
 │           └── db/migration/         Flyway database migrations
 ├── mobile/                          Flutter app
-│   ├── assets/fonts/                Plus Jakarta Sans (with its open licence)
+│   ├── assets/fonts/                Manrope (with its open licence)
 │   ├── web_dev_config.yaml          fixes the browser port to 5000
 │   └── lib/
 │       ├── core/        config, theme & branding, maps, API client, real-time, push
@@ -694,9 +694,10 @@ The app runs fully without these.
 ## 13. Branding
 
 The brand and app name is **DriVIND** ("Drive" + IND for India) everywhere (app, admin console, © lines). Category: **Shared Mobility**.
-Tagline *Travel Together. Go Further.* Fresh, calm and modern: teal `#0F766E` (primary), saffron `#F59E0B`
-(accent, and the "IND" (India) of the two-colour wordmark DriV**IND**), soft mint-white page background `#F4FAF9` with white
-cards and borders `#DCE8E6`, Plus Jakarta Sans font. The tagline shows next to the logo on the welcome, log-in and
+Tagline *Empty Seats, Full Journeys.* Fresh, calm and modern: teal `#0F766E` (primary), saffron `#F59E0B`
+(accent, and the "IND" (India) of the wordmark), classic maroon `#800000` for the "V" of the wordmark
+(three colours: Dri teal, V maroon, IND saffron; in dark mode the V uses the lighter `#F28B82` so it can be read), soft mint-white page background `#F4FAF9` with white
+cards and borders `#DCE8E6`, Manrope font. The tagline shows next to the logo on the welcome, log-in and
 sign-up screens.
 
 | What | File |

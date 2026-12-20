@@ -1,11 +1,12 @@
-/* DriVIND website. Brand: teal #0F766E, saffron #F59E0B, soft mint white #F4FAF9. */
+/* DriVIND website. Brand: teal #0F766E, saffron #F59E0B, maroon #800000 (the V of the name), soft mint white #F4FAF9. */
 :root {
   --navy: #0F766E;
   --navy-dark: #134E4A;
   --gold: #F59E0B;
+  --maroon: #800000;
   --ivory: #F4FAF9;
   --text: #0F1F1E;
-  --muted: #52625F;
+  --muted: #44544F;
   --border: #DCE8E6;
 }
 
@@ -15,7 +16,7 @@ body {
   margin: 0;
   background: var(--ivory);
   color: var(--text);
-  font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  font: 16px/1.65 "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
 }
 
 header {
@@ -43,6 +44,8 @@ header a.brand {
 header img { width: 40px; height: 40px; border-radius: 10px; }
 header .name { font-weight: 800; letter-spacing: 0.02em; font-size: 22px; }
 header .name .ind, .ind { color: var(--gold); }
+.v { color: var(--maroon); }
+header .name .v { color: #F28B82; } /* the header is dark teal, where true maroon cannot be read */
 header .tag { color: var(--gold); font-size: 13px; }
 
 nav { margin-left: auto; display: flex; gap: 16px; flex-wrap: wrap; }

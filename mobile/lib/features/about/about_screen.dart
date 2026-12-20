@@ -47,7 +47,16 @@ class AboutScreen extends StatelessWidget {
                 ),
               ]),
               const SizedBox(height: AppTheme.space4),
-              Text(BrandConfig.appName, style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white)),
+              // On the teal banner: Dri in white, V in light maroon (true maroon cannot be read here), IND in saffron.
+              Text.rich(
+                const TextSpan(children: [
+                  TextSpan(text: BrandConfig.namePrimary),
+                  TextSpan(text: BrandConfig.nameV, style: TextStyle(color: BrandConfig.wordmarkVDark)),
+                  TextSpan(text: BrandConfig.nameAccent, style: TextStyle(color: BrandConfig.accent)),
+                ]),
+                semanticsLabel: BrandConfig.appName,
+                style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white),
+              ),
               Text(BrandConfig.category,
                   style: theme.textTheme.labelMedium?.copyWith(color: Colors.white.withValues(alpha: 0.8))),
               const SizedBox(height: 4),

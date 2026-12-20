@@ -1,4 +1,4 @@
-// Branding tokens: DriVIND (teal + saffron; fresh, calm and modern). Change the brand here only (the mobile app's
+// Branding tokens: DriVIND (teal + saffron, with a maroon V in the wordmark; fresh, calm and modern). Change the brand here only (the mobile app's
 // equivalent is mobile/lib/core/theme/brand_config.dart). Everything else reads these variables.
 :root {
   --brand: #0f766e;          // teal: buttons, links, active items
@@ -11,12 +11,14 @@
   --accent-soft: #fef3c7;
   --on-accent: #1c1a10;
 
+  --wordmark-v: #800000;     // classic maroon: the "V" of the wordmark
+
   --bg: #f4faf9;             // soft mint white
   --surface: #ffffff;
   --surface-2: #e8f1ef;
   --border: #dce8e6;
   --text: #0f1f1e;
-  --text-muted: #52625f;
+  --text-muted: #44544f;
 
   // Status colours are reserved for states and always appear with a text label.
   --ok: #16a34a;
@@ -33,7 +35,7 @@
   --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.04);
   --shadow-hover: 0 2px 4px rgba(15, 23, 42, 0.05), 0 10px 28px rgba(15, 23, 42, 0.09);
 
-  --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -48,12 +50,14 @@
     --accent-soft: #4a3008;
     --on-accent: #1c1a10;
 
+    --wordmark-v: #f28b82;   // maroon is unreadable on near-black, so a light shade of it
+
     --bg: #071816;
     --surface: #0c211e;
     --surface-2: #102824;
     --border: #1f3a36;
     --text: #e3f0ee;
-    --text-muted: #9ab3ae;
+    --text-muted: #a9c0bb;
 
     --ok: #4ade80;
     --ok-soft: #12321f;

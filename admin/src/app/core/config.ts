@@ -9,5 +9,6 @@ export const API_BASE_URL = 'http://localhost:8081';
 export const APP_NAME = 'DriVIND';
 
 /** The wordmark is drawn in two colours: "DriV" in the brand colour and "IND" (India) in saffron. */
-export const APP_NAME_PRIMARY = 'DriV';
+export const APP_NAME_PRIMARY = 'Dri';
+export const APP_NAME_V = 'V';
 export const APP_NAME_ACCENT = 'IND';

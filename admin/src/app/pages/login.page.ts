@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 
 import { errorMessage } from '../core/admin-api.service';
 import { AuthService } from '../core/auth.service';
-import { APP_NAME, APP_NAME_ACCENT, APP_NAME_PRIMARY } from '../core/config';
+import { APP_NAME, APP_NAME_ACCENT, APP_NAME_PRIMARY, APP_NAME_V } from '../core/config';
 
 @Component({
   selector: 'app-login',
@@ -12,7 +12,7 @@ import { APP_NAME, APP_NAME_ACCENT, APP_NAME_PRIMARY } from '../core/config';
   template: `
     <div class="wrap">
       <form class="card" (ngSubmit)="submit()">
-        <h1>{{ namePrimary }}<span class="accent-text">{{ nameAccent }}</span></h1>
+        <h1>{{ namePrimary }}<span class="v-text">{{ nameV }}</span><span class="accent-text">{{ nameAccent }}</span></h1>
         <p class="muted">Admin dashboard. Only administrator accounts can sign in.</p>
         @if (error()) {
           <div class="alert error" role="alert">{{ error() }}</div>
@@ -41,6 +41,7 @@ export class LoginPage {
   private readonly router = inject(Router);
   protected readonly appName = APP_NAME;
   protected readonly namePrimary = APP_NAME_PRIMARY;
+  protected readonly nameV = APP_NAME_V;
   protected readonly nameAccent = APP_NAME_ACCENT;
   protected phone = '';
   protected password = '';

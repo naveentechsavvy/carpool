@@ -84,8 +84,16 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
           const SizedBox(height: AppTheme.space5),
           rise(
             title,
-            Text(BrandConfig.appName,
-                style: theme.textTheme.headlineMedium?.copyWith(color: BrandConfig.text, fontWeight: FontWeight.w800)),
+            // Three-colour wordmark: Dri (teal) · V (maroon) · IND (saffron).
+            Text.rich(
+              const TextSpan(children: [
+                TextSpan(text: BrandConfig.namePrimary, style: TextStyle(color: BrandConfig.primary)),
+                TextSpan(text: BrandConfig.nameV, style: TextStyle(color: BrandConfig.wordmarkV)),
+                TextSpan(text: BrandConfig.nameAccent, style: TextStyle(color: BrandConfig.accent)),
+              ]),
+              semanticsLabel: BrandConfig.appName,
+              style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+            ),
           ),
           const SizedBox(height: AppTheme.space2),
           rise(tagline, const Text(BrandConfig.tagline, style: TextStyle(color: BrandConfig.textMuted))),

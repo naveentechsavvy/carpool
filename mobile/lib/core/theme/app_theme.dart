@@ -4,7 +4,7 @@ import 'brand_config.dart';
 
 /// One design system for the whole app: DriVIND brand colours with a clean, bold layout.
 /// Teal primary and saffron accent on a soft mint-white page (matching the logo); white cards with a thin border,
-/// bold dark headings, big full-width buttons, a simple tab bar, and the Plus Jakarta Sans font.
+/// bold dark headings, big full-width buttons, a simple tab bar, and the Manrope font.
 class AppTheme {
   AppTheme._();
 
@@ -67,7 +67,7 @@ class AppTheme {
       error: const Color(0xFFF87171),
       surface: const Color(0xFF071816),
       onSurface: const Color(0xFFE3F0EE),
-      onSurfaceVariant: const Color(0xFF9AB3AE),
+      onSurfaceVariant: const Color(0xFFA9C0BB),
       surfaceContainerLowest: const Color(0xFF0C211E),
       surfaceContainerLow: const Color(0xFF102824),
       surfaceContainer: const Color(0xFF14302B),
@@ -88,12 +88,12 @@ class AppTheme {
     );
     final t = base.textTheme;
     final text = t.copyWith(
-      headlineMedium: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.6),
-      headlineSmall: t.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.4),
-      // Bold, dark titles that stand out on the white page.
-      titleLarge: t.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3),
-      titleMedium: t.titleMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.1),
-      titleSmall: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+      headlineMedium: t.headlineMedium?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.4),
+      headlineSmall: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.3),
+      // Bold (not extra bold), dark titles that stand out on the white page.
+      titleLarge: t.titleLarge?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.2),
+      titleMedium: t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+      titleSmall: t.titleSmall?.copyWith(fontWeight: FontWeight.w600),
       bodyLarge: t.bodyLarge?.copyWith(height: 1.4),
       bodyMedium: t.bodyMedium?.copyWith(height: 1.4),
       labelLarge: t.labelLarge?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.1),
@@ -145,7 +145,7 @@ class AppTheme {
           minimumSize: const Size.fromHeight(52),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           shape: buttonShape,
-          textStyle: text.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w800),
+          textStyle: text.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
           elevation: 0,
         ),
       ),
@@ -153,7 +153,7 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
             minimumSize: const Size.fromHeight(52),
             shape: buttonShape,
-            textStyle: text.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w800),
+            textStyle: text.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
             elevation: 0),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(

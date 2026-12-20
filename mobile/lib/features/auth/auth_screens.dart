@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/brand_config.dart';
 import '../../shared/widgets.dart';
 import '../legal/legal.dart';
 import 'phone_otp.dart';
@@ -55,7 +54,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         child: Form(
           key: _form,
           child: ListView(padding: const EdgeInsets.all(AppTheme.space5), children: [
-            const BrandHeader(title: 'Welcome back', subtitle: 'Log in to ${BrandConfig.appName}'),
+            const BrandHeader(title: 'Log in'),
             const SizedBox(height: AppTheme.space6),
             TextFormField(
               controller: _phone,
