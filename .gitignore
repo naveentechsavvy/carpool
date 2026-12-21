@@ -38,3 +38,6 @@ mobile/android/local.properties
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
+
+# ---- Production server (deploy/) ----
+deploy/backups/

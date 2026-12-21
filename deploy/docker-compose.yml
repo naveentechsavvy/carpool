@@ -1,0 +1,129 @@
+# DriVIND production stack for one server (Hostinger VPS, Ubuntu 24.04).
+#
+#   cd deploy && ./init-env.sh        # once: creates .env with strong random secrets
+#   nano .env                          # fill in the items marked "FILL IN"
+#   docker compose up -d --build       # start (or update after "git pull")
+#
+# Only Caddy is reachable from the internet (ports 80 and 443). The database, Valkey and MinIO
+# are on a private Docker network with no published ports.
+name: drivind
+
+x-restart: &restart
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  postgres:
+    <<: *restart
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_DB: ${CARPOOL_DB_NAME:-carpooling_db}
+      POSTGRES_USER: ${CARPOOL_DB_USER:-carpool_app}
+      POSTGRES_PASSWORD: ${CARPOOL_DB_PASSWORD:?run init-env.sh first}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # First start only: adds PostGIS and the "carpool" schema (tables come from Flyway).
+      - ../infrastructure/db/local-db-init.sql:/docker-entrypoint-initdb.d/20-carpool.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  valkey:
+    <<: *restart
+    image: valkey/valkey:8.1-alpine
+    command: ["valkey-server", "--requirepass", "${CARPOOL_VALKEY_PASSWORD:?run init-env.sh first}", "--appendonly", "yes"]
+    environment:
+      REDISCLI_AUTH: ${CARPOOL_VALKEY_PASSWORD}
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    <<: *restart
+    image: cgr.dev/chainguard/minio@sha256:304e0bbeb70a9aa0c40ff26d5a9c0a24296019c6d326ba8b75214fb73441d6e9
+    command: ["server", "/data"]
+    environment:
+      MINIO_ROOT_USER: ${CARPOOL_MINIO_ROOT_USER:?run init-env.sh first}
+      MINIO_ROOT_PASSWORD: ${CARPOOL_MINIO_ROOT_PASSWORD:?run init-env.sh first}
+    volumes:
+      - minio-data:/data
+
+  backend:
+    <<: *restart
+    build: ../backend
+    env_file: .env
+    environment:
+      # Service addresses inside the private network (these override anything in .env).
+      CARPOOL_DB_HOST: postgres
+      CARPOOL_DB_PORT: "5432"
+      CARPOOL_VALKEY_HOST: valkey
+      CARPOOL_VALKEY_PORT: "6379"
+      CARPOOL_STORAGE_ENDPOINT: http://minio:9000
+      CARPOOL_SERVER_PORT: "8081"
+      CARPOOL_FORWARD_HEADERS: native
+      CARPOOL_CORS_ORIGINS: https://admin.${DOMAIN}
+      TZ: Asia/Kolkata
+    depends_on:
+      postgres: { condition: service_healthy }
+      valkey: { condition: service_healthy }
+      minio: { condition: service_started }
+    mem_limit: 2g
+
+  web:
+    <<: *restart
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - backend
+
+  # Nightly database backup at about 02:30 India time, kept for 14 days in deploy/backups/.
+  backup:
+    <<: *restart
+    image: postgis/postgis:17-3.5
+    environment:
+      PGHOST: postgres
+      PGUSER: ${CARPOOL_DB_USER:-carpool_app}
+      PGPASSWORD: ${CARPOOL_DB_PASSWORD}
+      PGDATABASE: ${CARPOOL_DB_NAME:-carpooling_db}
+      TZ: Asia/Kolkata
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        while true; do
+          now=$$(date +%s); next=$$(date -d 'tomorrow 02:30' +%s)
+          [ "$$(date +%H%M)" -lt 0230 ] && next=$$(date -d 'today 02:30' +%s)
+          sleep $$((next - now))
+          f=/backups/drivind-$$(date +%Y%m%d-%H%M).sql.gz
+          pg_dump --no-owner --clean --if-exists --schema=carpool | gzip > "$$f.part" && mv "$$f.part" "$$f" && echo "backup ok: $$f"
+          find /backups -name 'drivind-*.sql.gz' -mtime +14 -delete
+        done
+    depends_on:
+      postgres: { condition: service_healthy }
+
+volumes:
+  postgres-data:
+  valkey-data:
+  minio-data:
+  caddy-data:
+  caddy-config:

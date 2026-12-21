@@ -42,6 +42,9 @@ spring:
 server:
   port: ${CARPOOL_SERVER_PORT:8081}
   shutdown: graceful
+  # Production runs behind the Caddy HTTPS proxy: "native" makes the backend see each visitor's real IP
+  # (from X-Forwarded-For, trusted only from private-network proxies), so per-IP limits work.
+  forward-headers-strategy: ${CARPOOL_FORWARD_HEADERS:none}
   error:
     include-message: never
     include-stacktrace: never
@@ -143,7 +146,8 @@ app:
     nominatim-base-url: ${NOMINATIM_BASE_URL:https://nominatim.openstreetmap.org}
     # Place search (typo-tolerant, search-as-you-type; OpenStreetMap data). Nominatim is the fallback.
     photon-base-url: ${PHOTON_BASE_URL:https://photon.komoot.io}
-    user-agent: CarpoolingApp-dev/0.1
+    # Identifies the app to the public OpenStreetMap services, as their usage policies require.
+    user-agent: ${CARPOOL_MAPS_USER_AGENT:DriVIND/1.0 (+https://drivind.com)}
 
 logging:
   level:

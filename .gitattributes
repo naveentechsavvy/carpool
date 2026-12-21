@@ -1,0 +1,6 @@
+# Files that run on the Linux server must keep Unix line endings.
+*.sh text eol=lf
+deploy/** text eol=lf
+backend/Dockerfile text eol=lf
+backend/mvnw text eol=lf
+backend/.mvn/** text eol=lf
