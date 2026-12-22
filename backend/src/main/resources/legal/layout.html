@@ -4,56 +4,564 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}} · {{appName}}</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201024%201024%22%20width%3D%221024%22%20height%3D%221024%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2314857B%22%2F%3E%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23134E4A%22%2F%3E%20%3C%2FlinearGradient%3E%20%3Cpath%20id%3D%22D%22%20d%3D%22M260%20860%20V164%20H462%20C690%20164%20810%20320%20810%20512%20C810%20704%20690%20860%20462%20860%20Z%22%2F%3E%20%3C%2Fdefs%3E%20%3Crect%20width%3D%221024%22%20height%3D%221024%22%20rx%3D%22200%22%20fill%3D%22url(%23bg)%22%2F%3E%20%3Cg%20transform%3D%22translate(-24%200)%22%3E%20%3Cuse%20href%3D%22%23D%22%20fill%3D%22none%22%20stroke%3D%22%23F59E0B%22%20stroke-width%3D%22150%22%20stroke-linejoin%3D%22round%22%2F%3E%20%3Cuse%20href%3D%22%23D%22%20fill%3D%22none%22%20stroke%3D%22%231F2A2A%22%20stroke-width%3D%2280%22%20stroke-linejoin%3D%22round%22%2F%3E%20%3Cpath%20transform%3D%22translate(535%20520)%20scale(1.15)%22%20d%3D%22M-120%20-110%20L0%20150%20L120%20-110%20L0%20-40%20Z%22%20fill%3D%22%23F59E0B%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%2216%22%20stroke-linejoin%3D%22round%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E">
+<meta name="theme-color" content="#134E4A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Exo+2:ital,wght@1,800&display=swap" rel="stylesheet">
 <style>
-  :root { --navy: #0F766E; --gold: #F59E0B; --ink: #0F1F1E; --muted: #52625F; --line: #DCE8E6; --bg: #F4FAF9; }
+  /* Legal pages: "Road trip" design. Only presentation lives here; the legal text is in terms.html and privacy.html.
+     LegalController fills the placeholders, so this file must not contain any other double-brace words.
+
+     THEME: to change the colours, edit only the values in this block. */
+  :root {
+    --brand-dark: #134E4A;     /* header, hero, buttons */
+    --brand-deep: #0B3B37;     /* darkest shade: road */
+    --brand: #0F766E;          /* links, accents */
+    --brand-mid: #0F6B64;      /* hero gradient */
+    --brand-soft: #D5F0EC;     /* light tint */
+    --brand-wash: #E8F4F2;     /* lightest tint */
+    --accent: #F59E0B;         /* road markings, highlights */
+    --accent-soft: #FEF3C7;
+    --accent-ink: #B45309;
+    --name-v: #800000;         /* the V of the name: brand maroon, with a white outline so it reads on dark backgrounds */
+
+    --ink: #0F2B28; --body: #2C4541; --muted: #44544F; --line: #DCE8E6; --bg: #F4FAF9; --card: #fff;
+    --font-display: "Outfit", "Inter", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --shadow: 0 1px 2px rgba(11,59,55,.05), 0 12px 32px rgba(11,59,55,.08);
+    --gut: 104px;  /* left gutter of the document (room for the road) */
+    --road: 44px;  /* x position of the road inside the document */
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  header { background: var(--navy); color: #fff; padding: 28px 20px 24px; }
-  header .wrap, main { max-width: 760px; margin: 0 auto; }
-  header .brand { font-weight: 800; letter-spacing: .08em; font-size: 14px; color: var(--gold); }
-  header h1 { margin: 6px 0 4px; font-size: 28px; line-height: 1.25; }
-  header p { margin: 0; opacity: .85; font-size: 14px; }
-  main { padding: 8px 20px 48px; }
-  nav.toc { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; margin: 20px 0; font-size: 15px; }
-  nav.toc ol { margin: 6px 0 0; padding-left: 22px; columns: 2; column-gap: 28px; }
-  nav.toc a { color: var(--navy); text-decoration: none; }
-  h2 { color: var(--navy); font-size: 20px; margin: 32px 0 8px; scroll-margin-top: 12px; }
-  h3 { font-size: 16px; margin: 18px 0 4px; }
-  a { color: var(--navy); }
-  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 15px; }
-  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
-  th { background: #E8F1EF; }
-  .note { background: #fff; border-left: 4px solid var(--gold); border-radius: 8px; padding: 12px 16px; margin: 16px 0; }
-  mark { background: #FDE68A; padding: 0 3px; border-radius: 3px; }
-  footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); margin-top: 40px; padding-top: 16px; }
-  @media (max-width: 560px) { nav.toc ol { columns: 1; } header h1 { font-size: 24px; } }
+  html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16.5px/1.78 var(--font-body); -webkit-font-smoothing: antialiased; }
+  a { color: var(--brand); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  /* Wordmark */
+  .wm { font-family: var(--font-display); font-weight: 700; }
+
+  /* ---------------------------------------------------------------- Logotype
+     "DriVIND" in Exo 2 ExtraBold Italic (forward motion). The V is the navigation arrow from the logo,
+     the dot of the i is a location dot. Both animate once on load and react on hover. */
+  .logotype { display: inline-block; font-family: "Exo 2", "Outfit", sans-serif; font-style: italic; font-weight: 800; letter-spacing: 0.005em; line-height: 1; white-space: nowrap; color: inherit; }
+  .logotype .lt { display: inline-flex; align-items: baseline; }
+  .logotype .lt-i { position: relative; display: inline-block; }
+  .logotype .lt-dot { position: absolute; left: 50%; top: 0.13em; width: 0.19em; height: 0.19em; margin-left: -0.06em; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); animation: lt-dot 1s 0.9s cubic-bezier(.3,1.6,.5,1) both, lt-ping 5s 2.5s ease-out infinite; }
+  .logotype .lt-v { width: 0.7em; height: 0.79em; margin: 0 0.005em -0.005em 0.02em; flex: none; fill: var(--name-v); stroke: #FFFFFF; stroke-width: 7px; stroke-linejoin: round; paint-order: stroke; transform: skewX(-11deg); overflow: visible; animation: lt-drop 0.9s 0.25s cubic-bezier(.3,1.5,.5,1) both; }
+  .logotype .lt-ind { color: var(--accent); }
+  a:hover .logotype .lt-v, .logotype:hover .lt-v { animation: lt-nudge 0.7s ease-in-out; }
+  @keyframes lt-drop { from { opacity: 0; transform: translateY(-70%) skewX(-11deg) scale(.6); } 70% { opacity: 1; } to { opacity: 1; transform: skewX(-11deg); } }
+  @keyframes lt-dot { from { opacity: 0; transform: translateY(-160%) scale(.4); } to { opacity: 1; transform: none; } }
+  @keyframes lt-ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 40%, transparent); } 40%, 100% { box-shadow: 0 0 0 0.2em transparent; } }
+  @keyframes lt-nudge { 0%, 100% { transform: skewX(-11deg); } 40% { transform: translateY(18%) skewX(-11deg); } 70% { transform: translateY(-6%) skewX(-11deg); } }
+  @media (prefers-reduced-motion: reduce) { .logotype .lt-v, .logotype .lt-dot { animation: none !important; } }
+  
+  .brand .logotype { font-size: 23px; color: #fff; }
+
+  /* ------------------------------------------------ Top bar */
+  .topbar { position: sticky; top: 0; z-index: 40; background: var(--brand-dark); background: color-mix(in srgb, var(--brand-dark) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .topbar .in { max-width: 1200px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 11px; color: #fff; text-decoration: none; font-size: 20px; }
+  .brand svg { width: 36px; height: 36px; flex: none; }
+  .topbar nav { margin-left: auto; display: flex; gap: 4px; position: relative; }
+  .topbar nav a { position: relative; z-index: 1; color: #D5EEEA; text-decoration: none; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 999px; transition: color .25s; }
+  .topbar nav a:hover { color: #fff; }
+  .topbar nav a.on { color: var(--brand-dark); }
+  .topbar nav .pill { position: absolute; top: 0; height: 100%; border-radius: 999px; background: var(--accent); transition: left .35s cubic-bezier(.2,.8,.2,1), width .35s cubic-bezier(.2,.8,.2,1); }
+  .progress { height: 3px; background: repeating-linear-gradient(90deg, rgba(245,158,11,.35) 0 18px, transparent 18px 30px); }
+  .progress i { display: block; height: 100%; width: 0; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+
+  /* ------------------------------------------------ Hero */
+  .hero { position: relative; overflow: hidden; color: #C6E8E2; background: linear-gradient(155deg, var(--brand-deep), var(--brand-dark) 45%, var(--brand-mid)); }
+  .hero .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; animation: drift 18s ease-in-out infinite alternate; }
+  .hero .b1 { width: 460px; height: 460px; right: -80px; top: -160px; background: color-mix(in srgb, #2DD4BF 55%, transparent); }
+  .hero .b2 { width: 420px; height: 420px; left: -120px; bottom: -220px; background: color-mix(in srgb, var(--brand) 80%, transparent); animation-delay: -6s; }
+  @keyframes drift { to { transform: translate(-60px, 40px) scale(1.08); } }
+  .hero::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.5px); background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse at 70% 30%, #000 20%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse at 70% 30%, #000 20%, transparent 75%); }
+  .hero .in { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 64px 24px 196px; display: grid; grid-template-columns: 1.4fr .9fr; gap: 40px; align-items: center; }
+  .kicker { display: inline-flex; align-items: center; gap: 10px; font: 700 12.5px/1 var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .kicker::before { content: ""; width: 30px; height: 3px; border-radius: 3px; background: repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 12px); }
+  .hero h1 { font-family: var(--font-display); color: #fff; font-size: clamp(38px, 5.4vw, 64px); line-height: 1.05; letter-spacing: -.015em; font-weight: 700; margin: 18px 0 16px; }
+  .hero h1 .w { display: inline-block; opacity: 0; transform: translateY(28px) rotate(2deg); animation: rise .8s cubic-bezier(.2,.8,.2,1) forwards; }
+  .hero h1 .w:last-child { background: linear-gradient(90deg, var(--accent), #FCD34D); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .hero .lede { max-width: 560px; margin: 0 0 24px; font-size: 17px; color: #BCE4DD; opacity: 0; animation: rise .8s .45s cubic-bezier(.2,.8,.2,1) forwards; transform: translateY(16px); }
+  .meta { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .meta li { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: #E3F2EF; padding: 8px 15px; border-radius: 999px;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); opacity: 0; transform: translateY(12px); animation: rise .6s cubic-bezier(.2,.8,.2,1) forwards; }
+  .meta li:nth-child(1) { animation-delay: .6s; } .meta li:nth-child(2) { animation-delay: .7s; } .meta li:nth-child(3) { animation-delay: .8s; }
+  .meta li svg { width: 16px; height: 16px; color: var(--accent); }
+  .meta li[hidden] { display: none; }
+
+  /* Emblem: the road "D" draws itself, the page icon pops in, dots orbit */
+  .emblem { position: relative; justify-self: center; width: 300px; height: 300px; }
+  .emblem .orbit { position: absolute; inset: 0; border-radius: 50%; border: 1.5px dashed rgba(245,158,11,.35); animation: spin 40s linear infinite; }
+  .emblem .orbit::before, .emblem .orbit::after { content: ""; position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 16px var(--accent); }
+  .emblem .orbit::before { top: -6px; left: 50%; margin-left: -6px; }
+  .emblem .orbit::after { bottom: 18%; left: 4%; width: 8px; height: 8px; background: #F28B82; box-shadow: 0 0 12px #F28B82; }
+  .emblem .ring2 { position: absolute; inset: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.08); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .emblem .tile { position: absolute; inset: 62px; border-radius: 44px; background: linear-gradient(150deg, var(--brand-mid), var(--brand-dark)); box-shadow: 0 30px 60px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.08);
+    display: grid; place-items: center; animation: pop .9s .2s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes pop { from { opacity: 0; transform: scale(.7) rotate(-8deg); } }
+  .emblem .tile svg { width: 120px; height: 120px; overflow: visible; }
+  .emblem .d-road { fill: none; stroke: var(--accent); stroke-width: 15; stroke-linejoin: round; stroke-dasharray: 420; stroke-dashoffset: 420; animation: draw 1.6s .5s cubic-bezier(.6,0,.2,1) forwards; }
+  .emblem .d-lane { fill: none; stroke: var(--brand-deep); stroke-width: 2.4; stroke-dasharray: 7 7; opacity: 0; animation: fade .5s 1.9s forwards; }
+  .emblem .glyph { opacity: 0; transform-origin: 60px 60px; animation: glyph .6s 1.8s cubic-bezier(.2,1.4,.4,1) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes fade { to { opacity: 1; } }
+  @keyframes glyph { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+  .emblem [data-for] { display: none; }
+  .emblem[data-page="privacy"] [data-for="privacy"], .emblem[data-page="terms"] [data-for="terms"] { display: inline; }
+  .emblem:not([data-page="privacy"]):not([data-page="terms"]) [data-for="terms"] { display: inline; }
+
+  .hero .street { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: var(--brand-deep); z-index: 1; overflow: hidden; }
+  .hero .street::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; background: repeating-linear-gradient(90deg, var(--accent) 0 26px, transparent 26px 46px); animation: lanes 1.4s linear infinite; }
+  @keyframes lanes { to { background-position: -46px 0; } }
+
+
+  /* Hero trail: a winding road with stops; a car drives along it and each stop lights up as it passes */
+  .trail { position: absolute; left: 0; bottom: 30px; width: 100%; height: 150px; z-index: 0; pointer-events: none; }
+  .trail-base { fill: none; stroke: rgba(255,255,255,.07); stroke-width: 20; stroke-linecap: round; }
+  .trail-lane { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-dasharray: 10 10; opacity: .55; animation: lanes-move 1.2s linear infinite; }
+  @keyframes lanes-move { to { stroke-dashoffset: -20; } }
+  .trail .stop-core { fill: var(--brand-dark); stroke: var(--accent); stroke-width: 3; }
+  .trail .stop-halo { fill: var(--accent); opacity: 0; }
+  .trail .stop-label { fill: #C6E8E2; font: 600 12px var(--font-body); letter-spacing: .02em; }
+  .trail-car { filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
+  @media (max-width: 860px) { .trail { height: 110px; bottom: 30px; } .trail .stop-label { display: none; } }
+
+  /* ------------------------------------------------ Layout */
+  .layout { max-width: 1200px; margin: -36px auto 0; padding: 0 24px 80px; position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .layout.has-aside { grid-template-columns: 290px minmax(0, 1fr); }
+  aside { display: none; }
+  .has-aside aside { display: block; }
+  aside .stick { position: sticky; top: 100px; display: grid; gap: 16px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
+
+  .readcard { padding: 18px 20px; display: flex; align-items: center; gap: 16px; }
+  .ring { width: 58px; height: 58px; flex: none; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 6; }
+  .ring .bg { stroke: var(--brand-wash); }
+  .ring .fg { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 151; stroke-dashoffset: 151; transition: stroke-dashoffset .2s; }
+  .readcard b { display: block; font: 800 22px/1.1 var(--font-display); color: var(--ink); }
+  .readcard small { color: var(--muted); font-size: 13px; }
+
+  .switch { padding: 10px; display: grid; gap: 4px; }
+  .switch a { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 14px; text-decoration: none; font-weight: 600; color: var(--ink); font-size: 14.5px; transition: background .2s, transform .2s; }
+  .switch a:hover { background: var(--brand-wash); transform: translateX(3px); }
+  .switch a.on { background: var(--brand-dark); color: #fff; }
+  .switch a .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--brand-wash); color: var(--brand); flex: none; }
+  .switch a.on .ic { background: var(--accent); color: var(--brand-dark); }
+  .switch svg { width: 18px; height: 18px; }
+
+  /* Contents: inline card on small screens, side panel on wide ones */
+  nav.toc { background: var(--brand-wash); border: 1px dashed color-mix(in srgb, var(--brand) 35%, transparent); border-radius: 18px; padding: 18px 22px; margin: 26px 0 8px; font-size: 15px; }
+  nav.toc > b { display: block; font: 700 12px/1 var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--brand); margin-bottom: 8px; }
+  nav.toc ol { margin: 0; padding-left: 24px; columns: 2; column-gap: 28px; }
+  nav.toc li { margin: 4px 0; break-inside: avoid; }
+  nav.toc li::marker { color: var(--accent-ink); font-weight: 700; }
+  nav.toc a { color: var(--brand-mid); text-decoration: none; font-weight: 600; }
+  aside nav.toc { margin: 0; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 22px; padding: 20px 12px 12px; max-height: calc(100vh - 360px); overflow: auto; scrollbar-width: thin; }
+  aside nav.toc > b { padding: 0 12px; }
+  aside nav.toc ol { columns: 1; padding: 0; list-style: none; counter-reset: t; position: relative; }
+  aside nav.toc ol::before { content: ""; position: absolute; left: 23px; top: 14px; bottom: 14px; width: 2px; background: repeating-linear-gradient(180deg, var(--line) 0 5px, transparent 5px 9px); }
+  aside nav.toc li { counter-increment: t; margin: 0; position: relative; }
+  aside nav.toc a { display: flex; align-items: flex-start; gap: 12px; padding: 7px 12px; border-radius: 12px; font-size: 14px; line-height: 1.45; color: var(--muted); font-weight: 500; transition: background .2s, color .2s; }
+  aside nav.toc a::before { content: counter(t); flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 11px/1 var(--font-display);
+    background: var(--card); border: 2px solid var(--line); color: var(--muted); transition: all .25s; position: relative; z-index: 1; }
+  aside nav.toc a:hover { background: var(--brand-wash); color: var(--ink); }
+  aside nav.toc a.done::before { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+  aside nav.toc a.active { background: var(--brand-wash); color: var(--ink); font-weight: 700; }
+  aside nav.toc a.active::before { background: var(--accent); border-color: var(--accent); color: var(--brand-dark); transform: scale(1.12); box-shadow: 0 0 0 4px var(--accent-soft); }
+
+  /* ------------------------------------------------ Document */
+  .doc { position: relative; padding: 52px 56px 52px; min-width: 0; }
+  .doc.roadmode { padding-left: var(--gut); }
+  .doc > p:first-child { font-size: 18.5px; line-height: 1.7; color: var(--ink); }
+  .doc p, .doc li { color: var(--body); }
+  .doc ul, .doc ol { padding-left: 22px; }
+  .doc li { margin: 7px 0; }
+  .doc ul li::marker { color: var(--accent); font-size: 1.1em; }
+  .doc b, .doc strong { color: var(--ink); font-weight: 650; }
+  h2 { position: relative; font: 600 25px/1.3 var(--font-display); letter-spacing: -.01em; color: var(--ink); margin: 56px 0 14px; display: flex; align-items: center; gap: 14px; scroll-margin-top: 100px; }
+  h2 .n { flex: none; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; font: 800 16px/1 var(--font-display); background: var(--brand-dark); color: var(--accent); transition: all .35s cubic-bezier(.2,1.4,.4,1); }
+  .roadmode h2 .n { position: absolute; left: calc(var(--road) - var(--gut) - 20px); top: 50%; margin-top: -20px; border-radius: 50%; border: 3px solid var(--card); box-shadow: 0 0 0 2px var(--line); background: var(--card); color: var(--muted); z-index: 2; }
+  .roadmode h2.passed .n { background: var(--brand-dark); color: var(--accent); box-shadow: 0 0 0 2px var(--brand-dark); }
+  .roadmode h2.here .n { background: var(--accent); color: var(--brand-dark); box-shadow: 0 0 0 6px var(--accent-soft); transform: scale(1.1); }
+  h3 { font: 700 17px/1.4 var(--font-display); color: var(--brand-mid); margin: 26px 0 6px; }
+
+  /* The road down the left side, with a car that follows your reading */
+  .route { position: absolute; left: calc(var(--road) - 7px); width: 14px; border-radius: 14px; background: var(--brand-wash); display: none; }
+  .roadmode .route { display: block; }
+  .route .lane { position: absolute; left: 50%; top: 8px; bottom: 8px; width: 2px; margin-left: -1px; background: repeating-linear-gradient(180deg, color-mix(in srgb, var(--brand) 35%, transparent) 0 8px, transparent 8px 15px); }
+  .route .fill { position: absolute; left: 0; right: 0; top: 0; height: 0; border-radius: 14px; background: linear-gradient(180deg, var(--brand-mid), var(--brand-dark)); }
+  .route .fill::after { content: ""; position: absolute; left: 50%; top: 8px; bottom: 8px; width: 2px; margin-left: -1px; background: repeating-linear-gradient(180deg, var(--accent) 0 8px, transparent 8px 15px); }
+  .route .car { position: absolute; left: 50%; top: 0; width: 26px; height: 44px; margin: -22px 0 0 -13px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.25)); }
+
+  .note { position: relative; background: linear-gradient(135deg, var(--accent-soft), #FFFBEB); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 20px; padding: 22px 24px 22px 76px; margin: 26px 0; color: #594511; }
+  .note::before { content: ""; position: absolute; left: 22px; top: 22px; width: 38px; height: 38px; border-radius: 12px; box-shadow: 0 4px 12px rgba(180,83,9,.15);
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B45309' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0012 3z'/%3E%3C/svg%3E") center / 20px no-repeat; }
+  .note b { color: #40310C; }
+
+  .table-wrap { overflow-x: auto; margin: 18px 0; border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(11,59,55,.04); -webkit-overflow-scrolling: touch; }
+  .table-wrap table { min-width: 560px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); font-size: 15px; line-height: 1.6; }
+  th, td { text-align: left; vertical-align: top; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  th { background: var(--brand-dark); color: #fff; font: 600 12.5px/1.4 var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
+  td:first-child { font-weight: 650; color: var(--brand-mid); }
+  tbody tr, tr { transition: background .2s; }
+  tr:hover td { background: var(--brand-wash); }
+  mark { background: #FDE68A; padding: 0 4px; border-radius: 4px; }
+
+  /* Scroll reveal (only when JavaScript runs and motion is allowed) */
+  .anim .rv { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); }
+  .anim .rv.in { opacity: 1; transform: none; }
+
+  /* Footer card */
+  footer.legal-foot { position: relative; overflow: hidden; margin-top: 56px; padding: 26px 28px; border-radius: 22px; background: linear-gradient(140deg, var(--brand-dark), var(--brand-mid)); color: #C0E3DD; font-size: 14.5px; display: flex; gap: 18px; align-items: center; }
+  footer.legal-foot::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: repeating-linear-gradient(90deg, var(--accent) 0 18px, transparent 18px 30px); }
+  footer.legal-foot svg { width: 44px; height: 44px; flex: none; }
+  footer.legal-foot a { color: var(--accent); font-weight: 600; }
+  footer.legal-foot b { color: #fff; }
+
+  .totop { position: fixed; right: 22px; bottom: 22px; width: 52px; height: 52px; border-radius: 16px; border: 0; cursor: pointer; display: grid; place-items: center; z-index: 30;
+    background: var(--brand-dark); color: var(--accent); box-shadow: 0 12px 28px rgba(11,59,55,.35); opacity: 0; transform: translateY(14px) scale(.9); pointer-events: none; transition: opacity .25s, transform .25s; }
+  .totop.show { opacity: 1; transform: none; pointer-events: auto; }
+  .totop:hover { transform: translateY(-3px); }
+  .totop svg { width: 22px; height: 22px; }
+
+  /* ------------------------------------------------ Responsive */
+  @media (max-width: 1100px) { .layout.has-aside { grid-template-columns: minmax(0, 1fr); } .has-aside aside { display: none; } }
+  @media (max-width: 860px) { .hero .in { grid-template-columns: 1fr; padding-bottom: 112px; } .emblem { display: none; } }
+  @media (max-width: 720px) {
+    :root { --gut: 62px; --road: 24px; }
+    .topbar nav a.opt { display: none; }
+    .hero .in { padding: 44px 18px 104px; }
+    .layout { padding: 0 10px 60px; margin-top: -30px; }
+    .doc { padding: 30px 20px; }
+    .doc.roadmode { padding-right: 18px; }
+    nav.toc ol { columns: 1; }
+    h2 { font-size: 20.5px; margin-top: 44px; }
+    /* Phones: no road, the numbers sit beside the headings */
+    .doc.roadmode { padding-left: 20px; }
+    .roadmode .route { display: none; }
+    .roadmode h2 .n, h2 .n { position: static; margin: 0; width: 32px; height: 32px; font-size: 13px; border-radius: 10px; border: 0; box-shadow: none; background: var(--brand-dark); color: var(--accent); transform: none; }
+    .note { padding: 64px 18px 18px; }
+    footer.legal-foot { flex-direction: column; align-items: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .hero h1 .w, .hero .lede, .meta li { opacity: 1 !important; transform: none !important; }
+    .emblem .d-road { stroke-dashoffset: 0; } .emblem .d-lane, .emblem .glyph { opacity: 1; }
+  }
+  @media print {
+    .topbar, aside, .totop, .emblem, .route, .hero .street, .hero .blob { display: none !important; }
+    .hero { background: none; color: #000; } .hero h1, .hero h1 .w { color: #000 !important; opacity: 1; transform: none; -webkit-text-fill-color: #000; }
+    .layout { margin-top: 0; display: block; } .panel { box-shadow: none; border: 0; } .doc, .doc.roadmode { padding: 0; }
+    .anim .rv { opacity: 1; transform: none; }
+  }
   @media (prefers-color-scheme: dark) {
-    :root { --ink: #E8E6E1; --muted: #A4A9B3; --line: #2E3542; --bg: #071816; }
-    nav.toc, table, .note { background: #0C211E; }
-    th { background: #14302B; }
-    h2, a, nav.toc a { color: #5EEAD4; }
+    :root { --ink: #E6F4F2; --body: #C3E5DF; --muted: #7FC4BA; --line: #144A45; --bg: #051E1C; --card: #082C29; --brand-wash: #0C3A36; --brand-soft: #0B3B37; }
+    a, nav.toc a { color: #96CFC6; }
+    td:first-child, h3 { color: #96CFC6; }
+    .note { background: rgba(245,158,11,.09); color: #FFECBD; } .note b { color: #FFF5DC; }
+    .switch a.on { background: var(--accent); color: var(--brand-dark); } .switch a.on .ic { background: var(--brand-dark); color: var(--accent); }
+    .roadmode h2.passed .n { background: #96CFC6; color: var(--brand-dark); box-shadow: 0 0 0 2px #96CFC6; }
     mark { color: #111; }
   }
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <div class="brand">{{appName}}</div>
-    <h1>{{title}}</h1>
-    <p>Effective {{effectiveDate}} · Version {{version}}</p>
+
+<header class="topbar">
+  <div class="in">
+    <a class="brand" href="https://drivind.com" aria-label="{{appName}} home">
+      <svg viewBox="0 0 1024 1024" aria-hidden="true"><defs><linearGradient id="dvm1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14857B"/><stop offset="1" stop-color="#134E4A"/></linearGradient></defs><rect width="1024" height="1024" rx="280" fill="url(#dvm1)"/><g transform="translate(-26 0)"><g fill="none" stroke-linejoin="round"><path d="M300 836 V188 H462 C664 188 776 330 776 512 C776 694 664 836 462 836 Z" stroke="#F59E0B" stroke-width="128"/><path d="M300 836 V188 H462 C664 188 776 330 776 512 C776 694 664 836 462 836 Z" stroke="#1F2A2A" stroke-width="104"/><path d="M300 836 V188 H462 C664 188 776 330 776 512 C776 694 664 836 462 836 Z" stroke="#FFFFFF" stroke-width="9" stroke-dasharray="34 30"/></g><g transform="translate(300 600)"><rect x="-36" y="-64" width="72" height="128" rx="26" fill="#FFFFFF"/><path d="M-27 -30 Q0 -42 27 -30 L24 -8 Q0 -14 -24 -8 Z" fill="#0B3B37"/><path d="M-24 30 Q0 25 24 30 L26 44 Q0 51 -26 44 Z" fill="#0B3B37"/></g><path transform="translate(540 520)" d="M-120 -110 L0 150 L120 -110 L0 -40 Z" fill="#F59E0B" stroke="#FFFFFF" stroke-width="18" stroke-linejoin="round"/></g></svg>
+      <span class="wm" data-wordmark>{{appName}}</span>
+    </a>
+    <nav aria-label="Legal" id="topnav">
+      <span class="pill" aria-hidden="true"></span>
+      <a class="opt" href="https://drivind.com">Home</a>
+      <a href="privacy" data-doc="privacy">Privacy</a>
+      <a href="terms" data-doc="terms">Terms</a>
+      <a class="opt" href="https://drivind.com/delete-account.html">Delete account</a>
+    </nav>
   </div>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
 </header>
-<main>
+
+<section class="hero">
+  <span class="blob b1" aria-hidden="true"></span><span class="blob b2" aria-hidden="true"></span>
+  <div class="in">
+    <div>
+      <span class="kicker"><span>{{appName}} · Legal</span></span>
+      <h1 id="title">{{title}}</h1>
+      <p class="lede" id="lede">Plain words, no surprises. Here is how we look after you, your journeys and your data.</p>
+      <ul class="meta">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Effective {{effectiveDate}}</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V7l-8-4-8 4v5c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9z"/><path d="M9 12l2 2 4-4"/></svg>Version {{version}}</li>
+        <li id="readtime" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span></span></li>
+      </ul>
+    </div>
+    <div class="emblem" id="emblem" aria-hidden="true">
+      <span class="orbit"></span><span class="ring2"></span>
+      <div class="tile">
+        <svg viewBox="0 0 120 120">
+          <path class="d-road" d="M30 14h32a46 46 0 010 92H30z"/>
+          <path class="d-lane" d="M30 14h32a46 46 0 010 92H30z"/>
+          <g class="glyph" data-for="privacy" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M60 40l17 7v13c0 10-7 17-17 20-10-3-17-10-17-20V47z" fill="rgba(255,255,255,.08)"/><path d="M52 60l6 6 11-12" style="stroke:var(--accent)"/>
+          </g>
+          <g class="glyph" data-for="terms" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="45" y="38" width="30" height="42" rx="5" fill="rgba(255,255,255,.08)"/><path d="M52 50h16M52 59h16M52 68h9" style="stroke:var(--accent)"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <svg class="trail" id="trail" viewBox="0 0 1200 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <path class="trail-base" id="trailPath" d="M-30 100 C 120 100, 180 40, 330 52 S 560 118, 720 84 S 960 18, 1080 50 S 1190 96, 1240 80"/>
+    <path class="trail-lane" d="M-30 100 C 120 100, 180 40, 330 52 S 560 118, 720 84 S 960 18, 1080 50 S 1190 96, 1240 80"/>
+    <g id="trailStops"></g>
+    <g class="trail-car">
+      <g transform="translate(-17 -9)">
+        <rect x="0" y="0" width="34" height="18" rx="7" style="fill:var(--accent)"/>
+        <rect x="19" y="3" width="9" height="12" rx="3" style="fill:var(--brand-dark)" opacity=".85"/>
+        <rect x="4" y="3" width="7" height="12" rx="3" style="fill:var(--brand-dark)" opacity=".55"/>
+        <circle cx="33" cy="4" r="1.6" fill="#FEF3C7"/><circle cx="33" cy="14" r="1.6" fill="#FEF3C7"/>
+      </g>
+      <animateMotion id="trailMove" dur="14s" repeatCount="indefinite" rotate="auto" calcMode="paced"><mpath href="#trailPath"/></animateMotion>
+    </g>
+  </svg>
+  <div class="street" aria-hidden="true"></div>
+</section>
+
+<div class="layout" id="layout">
+  <aside aria-label="On this page">
+    <div class="stick" id="aside">
+      <div class="panel readcard">
+        <svg class="ring" viewBox="0 0 58 58" aria-hidden="true"><circle class="bg" cx="29" cy="29" r="24"/><circle class="fg" id="ring" cx="29" cy="29" r="24"/></svg>
+        <div><b id="pct">0%</b><small>of the journey read</small></div>
+      </div>
+      <div class="panel switch">
+        <a href="terms" data-doc="terms"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>Terms of Service</a>
+        <a href="privacy" data-doc="privacy"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg></span>Privacy Policy</a>
+        <a href="https://drivind.com/delete-account.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg></span>Delete your account</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="panel doc" id="doc">
 {{body}}
-<footer>
-  {{appName}} is operated by {{companyName}}, {{address}}.
+<footer class="legal-foot">
+  <svg viewBox="0 0 1024 1024" aria-hidden="true"><defs><linearGradient id="dvm2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14857B"/><stop offset="1" stop-color="#134E4A"/></linearGradient></defs><rect width="1024" height="1024" rx="280" fill="url(#dvm2)"/><g transform="translate(-26 0)"><g fill="none" stroke-linejoin="round"><path d="M300 836 V188 H462 C664 188 776 330 776 512 C776 694 664 836 462 836 Z" stroke="#F59E0B" stroke-width="128"/><path d="M300 836 V188 H462 C664 188 776 330 776 512 C776 694 664 836 462 836 Z" stroke="#1F2A2A" stroke-width="104"/><path d="M300 836 V188 H462 C664 188 776 330 776 512 C776 694 664 836 462 836 Z" stroke="#FFFFFF" stroke-width="9" stroke-dasharray="34 30"/></g><g transform="translate(300 600)"><rect x="-36" y="-64" width="72" height="128" rx="26" fill="#FFFFFF"/><path d="M-27 -30 Q0 -42 27 -30 L24 -8 Q0 -14 -24 -8 Z" fill="#0B3B37"/><path d="M-24 30 Q0 25 24 30 L26 44 Q0 51 -26 44 Z" fill="#0B3B37"/></g><path transform="translate(540 520)" d="M-120 -110 L0 150 L120 -110 L0 -40 Z" fill="#F59E0B" stroke="#FFFFFF" stroke-width="18" stroke-linejoin="round"/></g></svg>
+  <div><b>{{appName}}</b> is operated by {{companyName}}, {{address}}.<br>
   Questions: {{supportEmail}} ·
-  <a href="terms">Terms of Service</a> · <a href="privacy">Privacy Policy</a>
+  <a href="terms">Terms of Service</a> · <a href="privacy">Privacy Policy</a></div>
 </footer>
-</main>
+  </main>
+</div>
+
+<button class="totop" id="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+
+<script>
+(function () {
+  var doc = document.getElementById('doc');
+  var layout = document.getElementById('layout');
+  var page = location.pathname.split('/').pop().replace(/\.html$/, '');
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Testing on your own computer: links to the website open the local copy (port 8090) instead of drivind.com.
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    document.querySelectorAll('a[href^="https://drivind.com"]').forEach(function (a) {
+      a.href = a.getAttribute('href').replace('https://drivind.com', 'http://localhost:8090');
+    });
+  }
+
+  // Brand wordmark: colour the V and IND of "DriVIND" (any other name stays plain).
+  document.querySelectorAll('[data-wordmark]').forEach(function (el) {
+    if (el.textContent.trim() === 'DriVIND') el.outerHTML = '<span class="logotype" role="img" aria-label="DriVIND"><span class="lt" aria-hidden="true">Dr<span class="lt-i">ı<span class="lt-dot"></span></span><svg class="lt-v" viewBox="0 0 100 92"><path d="M0 0H30L50 50L70 0H100L50 92Z"/></svg><span class="lt-ind">IND</span></span></span>';
+  });
+
+  // Page-specific emblem and intro line.
+  document.getElementById('emblem').setAttribute('data-page', page);
+  if (page === 'terms') document.getElementById('lede').textContent = 'The rules of the road for drivers, riders and passengers: how bookings, payments and safety work on the Platform.';
+  if (page === 'privacy') document.getElementById('lede').textContent = 'What we collect, why we collect it, who sees it and the choices you have, explained in plain words.';
+
+
+  // Hero trail: place the stops along the road and light each one as the car reaches it.
+  (function () {
+    var path = document.getElementById('trailPath'), group = document.getElementById('trailStops'), trail = document.getElementById('trail');
+    if (!path || !group || !path.getTotalLength) return;
+    var NS = 'http://www.w3.org/2000/svg', len = path.getTotalLength(), dur = 14;
+    var labels = page === 'privacy' ? ['Collect', 'Protect', 'Your rights'] : ['Sign up', 'Book', 'Ride safe'];
+    [0.27, 0.55, 0.82].forEach(function (f, i) {
+      var p = path.getPointAtLength(len * f);
+      var halo = document.createElementNS(NS, 'circle'); halo.setAttribute('class', 'stop-halo'); halo.setAttribute('cx', p.x); halo.setAttribute('cy', p.y); halo.setAttribute('r', 8);
+      var core = document.createElementNS(NS, 'circle'); core.setAttribute('class', 'stop-core'); core.setAttribute('cx', p.x); core.setAttribute('cy', p.y); core.setAttribute('r', 7);
+      var text = document.createElementNS(NS, 'text'); text.setAttribute('class', 'stop-label'); text.setAttribute('x', p.x); text.setAttribute('y', p.y - 18); text.setAttribute('text-anchor', 'middle'); text.textContent = labels[i];
+      if (!calm) {
+        var a = f - 0.01, b = Math.min(0.999, f + 0.06);
+        var r = document.createElementNS(NS, 'animate');
+        r.setAttribute('attributeName', 'r'); r.setAttribute('dur', dur + 's'); r.setAttribute('repeatCount', 'indefinite');
+        r.setAttribute('values', '8;8;24;8;8'); r.setAttribute('keyTimes', '0;' + a + ';' + (f + 0.03) + ';' + b + ';1'); r.setAttribute('begin', 'trailMove.begin');
+        var o = document.createElementNS(NS, 'animate');
+        o.setAttribute('attributeName', 'opacity'); o.setAttribute('dur', dur + 's'); o.setAttribute('repeatCount', 'indefinite');
+        o.setAttribute('values', '0;0;.45;0;0'); o.setAttribute('keyTimes', '0;' + a + ';' + (f + 0.01) + ';' + b + ';1'); o.setAttribute('begin', 'trailMove.begin');
+        halo.appendChild(r); halo.appendChild(o);
+        var c = document.createElementNS(NS, 'animate');
+        c.setAttribute('attributeName', 'fill'); c.setAttribute('dur', dur + 's'); c.setAttribute('repeatCount', 'indefinite');
+        c.setAttribute('values', '#134E4A;#134E4A;#F59E0B;#F59E0B;#134E4A'); c.setAttribute('keyTimes', '0;' + a + ';' + f + ';0.97;1'); c.setAttribute('begin', 'trailMove.begin');
+        core.appendChild(c);
+      }
+      group.appendChild(halo); group.appendChild(core); group.appendChild(text);
+    });
+    if (calm && trail.pauseAnimations) { trail.pauseAnimations(); trail.setCurrentTime(len ? 4 : 0); }
+  })();
+
+  // Title appears word by word.
+  var h1 = document.getElementById('title');
+  var words = h1.textContent.trim().split(/\s+/);
+  h1.textContent = '';
+  words.forEach(function (w, i) {
+    var s = document.createElement('span'); s.className = 'w'; s.textContent = w; s.style.animationDelay = (0.08 + i * 0.09) + 's';
+    h1.appendChild(s); if (i < words.length - 1) h1.appendChild(document.createTextNode(' '));
+  });
+
+  // Current document in the menus, with a sliding pill in the top bar.
+  var nav = document.getElementById('topnav'), pill = nav.querySelector('.pill');
+  document.querySelectorAll('[data-doc]').forEach(function (a) { if (a.getAttribute('data-doc') === page) a.classList.add('on'); });
+  var placePill = function (a) { if (!a) { pill.style.width = '0'; return; } pill.style.left = a.offsetLeft + 'px'; pill.style.width = a.offsetWidth + 'px'; };
+  var onLink = nav.querySelector('a.on');
+  placePill(onLink);
+  nav.querySelectorAll('a').forEach(function (a) {
+    a.addEventListener('mouseenter', function () { placePill(a); });
+  });
+  nav.addEventListener('mouseleave', function () { placePill(onLink); });
+  window.addEventListener('resize', function () { placePill(onLink); });
+
+  // Section headings become numbered stops: "3. Your account" -> [3] Your account
+  var heads = [];
+  doc.querySelectorAll('h2').forEach(function (h) {
+    var m = h.textContent.match(/^\s*(\d+)\.\s*([\s\S]*)$/);
+    if (m) {
+      var n = document.createElement('span'); n.className = 'n'; n.textContent = m[1];
+      var t = document.createElement('span'); t.textContent = m[2];
+      h.textContent = ''; h.appendChild(n); h.appendChild(t);
+    }
+    heads.push(h);
+  });
+
+  // Tables scroll sideways on small screens instead of squeezing.
+  doc.querySelectorAll('table').forEach(function (t) {
+    var w = document.createElement('div'); w.className = 'table-wrap'; t.parentNode.insertBefore(w, t); w.appendChild(t);
+  });
+
+  // Reading time.
+  var count = (doc.innerText || '').split(/\s+/).length;
+  var rt = document.getElementById('readtime');
+  rt.querySelector('span').textContent = Math.max(1, Math.round(count / 220)) + ' min read';
+  rt.hidden = false;
+
+  // Contents move into the side panel on wide screens.
+  var toc = doc.querySelector('nav.toc'), links = {};
+  if (toc) {
+    var home = toc.parentNode, next = toc.nextSibling, aside = document.getElementById('aside');
+    var mq = window.matchMedia('(min-width: 1101px)');
+    var place = function () {
+      if (mq.matches) { aside.appendChild(toc); layout.classList.add('has-aside'); }
+      else { home.insertBefore(toc, next); layout.classList.remove('has-aside'); }
+      layoutRoad();
+    };
+    toc.querySelectorAll('a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+    if (mq.addEventListener) mq.addEventListener('change', place); else mq.addListener(place);
+    setTimeout(place, 0);
+  }
+
+  // The road down the left of the document, with a car that follows the reader.
+  var route = null, fill, car;
+  if (heads.length > 2) {
+    doc.classList.add('roadmode');
+    route = document.createElement('div'); route.className = 'route'; route.setAttribute('aria-hidden', 'true');
+    route.innerHTML = '<span class="lane"></span><span class="fill"></span>' +
+      '<svg class="car" viewBox="0 0 26 44"><rect x="1" y="2" width="24" height="40" rx="9" style="fill:var(--accent)"/>' +
+      '<rect x="5" y="9" width="16" height="9" rx="3" style="fill:var(--brand-dark)" opacity=".85"/><rect x="5" y="28" width="16" height="7" rx="3" style="fill:var(--brand-dark)" opacity=".6"/>' +
+      '<circle cx="7" cy="4.5" r="1.8" fill="#FEF3C7"/><circle cx="19" cy="4.5" r="1.8" fill="#FEF3C7"/></svg>';
+    doc.insertBefore(route, doc.firstChild);
+    fill = route.querySelector('.fill'); car = route.querySelector('.car');
+    car.style.transform = 'rotate(180deg)';
+  }
+  var roadTop = 0, roadEnd = 0;
+  function layoutRoad() {
+    if (!route) return;
+    var first = heads[0], foot = doc.querySelector('footer.legal-foot');
+    roadTop = first.offsetTop + first.offsetHeight / 2;
+    roadEnd = (foot ? foot.offsetTop : doc.scrollHeight) - 24;
+    route.style.top = roadTop + 'px';
+    route.style.height = Math.max(0, roadEnd - roadTop) + 'px';
+    onScroll();
+  }
+
+  // Scroll: progress bar, ring, road fill, car position, active stop.
+  var bar = document.getElementById('bar'), ring = document.getElementById('ring'), pct = document.getElementById('pct'), top = document.getElementById('totop');
+  var ticking = false;
+  function onScroll() {
+    var h = document.documentElement, max = h.scrollHeight - h.clientHeight, y = h.scrollTop;
+    var p = max > 0 ? Math.min(1, y / max) : 0;
+    bar.style.width = (p * 100) + '%';
+    ring.style.strokeDashoffset = String(151 * (1 - p));
+    pct.textContent = Math.round(p * 100) + '%';
+    top.classList.toggle('show', y > 700);
+
+    var docTop = doc.getBoundingClientRect().top + y;
+    var readLine = y + h.clientHeight * 0.4 - docTop; // position in the document the reader is at
+    if (route) {
+      var len = Math.max(0, roadEnd - roadTop);
+      var at = Math.min(len, Math.max(0, readLine - roadTop));
+      if (p > 0.995) at = len;
+      fill.style.height = at + 'px';
+      car.style.top = at + 'px';
+    }
+    var current = -1;
+    heads.forEach(function (hd, i) {
+      var mid = hd.offsetTop + hd.offsetHeight / 2;
+      var passed = readLine >= mid || p > 0.995;
+      hd.classList.toggle('passed', passed);
+      if (passed) current = i;
+    });
+    heads.forEach(function (hd, i) {
+      hd.classList.toggle('here', i === current);
+      var a = hd.id && links[hd.id];
+      if (a) { a.classList.toggle('active', i === current); a.classList.toggle('done', i < current); }
+    });
+    ticking = false;
+  }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  window.addEventListener('resize', layoutRoad);
+  window.addEventListener('load', layoutRoad);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layoutRoad(); placePill(onLink); });
+  top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
+
+  // Gentle reveal of each block as it scrolls into view.
+  if (!calm && 'IntersectionObserver' in window) {
+    doc.classList.add('anim');
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    Array.prototype.forEach.call(doc.children, function (el) {
+      if (el === route) return;
+      el.classList.add('rv'); io.observe(el);
+    });
+  }
+  layoutRoad();
+})();
+</script>
 </body>
 </html>

@@ -1,33 +1,67 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- DriVIND mark ("Drive" + IND for India): a road drawn as the letter D (saffron edge lines, white
-       lane dashes) on a teal tile, with a car driving up it and a bold saffron V inside: D + V for "DriV". -->
+  <!-- DriVIND mark, "Midnight & Marigold": a road drawn as the letter D (marigold edge lines, white
+       lane dashes) on a midnight-navy tile, a car driving up it, and the arrow-V from the DriVIND
+       logotype inside it, with a dot above it: D + V for "DriV". -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#14857B"/>
-      <stop offset="1" stop-color="#134E4A"/>
+      <stop offset="0" stop-color="#1E4A8C"/>
+      <stop offset=".55" stop-color="#10264D"/>
+      <stop offset="1" stop-color="#050D1F"/>
     </linearGradient>
+    <radialGradient id="glow" cx=".3" cy=".22" r=".75">
+      <stop offset="0" stop-color="#3B82F6" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#3B82F6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FCD34D"/>
+      <stop offset=".45" stop-color="#F59E0B"/>
+      <stop offset="1" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="vgold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FDE68A"/>
+      <stop offset=".4" stop-color="#FBBF24"/>
+      <stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FDE68A" stop-opacity=".45"/><stop offset="1" stop-color="#FDE68A" stop-opacity="0"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#020617" flood-opacity=".55"/>
+    </filter>
     <path id="D" d="M300 836 V188 H462 C664 188 776 330 776 512 C776 694 664 836 462 836 Z"/>
   </defs>
+
   <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+
   <g id="mark" transform="translate(-26 0)">
-    <g fill="none" stroke-linejoin="round">
-      <use href="#D" stroke="#F59E0B" stroke-width="128"/>
-      <use href="#D" stroke="#1F2A2A" stroke-width="104"/>
-      <use href="#D" stroke="#FFFFFF" stroke-width="9" stroke-dasharray="34 30"/>
+    <!-- the road -->
+    <g fill="none" stroke-linejoin="round" filter="url(#shadow)">
+      <use href="#D" stroke="url(#gold)" stroke-width="132"/>
+      <use href="#D" stroke="#071330" stroke-width="104"/>
+      <use href="#D" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="9" stroke-dasharray="34 30"/>
     </g>
-    <!-- A car (seen from above) driving up the road -->
+
+    <!-- a car (seen from above) driving up the road -->
     <g transform="translate(300 600)">
+      <ellipse cx="0" cy="6" rx="40" ry="70" fill="#000" opacity=".35"/>
       <rect x="-36" y="-64" width="72" height="128" rx="26" fill="#FFFFFF"/>
-      <path d="M-27 -30 Q0 -42 27 -30 L24 -8 Q0 -14 -24 -8 Z" fill="#0B3B37"/>
-      <path d="M-24 30 Q0 25 24 30 L26 44 Q0 51 -26 44 Z" fill="#0B3B37"/>
-      <rect x="-24" y="-8" width="48" height="38" rx="7" fill="#E6F4F2"/>
+      <path d="M-27 -30 Q0 -42 27 -30 L24 -8 Q0 -14 -24 -8 Z" fill="#0A1A36"/>
+      <path d="M-24 30 Q0 25 24 30 L26 44 Q0 51 -26 44 Z" fill="#0A1A36"/>
+      <rect x="-24" y="-8" width="48" height="38" rx="7" fill="#E6ECF7"/>
       <rect x="-30" y="-62" width="15" height="9" rx="3" fill="#FDE68A"/>
       <rect x="15" y="-62" width="15" height="9" rx="3" fill="#FDE68A"/>
-      <rect x="-30" y="56" width="15" height="6" rx="2" fill="#DC2626"/>
-      <rect x="15" y="56" width="15" height="6" rx="2" fill="#DC2626"/>
+      <rect x="-30" y="56" width="15" height="6" rx="2" fill="#EF4444"/>
+      <rect x="15" y="56" width="15" height="6" rx="2" fill="#EF4444"/>
     </g>
-    <!-- The V -->
-    <path transform="translate(540 520)" d="M-120 -110 L0 150 L120 -110 L0 -40 Z"
-          fill="#F59E0B" stroke="#FFFFFF" stroke-width="18" stroke-linejoin="round"/>
+    <!-- headlight beam -->
+    <path d="M276 538 L256 430 L344 430 L324 538 Z" fill="url(#beam)"/>
+
+    <!-- the arrow-V (same shape as the V in the DriVIND logotype) -->
+    <g filter="url(#shadow)">
+      <path transform="translate(408 392) scale(2.64)" d="M0 0H30L50 50L70 0H100L50 92Z"
+            fill="url(#vgold)" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/>
+    </g>
+    <!-- the dot above the V, echoing the dot of the logotype's i -->
+    <circle cx="540" cy="330" r="26" fill="#FFFFFF"/>
+    <circle cx="540" cy="330" r="12" fill="#F59E0B"/>
   </g>
 </svg>

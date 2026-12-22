@@ -6,14 +6,31 @@
   <title>Terms of Service · DriVIND</title>
   <!-- The Terms of Service text lives in one place, served by the DriVIND backend (backend/src/main/resources/legal/),
        so the app, this website and the store listing always show the same version. -->
+  <script>
+    // Testing on your own computer: open the local backend instead of the live server.
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) location.replace("http://localhost:8081/legal/terms");
+  </script>
   <meta http-equiv="refresh" content="0; url=https://api.drivind.com/legal/terms">
   <link rel="canonical" href="https://api.drivind.com/legal/terms">
-  <link rel="icon" href="favicon.ico">
+  <meta name="theme-color" content="#134E4A">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Exo+2:ital,wght@1,800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<main>
-  <p>Opening the DriVIND Terms of Service… If nothing happens, <a href="https://api.drivind.com/legal/terms">open it here</a>.</p>
+<main class="center-page">
+  <div class="card">
+    <img src="logo.svg" alt="DriVIND logo">
+    <h1>Opening the Terms of Service…</h1>
+    <div class="loader" aria-hidden="true"></div>
+    <p class="muted">If nothing happens, open it below.</p>
+    <a class="btn btn-primary" href="https://api.drivind.com/legal/terms">Open the Terms of Service</a>
+    <p style="margin:18px 0 0"><a href="index.html">← Back to DriVIND</a></p>
+  </div>
 </main>
 </body>
 </html>

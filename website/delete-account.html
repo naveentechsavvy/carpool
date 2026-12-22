@@ -5,84 +5,333 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Delete your account · DriVIND</title>
   <meta name="description" content="How to delete your DriVIND account and what happens to your data.">
-  <link rel="icon" href="favicon.ico">
+  <meta name="theme-color" content="#134E4A">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Exo+2:ital,wght@1,800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <style>
+    .content { max-width: 960px; margin: 0 auto; padding: 0 24px 96px; }
+    .page-hero .wrap { max-width: 960px; }
+
+    /* Quick summary strip under the hero */
+    .glance { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-md); overflow: hidden; }
+    .glance div { padding: 22px 24px; display: flex; gap: 14px; align-items: center; }
+    .glance div + div { border-left: 1px dashed var(--line); }
+    .glance b { display: block; color: var(--brand-800); font-size: 15px; line-height: 1.3; }
+    .glance small { color: var(--muted); font-size: 13.5px; }
+    .glance .icon { width: 42px; height: 42px; }
+
+    /* The two ways to delete */
+    .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 48px; }
+    .way { position: relative; padding: 30px; }
+    .way .label { position: absolute; top: -13px; left: 26px; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; background: var(--brand-800); color: var(--saffron); }
+    .way.alt .label { background: var(--saffron); color: var(--brand-900); }
+    .way .top { display: flex; gap: 14px; align-items: center; margin: 6px 0 6px; }
+    .way h2 { font-size: 22px; margin: 0; }
+    .way .sub { color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+    .way > p { color: var(--muted); }
+    .way .done { display: flex; gap: 10px; align-items: flex-start; background: var(--brand-50); border-radius: 12px; padding: 12px 14px; margin: 6px 0 0; color: var(--brand-800); font-weight: 600; font-size: 15px; }
+    .way .done svg { width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--brand-600); }
+    .mail { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; border: 1px dashed #B5E0D9; background: var(--brand-50); margin: 16px 0 18px; }
+    .mail code { font: 700 15px/1.3 var(--font-display); color: var(--brand-800); word-break: break-all; }
+    .mail small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+
+    /* Data: deleted vs kept */
+    .data-head { margin: 64px 0 24px; }
+    .data-head h2 { font-size: clamp(26px, 3vw, 34px); }
+    .data { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .data .card { padding: 0; overflow: hidden; }
+    .data .head { display: flex; gap: 14px; align-items: center; padding: 20px 24px; }
+    .data .head h3 { margin: 0; font-size: 19px; }
+    .data .gone .head { background: var(--danger-100); }
+    .data .gone .head h3 { color: var(--danger); }
+    .data .kept .head { background: var(--saffron-100); }
+    .data .kept .head h3 { color: var(--saffron-700); }
+    .data .body { padding: 22px 24px 12px; }
+    .data .gone .icon { background: #fff; color: var(--danger); }
+    .data .kept .icon { background: #fff; color: var(--saffron-700); }
+
+    /* Ending */
+    .after { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; }
+    .after .card { display: flex; gap: 16px; align-items: flex-start; }
+    .after .card p { margin: 0; }
+    .help { margin-top: 48px; border-radius: var(--radius-lg); padding: 32px; display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      background: linear-gradient(140deg, var(--brand-800), var(--brand-600)); color: #D5EEEA; }
+    .help p { margin: 0; font-size: 17px; }
+    .help a.inline { color: var(--saffron); font-weight: 700; }
+
+
+    /* ---------- Readability ---------- */
+    /* both options read the same way: numbered steps, then the outcome or the action at the bottom */
+    .way { display: flex; flex-direction: column; }
+    .way ol.steps { margin: 14px 0 8px; }
+    .way ol.steps li { color: var(--ink); font-size: 16.5px; line-height: 1.6; padding-bottom: 22px; min-height: 64px; }
+    .way ol.steps li:last-child { padding-bottom: 6px; }
+    .way ol.steps a { font-weight: 700; }
+    .ways { align-items: start; }
+    .way .done { margin-top: 10px; }
+    .way .btn { margin-top: 8px; }
+    .way .btn { align-self: flex-start; }
+    .way .sub { color: var(--ink); opacity: .8; }
+    .mail { margin: 14px 0 6px; }
+    .data .body li, .after .card p, .callout p { color: var(--ink); line-height: 1.65; }
+    .data .body li { margin-bottom: 14px; }
+
+    /* ---------- Animation (calm: things arrive once, nothing keeps moving beside the text) ---------- */
+    /* hero: the road D draws itself and a car drives slowly around it, far from the text */
+    .page-hero .deco { opacity: 1; }
+    .deco-road { opacity: .16; stroke-dasharray: 100; animation: deco-draw 1.6s cubic-bezier(.6,0,.2,1) .2s both; }
+    .deco-lane { opacity: .16; }
+    .deco-car { opacity: .55; }
+    @keyframes deco-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+    .js-motion .page-hero h1 .w { display: inline-block; animation: word-up .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(.1s + var(--i) * .07s); }
+    .js-motion .page-hero .kicker { animation: fade-up .6s ease both; }
+    .js-motion .page-hero h1 + p { animation: fade-up .7s ease .5s both; }
+    @keyframes word-up { from { opacity: 0; transform: translateY(.4em); } to { opacity: 1; transform: none; } }
+    @keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+    /* option 1: when the card arrives, each step number pulses once in order, then the result appears */
+    .js-motion .way[data-play] ol.steps li:not(:last-child)::after { transform: scaleY(0); transform-origin: top; }
+    .js-motion .way[data-play] .done { opacity: 0; transform: translateY(8px); }
+    .way[data-play].in ol.steps li::before { animation: step-on .6s ease both; animation-delay: calc(.3s + var(--s) * .35s); }
+    .way[data-play].in ol.steps li:not(:last-child)::after { transition: transform .35s ease; transition-delay: calc(.5s + var(--s) * .35s); transform: none; }
+    .way[data-play].in .done { transition: opacity .5s ease 1.8s, transform .5s ease 1.8s; opacity: 1; transform: none; }
+    .way .done svg path { stroke-dasharray: 14; }
+    .way[data-play].in .done svg path { animation: check-draw .5s ease 2s both; }
+    ol.steps li:nth-child(1) { --s: 0; } ol.steps li:nth-child(2) { --s: 1; } ol.steps li:nth-child(3) { --s: 2; } ol.steps li:nth-child(4) { --s: 3; }
+    @keyframes step-on { 50% { transform: scale(1.15); box-shadow: 0 0 0 8px rgba(245,158,11,.3); } }
+    @keyframes check-draw { from { stroke-dashoffset: 14; } to { stroke-dashoffset: 0; } }
+
+    /* hover only: small, friendly icon movements */
+    .glance div { transition: background .2s; }
+    .glance div:hover { background: var(--brand-50); }
+    .glance svg .hand { transform-box: view-box; transform-origin: 12px 12px; transition: transform .8s ease; }
+    .glance div:hover svg .hand { transform: rotate(360deg); }
+    .glance .icon.maroon svg, .after .again .icon svg { transition: transform .7s cubic-bezier(.5,0,.3,1); }
+    .glance div:hover .icon.maroon svg, .after .again:hover .icon svg { transform: rotate(-360deg); }
+    .glance div:hover svg .zap { animation: zap .6s ease; }
+    @keyframes zap { 30% { opacity: .25; } 60% { opacity: 1; } 80% { opacity: .5; } }
+    .mail .icon.plane { overflow: hidden; }
+    .mail:hover .icon.plane svg { animation: plane .9s ease-in-out; }
+    @keyframes plane { 45% { transform: translate(18px, -18px) scale(.8); opacity: 0; } 46% { transform: translate(-18px, 18px) scale(.8); opacity: 0; } 100% { transform: none; opacity: 1; } }
+    .mail { transition: border-color .2s; }
+    .mail:hover { border-color: var(--brand-500); }
+    .way .btn:hover svg { animation: wiggle .5s ease; }
+    @keyframes wiggle { 25% { transform: rotate(-12deg); } 50% { transform: rotate(10deg); } 75% { transform: rotate(-5deg); } }
+    .data .gone .icon svg .lid { transform-box: view-box; transform-origin: 4px 7px; transition: transform .35s ease; }
+    .data .gone:hover .icon svg .lid { transform: rotate(-22deg) translateY(-1px); }
+    .callout:hover .icon svg { animation: wiggle .5s ease; }
+
+    @media (max-width: 800px) {
+      .glance { grid-template-columns: 1fr; }
+      .glance div + div { border-left: 0; border-top: 1px dashed var(--line); }
+      .ways, .data, .after { grid-template-columns: 1fr; }
+      .ways { gap: 34px; }
+      .content { padding: 0 18px 72px; }
+      .way { padding: 26px 20px; }
+      .help { padding: 26px 22px; }
+    }
+  </style>
 </head>
 <body>
-<header>
+
+<header class="site-header">
   <div class="bar">
-    <a class="brand" href="index.html"><img src="logo.png" alt=""><span><span class="name">Dri<span class="v">V</span><span class="ind">IND</span></span><br><span class="tag">Empty Seats, Full Journeys.</span></span></a>
-    <nav>
+    <a class="brand" href="index.html" aria-label="DriVIND home">
+      <img src="logo.svg" alt="">
+      <span><span class="logotype" role="img" aria-label="DriVIND"><span class="lt" aria-hidden="true">Dr<span class="lt-i">ı<span class="lt-dot"></span></span><svg class="lt-v" viewBox="0 0 100 92"><path d="M0 0H30L50 50L70 0H100L50 92Z"/></svg><span class="lt-ind">IND</span></span></span><small>Empty Seats, Full Journeys.</small></span>
+    </a>
+    <nav class="menu" aria-label="Main">
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#features">Features</a>
+      <a href="index.html#safety">Safety</a>
+      <a href="index.html#faq">FAQ</a>
+      <span class="sep" aria-hidden="true"></span>
       <a href="privacy.html">Privacy</a>
       <a href="terms.html">Terms</a>
       <a href="delete-account.html" aria-current="page">Delete account</a>
     </nav>
+    <a class="dl-btn" href="index.html#download" data-play-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Download</span></a>
+    <details class="menu-toggle">
+      <summary aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></summary>
+      <div class="panel">
+        <a href="index.html">Home</a>
+        <a href="index.html#how">How it works</a>
+        <a href="index.html#safety">Safety</a>
+        <a href="index.html#faq">FAQ</a>
+        <hr>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="delete-account.html" aria-current="page">Delete account</a>
+      </div>
+    </details>
   </div>
 </header>
 
 <main>
-  <h1>Delete your DriVIND account</h1>
-  <p class="updated">This page explains how to delete your account in the DriVIND app and what happens to your data.</p>
+  <section class="page-hero on-dark">
+    <svg class="deco" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+      <path id="decoD" class="deco-road" pathLength="100" d="M50 30h50a70 70 0 010 140H50z" stroke="#F59E0B" stroke-width="22" stroke-linejoin="round"/>
+      <path class="deco-lane" d="M50 30h50a70 70 0 010 140H50z" stroke="#134E4A" stroke-width="3" stroke-dasharray="10 9"/>
+      <g class="deco-car">
+        <path d="M7 -3 L22 -7 L22 7 L7 3 Z" fill="#FDE68A" opacity=".35"/>
+        <rect x="-8" y="-5" width="16" height="10" rx="3.5" fill="#fff"/>
+        <rect x="2" y="-4" width="3.2" height="8" rx="1" fill="#134E4A"/>
+        <rect x="-5.5" y="-3.6" width="2.2" height="7.2" rx="1" fill="#134E4A"/>
+        <animateMotion dur="24s" begin="1.4s" repeatCount="indefinite" rotate="auto"><mpath href="#decoD"/></animateMotion>
+      </g>
+    </svg>
+    <div class="wrap">
+      <span class="kicker">Account &amp; data</span>
+      <h1>Delete your DriVIND account</h1>
+      <p>This page explains how to delete your account in the DriVIND app and what happens to your data.</p>
+    </div>
+  </section>
 
-  <h2>Option 1: in the app (fastest)</h2>
-  <ol class="steps">
-    <li>Open DriVIND and log in.</li>
-    <li>Go to <strong>Profile → Settings</strong>.</li>
-    <li>Under <strong>Danger zone</strong>, tap <strong>Delete account</strong>.</li>
-    <li>Enter your password, type <strong>DELETE</strong> and tap <strong>Delete forever</strong>.</li>
-  </ol>
-  <p>Your account is deleted immediately and you are logged out on all devices.</p>
+  <div class="content">
+    <div class="glance lift" role="list">
+      <div role="listitem"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="zap" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span><span><b>Immediate in the app</b><small>Logged out on all devices</small></span></div>
+      <div role="listitem"><span class="icon saffron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path class="hand" d="M12 7v5l3 2"/></svg></span><span><b>Within 7 days by email</b><small>After we verify your number</small></span></div>
+      <div role="listitem"><span class="icon maroon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.7L3 8"/><path d="M3 3v5h5"/></svg></span><span><b>Sign up again any time</b><small>As a new account</small></span></div>
+    </div>
 
-  <h2>Option 2: by email (if you no longer have the app)</h2>
-  <p>Email <a href="mailto:privacy@drivind.com?subject=Delete%20my%20DriVIND%20account">privacy@drivind.com</a>
-    with the subject "Delete my DriVIND account" and the mobile number registered with DriVIND.
-    To protect you, we will confirm the request with a one-time code sent to that number before deleting
-    anything. We complete verified requests within 7 days and email you when it is done.</p>
+    <section class="ways">
+      <article class="card way" data-play>
+        <span class="label">Fastest</span>
+        <div class="top">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/></svg></span>
+          <h2>Option 1: in the app</h2>
+        </div>
+        <ol class="steps">
+          <li>Open DriVIND and log in.</li>
+          <li>Go to <strong>Profile → Settings</strong>.</li>
+          <li>Under <strong>Danger zone</strong>, tap <strong>Delete account</strong>.</li>
+          <li>Enter your password, type <strong>DELETE</strong> and tap <strong>Delete forever</strong>.</li>
+        </ol>
+        <p class="done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><span>Your account is deleted immediately and you are logged out on all devices.</span></p>
+      </article>
 
-  <div class="card">
-    <strong>Before you delete:</strong> cancel any trips you have published and any upcoming bookings,
-    and wait for pending driver earnings to be paid out. The app will remind you if something is still open.
+      <article class="card way alt">
+        <span class="label">No app?</span>
+        <div class="top">
+          <span class="icon saffron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3 6.5l9 6.5 9-6.5"/></svg></span>
+          <h2>Option 2: by email</h2>
+        </div>
+        <p class="sub">If you no longer have the app.</p>
+        <div class="mail">
+          <span class="icon plane" style="width:38px;height:38px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>
+          <span><small>Send to</small><code>privacy@drivind.com</code></span>
+        </div>
+        <ol class="steps">
+          <li>Email <a href="mailto:privacy@drivind.com?subject=Delete%20my%20DriVIND%20account">privacy@drivind.com</a> with the subject <strong>"Delete my DriVIND account"</strong>.</li>
+          <li>Include the <strong>mobile number</strong> registered with DriVIND.</li>
+          <li>To protect you, we will confirm the request with a <strong>one-time code</strong> sent to that number before deleting anything.</li>
+          <li>We complete verified requests <strong>within 7 days</strong> and email you when it is done.</li>
+        </ol>
+        <a class="btn btn-dark" href="mailto:privacy@drivind.com?subject=Delete%20my%20DriVIND%20account">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3 6.5l9 6.5 9-6.5"/></svg>
+          Email a deletion request
+        </a>
+      </article>
+    </section>
+
+    <div class="callout">
+      <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L2.4 17.5A2 2 0 004.1 20.5h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
+      <p><strong>Before you delete:</strong> cancel any trips you have published and any upcoming bookings,
+        and wait for pending driver earnings to be paid out. The app will remind you if something is still open.</p>
+    </div>
+
+    <div class="data-head">
+      <span class="kicker">Your data</span>
+      <h2>What happens to your data</h2>
+    </div>
+    <section class="data">
+      <article class="card gone">
+        <div class="head">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="lid" d="M4 7h16M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></span>
+          <h3>What is deleted</h3>
+        </div>
+        <div class="body">
+          <ul class="cross">
+            <li>Your phone number, email address and password</li>
+            <li>Your name, profile photo, gender, date of birth and bio</li>
+            <li>Driving licence, identity (women verification) and vehicle documents, including the uploaded images</li>
+            <li>Emergency contacts, saved routes, ride requests and blocked-user lists</li>
+            <li>UPI payout details</li>
+            <li>Notifications, devices and login sessions</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card kept">
+        <div class="head">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V9M10 13h4"/></svg></span>
+          <h3>What is kept, and for how long</h3>
+        </div>
+        <div class="body">
+          <ul class="info">
+            <li><strong>Trips, bookings, reviews and messages that involve other members</strong> stay in their
+              history, but your name is replaced with "Deleted user" and they are no longer linked to your phone
+              number or email.</li>
+            <li><strong>Payment and payout records</strong> are kept, without your contact details, for as long as
+              tax and accounting laws require (generally up to 8 years).</li>
+            <li><strong>Safety reports and SOS records</strong> may be kept for as long as needed to investigate and to meet legal requirements.</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <section class="after">
+      <div class="card again">
+        <span class="icon maroon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.7L3 8"/><path d="M3 3v5h5"/></svg></span>
+        <p>After deletion you can sign up again with the same mobile number, but it will be a new account
+          without your previous rides, ratings or verifications.</p>
+      </div>
+      <div class="card" style="background:var(--brand-50);border-style:dashed;border-color:#B5E0D9">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path class="bars" d="M10 9v6M14 9v6"/></svg></span>
+        <p>Want to take a break instead? <strong>Deactivate account</strong> in the same menu hides your profile,
+          and you can come back any time by logging in.</p>
+      </div>
+    </section>
+
+    <div class="help on-dark">
+      <p>Questions? See our <a class="inline" href="privacy.html">Privacy Policy</a> or write to
+        <a class="inline" href="mailto:privacy@drivind.com">privacy@drivind.com</a>.</p>
+      <a class="btn btn-primary" href="privacy.html">Read the Privacy Policy</a>
+    </div>
   </div>
-
-  <h2>What is deleted</h2>
-  <ul>
-    <li>Your phone number, email address and password</li>
-    <li>Your name, profile photo, gender, date of birth and bio</li>
-    <li>Driving licence, identity (women verification) and vehicle documents, including the uploaded images</li>
-    <li>Emergency contacts, saved routes, ride requests and blocked-user lists</li>
-    <li>UPI payout details</li>
-    <li>Notifications, devices and login sessions</li>
-  </ul>
-
-  <h2>What is kept, and for how long</h2>
-  <ul>
-    <li><strong>Trips, bookings, reviews and messages that involve other members</strong> stay in their
-      history, but your name is replaced with "Deleted user" and they are no longer linked to your phone
-      number or email.</li>
-    <li><strong>Payment and payout records</strong> are kept, without your contact details, for as long as
-      tax and accounting laws require (generally up to 8 years).</li>
-    <li><strong>Safety reports and SOS records</strong> may be kept for as long as needed to investigate and to meet legal requirements.</li>
-  </ul>
-  <p>After deletion you can sign up again with the same mobile number, but it will be a new account
-    without your previous rides, ratings or verifications.</p>
-
-  <p>Want to take a break instead? <strong>Deactivate account</strong> in the same menu hides your profile,
-    and you can come back any time by logging in.</p>
-
-  <p>Questions? See our <a href="privacy.html">Privacy Policy</a> or write to
-    <a href="mailto:privacy@drivind.com">privacy@drivind.com</a>.</p>
 </main>
 
-<footer>
-  <div class="bar">
-    <span>© DriVIND</span>
-    <a href="privacy.html">Privacy Policy</a>
-    <a href="terms.html">Terms of Service</a>
-    <a href="delete-account.html">Delete your account</a>
+<footer class="site-footer on-dark">
+  <div class="cols">
+    <div class="about">
+      <a class="brand" href="index.html"><img src="logo.svg" alt=""><span class="logotype" role="img" aria-label="DriVIND"><span class="lt" aria-hidden="true">Dr<span class="lt-i">ı<span class="lt-dot"></span></span><svg class="lt-v" viewBox="0 0 100 92"><path d="M0 0H30L50 50L70 0H100L50 92Z"/></svg><span class="lt-ind">IND</span></span></span></a>
+      <p>Empty Seats, Full Journeys. Share the journeys you are already making with verified people going the same way.</p>
+    </div>
+    <div>
+      <h4>Product</h4>
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#features">Features</a>
+      <a href="index.html#safety">Safety</a>
+      <a href="index.html#faq">FAQ</a>
+    </div>
+    <div>
+      <h4>Legal</h4>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="delete-account.html">Delete your account</a>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <a href="mailto:privacy@drivind.com">privacy@drivind.com</a>
+    </div>
   </div>
+  <div class="bottom"><span>© DriVIND. All rights reserved.</span><span>Made for shared journeys across India.</span></div>
 </footer>
+<script src="site.js" defer></script>
 </body>
 </html>

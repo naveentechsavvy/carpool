@@ -4,62 +4,1155 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DriVIND · Empty Seats, Full Journeys.</title>
-  <meta name="description" content="DriVIND is a shared-mobility app: share the journeys you are already making with verified drivers and passengers.">
-  <link rel="icon" href="favicon.ico">
+  <meta name="description" content="DriVIND connects people already making a journey with people going the same way, so they travel together and share the cost. Verified drivers, women-only rides, bike pooling and safety built in.">
+  <meta name="theme-color" content="#134E4A">
+  <meta property="og:title" content="DriVIND · Empty Seats, Full Journeys.">
+  <meta property="og:description" content="Share the journeys you are already making with verified people going the same way.">
+  <meta property="og:image" content="logo.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Exo+2:ital,wght@1,800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <style>
-    .hero { text-align: center; padding: 24px 0 8px; }
-    .hero img { width: 140px; height: 140px; border-radius: 28px; box-shadow: 0 8px 28px rgba(19, 78, 74, 0.25); }
-    .hero h1 { font-size: 44px; letter-spacing: 0.02em; margin-top: 20px; }
-    .hero .tagline { color: var(--gold); font-weight: 700; font-size: 20px; margin: 0; }
-    .hero .lead { max-width: 560px; margin: 16px auto 0; color: var(--muted); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 32px; }
-    .grid .card { margin: 0; }
-    .grid h3 { margin-top: 0; }
-    .soon { text-align: center; margin-top: 32px; color: var(--navy-dark); font-weight: 600; }
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative; overflow: hidden; color: #D5EEEA;
+      background:
+        radial-gradient(800px 420px at 90% -10%, rgba(245,158,11,0.20), transparent 65%),
+        radial-gradient(700px 500px at -10% 120%, rgba(20,133,123,0.45), transparent 60%),
+        linear-gradient(165deg, var(--brand-950) 0%, var(--brand-800) 50%, var(--brand-700) 100%);
+    }
+    .hero::before { /* map dots */
+      content: ""; position: absolute; inset: 0; opacity: 0.35;
+      background-image: radial-gradient(rgba(255,255,255,0.18) 1px, transparent 1.4px);
+      background-size: 26px 26px;
+      mask-image: linear-gradient(180deg, #000 30%, transparent 95%);
+      -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 95%);
+    }
+    .hero .route-bg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.5; }
+    .hero .wrap { position: relative; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; padding-top: 80px; padding-bottom: 96px; }
+    .hero h1 { color: #fff; font-size: clamp(42px, 6vw, 72px); margin: 18px 0 28px; }
+    .hero h1 em { font-style: normal; color: var(--saffron); position: relative; white-space: nowrap; }
+    .hero h1 em::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0.02em; height: 5px; border-radius: 4px;
+      background: repeating-linear-gradient(90deg, var(--saffron) 0 14px, transparent 14px 22px); opacity: 0.8; }
+    .hero .lead { color: #BCE4DD; max-width: 540px; font-size: 19px; }
+    .hero .actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; align-items: center; }
+    .hero .soon { display: inline-flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 700; color: var(--saffron);
+      background: rgba(245,158,11,0.10); border: 1px solid rgba(245,158,11,0.35); padding: 7px 14px 7px 10px; border-radius: 999px; }
+    .hero .soon i { width: 9px; height: 9px; border-radius: 50%; background: var(--saffron); box-shadow: 0 0 0 0 rgba(245,158,11,0.6); animation: ping 2s infinite; }
+    @keyframes ping { 70% { box-shadow: 0 0 0 10px rgba(245,158,11,0); } 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); } }
+    .hero .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; }
+
+    /* ---------- Phone mockup ---------- */
+    .device { position: relative; justify-self: center; }
+    .phone {
+      width: 300px; border-radius: 44px; padding: 12px; background: #09302D;
+      box-shadow: var(--shadow-lg), 0 0 0 2px rgba(255,255,255,0.06), inset 0 0 0 2px #1C5C56;
+      transform: rotate(-3deg);
+    }
+    .screen { border-radius: 34px; overflow: hidden; background: #F2F9F8; color: var(--ink); font-size: 13px; }
+    .screen .status { display: flex; justify-content: space-between; padding: 12px 22px 6px; font-weight: 700; font-size: 12px; background: var(--brand-800); color: #fff; }
+    .screen .appbar { background: var(--brand-800); color: #fff; padding: 6px 18px 18px; }
+    .screen .appbar .logotype { font-size: 19px; color: #fff; }
+    .screen .appbar .word { color: #fff; }
+    .screen .search { background: #fff; border-radius: 16px; margin: -10px 12px 10px; padding: 12px 14px; box-shadow: var(--shadow-md); position: relative; }
+    .screen .search div { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-weight: 700; }
+    .screen .search small { display: block; color: var(--muted); font-weight: 600; font-size: 10.5px; line-height: 1; }
+    .screen .search .dot { width: 10px; height: 10px; border-radius: 50%; border: 3px solid var(--brand-600); flex: none; }
+    .screen .search .dot.to { border-color: var(--saffron); }
+    .screen .search .link { position: absolute; left: 18px; top: 31px; height: 20px; width: 2px;
+      background: repeating-linear-gradient(180deg, #ADDCD4 0 3px, transparent 3px 6px); }
+    .screen .filters { display: flex; gap: 6px; padding: 0 12px 10px; }
+    .screen .filters span { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-weight: 700; font-size: 11px; color: var(--brand-700); }
+    .screen .filters span.on { background: var(--brand-700); color: #fff; border-color: var(--brand-700); }
+    .ride { background: #fff; border-radius: 16px; margin: 0 12px 10px; padding: 12px; box-shadow: var(--shadow-sm); }
+    .ride .who { display: flex; align-items: center; gap: 10px; }
+    .ride .av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--brand-600), var(--brand-800)); }
+    .ride .av.b { background: linear-gradient(135deg, var(--saffron), var(--saffron-700)); }
+    .ride .who b { display: block; line-height: 1.2; }
+    .ride .who small { color: var(--muted); font-weight: 600; font-size: 11px; }
+    .ride .ok { margin-left: auto; font-size: 10px; font-weight: 800; color: var(--brand-600); background: var(--brand-100); padding: 3px 8px; border-radius: 999px; }
+    .ride .times { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; margin: 10px 0; font-weight: 800; font-size: 12px; }
+    .ride .times i { height: 2px; background: repeating-linear-gradient(90deg, var(--saffron) 0 5px, transparent 5px 9px); }
+    .ride .times small { display: block; color: var(--muted); font-weight: 600; font-size: 10.5px; }
+    .ride .foot { display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed var(--line); padding-top: 9px; }
+    .ride .foot small { color: var(--muted); font-weight: 700; }
+    .ride .foot b { color: var(--brand-800); font-size: 15px; }
+    .ride .cta { display: block; text-align: center; margin-top: 10px; background: var(--saffron); color: var(--brand-900); font-weight: 800; border-radius: 12px; padding: 8px; }
+    .float {
+      position: absolute; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px;
+      background: #fff; color: var(--ink); box-shadow: var(--shadow-lg); font-weight: 800; font-size: 13px; white-space: nowrap;
+      animation: bob 5s ease-in-out infinite;
+    }
+    .float small { display: block; font-weight: 600; color: var(--muted); font-size: 11px; }
+    .float .icon { width: 34px; height: 34px; border-radius: 10px; }
+    .float .icon svg { width: 18px; height: 18px; }
+    .float.f1 { left: -175px; top: 70px; }
+    .float.f2 { right: -150px; top: 330px; animation-delay: -2s; }
+    .float.f3 { left: -150px; bottom: 30px; animation-delay: -3.5s; }
+    @keyframes bob { 50% { transform: translateY(-10px); } }
+
+    /* ---------- Road + car ---------- */
+    .road .car path { fill: var(--saffron); }
+
+    /* ---------- How it works ---------- */
+    .journey { position: relative; }
+    .journey .track {
+      position: absolute; left: 8%; right: 8%; top: 34px; height: 28px; border-radius: 28px; background: var(--brand-800);
+    }
+    .journey .track::after { content: ""; position: absolute; left: 18px; right: 18px; top: 50%; height: 3px; transform: translateY(-50%);
+      background: repeating-linear-gradient(90deg, var(--saffron) 0 18px, transparent 18px 32px); }
+    .stops { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .stop { text-align: center; }
+    .stop .pin {
+      width: 96px; height: 96px; margin: 0 auto 22px; border-radius: 50%; display: grid; place-items: center;
+      background: #fff; border: 6px solid var(--paper); box-shadow: 0 0 0 3px var(--brand-700), var(--shadow-md); color: var(--brand-700); position: relative;
+    }
+    .stop .pin svg { width: 38px; height: 38px; }
+    .stop .pin b { position: absolute; top: -6px; right: -6px; width: 32px; height: 32px; border-radius: 50%; background: var(--saffron); color: var(--brand-900); display: grid; place-items: center; font-size: 14px; border: 3px solid var(--paper); }
+    .stop p { color: var(--muted); max-width: 300px; margin: 0 auto; }
+
+    /* ---------- Audience ---------- */
+    .audience { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .panel { border-radius: var(--radius-lg); padding: 40px; position: relative; overflow: hidden; }
+    .panel h3 { font-size: 26px; margin: 18px 0 8px; }
+    .panel .muted { margin-bottom: 24px; }
+    .panel.drivers { background: var(--brand-800); color: #D5EEEA; }
+    .panel.drivers h3 { color: #fff; }
+    .panel.drivers .muted { color: #A3D6CE; }
+    .panel.passengers { background: #fff; border: 1px solid var(--line); }
+    .panel .tag { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; }
+    .panel.drivers .tag { background: rgba(245,158,11,0.14); color: var(--saffron); }
+    .panel.passengers .tag { background: var(--brand-100); color: var(--brand-700); }
+    .panel .tag svg { width: 16px; height: 16px; }
+    .panel .ghost { position: absolute; right: -30px; bottom: -30px; width: 200px; height: 200px; opacity: 0.07; }
+    .panel.drivers .ghost { color: #fff; }
+    .panel.passengers .ghost { color: var(--brand-700); }
+
+    /* ---------- Features bento ---------- */
+    .bento { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .bento .card { display: flex; flex-direction: column; gap: 14px; transition: transform .2s, box-shadow .2s; }
+    .bento .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .bento .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    .bento .big { grid-column: span 2; grid-row: span 2; background: linear-gradient(160deg, var(--brand-800), var(--brand-700)); border: 0; color: #D5EEEA; justify-content: space-between; }
+    .bento .big h3 { color: #fff; font-size: 24px; }
+    .bento .big p { color: #BCE4DD; font-size: 16px; }
+    .bento .big .map { border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); padding: 10px; }
+    .bento .big .map svg { width: 100%; height: auto; display: block; }
+
+    /* ---------- Principle band ---------- */
+    .principle { background: var(--saffron-100); border-top: 1px solid #FCD34D; border-bottom: 1px solid #FCD34D; }
+    .principle .wrap { display: grid; grid-template-columns: auto 1fr; gap: 32px; align-items: center; padding-top: 48px; padding-bottom: 48px; }
+    .principle .badge { width: 96px; height: 96px; border-radius: 28px; background: var(--brand-800); color: var(--saffron); display: grid; place-items: center; transform: rotate(-6deg); box-shadow: var(--shadow-md); }
+    .principle .badge svg { width: 48px; height: 48px; }
+    .principle h2 { font-size: clamp(24px, 3vw, 32px); margin-bottom: 8px; }
+    .principle p { margin: 0; color: #614B13; max-width: 760px; }
+
+    /* ---------- Safety ---------- */
+    .safety { background: var(--brand-950); color: #A3D6CE; position: relative; overflow: hidden; }
+    .safety::before { content: ""; position: absolute; inset: 0; opacity: 0.25;
+      background-image: radial-gradient(rgba(255,255,255,0.15) 1px, transparent 1.4px); background-size: 26px 26px; }
+    .safety .wrap { position: relative; }
+    .safety h2 { color: #fff; }
+    .safety .sf-layout { display: grid; grid-template-columns: .82fr 1.18fr; gap: 22px; align-items: stretch; }
+    .safety .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .safety .tile { position: relative; background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.09); border-radius: var(--radius); padding: 22px 22px 24px;
+      transition: background .25s, border-color .25s, transform .25s, box-shadow .25s; }
+    .safety .tile:hover { background: rgba(255,255,255,0.075); border-color: color-mix(in srgb, var(--c) 55%, transparent); transform: translateY(-4px); box-shadow: 0 18px 40px rgba(0,0,0,.25); }
+    .safety .tile-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .safety .tile .icon { width: 46px; height: 46px; border-radius: 14px; background: var(--c); color: #0A2F2C; box-shadow: 0 8px 20px color-mix(in srgb, var(--c) 30%, transparent); }
+    .safety .tile .icon svg { width: 23px; height: 23px; }
+    .safety .when { font: 700 11px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--c) 75%, #fff); padding: 6px 9px; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, transparent); }
+    .safety .tile h3 { color: #fff; margin: 16px 0 6px; font-size: 19px; }
+    .safety .tile p { margin: 0; font-size: 15px; color: #B0DED6; line-height: 1.6; }
+    .safety .tile.sos      { --c: #FF8A80; }
+    .safety .tile.live     { --c: #4ADE80; }
+    .safety .tile.verified { --c: #F59E0B; }
+    .safety .tile.contacts { --c: #7CC4FF; }
+    .safety .tile.report   { --c: #FDBA74; }
+    .safety .tile.private  { --c: #C4B5FD; }
+    /* small, hover-only icon motions */
+    .safety .tile svg * { transform-box: fill-box; transform-origin: center; }
+    .safety .tile.sos:hover .icon { animation: sf-pulse .9s ease-in-out infinite; }
+    @keyframes sf-pulse { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--c) 25%, transparent); } }
+    .safety .tile.live:hover .pin { animation: sf-bounce .7s ease-in-out infinite; }
+    @keyframes sf-bounce { 50% { transform: translateY(-3px); } }
+    .safety .tile.verified .tick { stroke-dasharray: 12; }
+    .safety .tile.verified:hover .tick { animation: sf-tick .6s ease-out; }
+    @keyframes sf-tick { from { stroke-dashoffset: 12; } }
+    .safety .tile.contacts:hover svg { animation: sf-ring .5s ease-in-out 2; }
+    @keyframes sf-ring { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+    .safety .tile.report .flag { transform-origin: left center; }
+    .safety .tile.report:hover .flag { animation: sf-wave .8s ease-in-out infinite; }
+    @keyframes sf-wave { 50% { transform: skewY(-8deg) scaleX(.92); } }
+    .safety .tile.private:hover .shackle { transform: translateY(-2px); transition: transform .25s; }
+
+    /* example live-trip screen */
+    .sf-live { display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: var(--radius-lg);
+      background: linear-gradient(160deg, rgba(15,118,110,.35), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 30px 60px rgba(0,0,0,.3); }
+    .sf-head { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 14.5px; }
+    .sf-head b { flex: 1; font-family: var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sf-eta { font-size: 12.5px; color: #A3D6CE; font-weight: 600; }
+    .sf-badge { display: inline-flex; align-items: center; gap: 6px; font: 800 11px/1 var(--font-display); letter-spacing: .1em; color: #FF8A80; background: rgba(255,138,128,.14); padding: 6px 9px; border-radius: 999px; }
+    .sf-badge i { width: 7px; height: 7px; border-radius: 50%; background: #FF8A80; animation: sf-blink 1.4s ease-in-out infinite; }
+    @keyframes sf-blink { 50% { opacity: .25; } }
+    .sf-map { width: 100%; height: auto; border-radius: 18px; background: #0A3330; }
+    .sf-done { stroke-dasharray: 100; stroke-dashoffset: 100; animation: sf-draw 9s linear infinite; }
+    @keyframes sf-draw { 85%, 100% { stroke-dashoffset: 0; } }
+    .sf-ping { transform-box: fill-box; transform-origin: center; animation: sf-ping 1.8s ease-out infinite; }
+    @keyframes sf-ping { from { transform: scale(.6); opacity: .6; } to { transform: scale(1.8); opacity: 0; } }
+    .sf-driver { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: rgba(255,255,255,.06); }
+    .sf-driver b { display: flex; align-items: center; gap: 8px; color: #fff; font-family: var(--font-display); font-size: 15.5px; }
+    .sf-driver small { color: #A3D6CE; font-size: 13px; }
+    .sf-av svg { width: 24px; height: 24px; }
+    .device .who .av svg { width: 60%; height: 60%; }
+    .sf-avs i svg { width: 16px; height: 16px; }
+    .sf-av { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--saffron); color: #0A2F2C; font: 800 17px/1 var(--font-display); flex: none; }
+    .sf-ok { display: inline-flex; align-items: center; gap: 4px; font: 700 11px/1 var(--font-display); color: #4ADE80; background: rgba(74,222,128,.14); padding: 4px 7px; border-radius: 999px; }
+    .sf-ok svg { width: 11px; height: 11px; stroke-width: 3.4; }
+    .sf-steps { list-style: none; margin: 0; padding: 4px 4px 0; display: grid; gap: 0; position: relative; }
+    .sf-steps li { position: relative; display: flex; align-items: center; gap: 12px; padding: 9px 0; font-size: 14px; color: #C6E8E2; }
+    .sf-steps li span { flex: 1; }
+    .sf-steps time { font-size: 12.5px; color: #86C2B9; font-weight: 600; }
+    .sf-steps i { position: relative; z-index: 1; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none; background: rgba(74,222,128,.16); color: #4ADE80; }
+    .sf-steps i svg { width: 13px; height: 13px; }
+    .sf-steps li:not(:last-child)::after { content: ""; position: absolute; left: 11px; top: 33px; height: 18px; width: 2px; background: repeating-linear-gradient(180deg, rgba(255,255,255,.25) 0 3px, transparent 3px 6px); }
+    .sf-steps .now i { background: rgba(245,158,11,.18); }
+    .sf-steps .now i::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--saffron); animation: sf-blink 1.4s ease-in-out infinite; }
+    .sf-steps .now span { color: #fff; font-weight: 600; }
+    .sf-steps .now time { color: var(--saffron); }
+    .sf-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; }
+    .sf-share { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #C6E8E2; }
+    .sf-share b { color: #fff; }
+    .sf-avs { display: flex; }
+    .sf-avs i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 800 12px/1 var(--font-display); font-style: normal; color: #0A2F2C; background: #7CC4FF; border: 2px solid #124541; }
+    .sf-avs i + i { margin-left: -9px; background: #C4B5FD; }
+    .sf-sos { position: relative; width: 58px; height: 58px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #F0534A; color: #fff; font: 800 15px/1 var(--font-display); letter-spacing: .04em; box-shadow: 0 10px 24px rgba(240,83,74,.45); }
+    .sf-sos::before, .sf-sos::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #FF8A80; animation: sf-sos 2.4s ease-out infinite; }
+    .sf-sos::after { animation-delay: 1.2s; }
+    @keyframes sf-sos { from { transform: scale(1); opacity: .8; } to { transform: scale(1.6); opacity: 0; } }
+
+    .safety .disclaimer { margin-top: 22px; display: flex; gap: 16px; align-items: center; padding: 16px 18px; border-radius: 18px;
+      background: rgba(255,138,128,.08); border: 1px solid rgba(255,138,128,.25); font-size: 14.5px; color: #B0DED6; }
+    .safety .disclaimer p { margin: 0; flex: 1; }
+    .safety .disclaimer b { color: #fff; }
+    .safety .disclaimer span.n { display: inline-grid; place-items: center; min-width: 52px; height: 40px; padding: 0 10px; border-radius: 12px; background: #F0534A; color: #fff; font: 800 17px/1 var(--font-display); flex: none; }
+    .sf-call { display: inline-flex; align-items: center; gap: 8px; flex: none; padding: 10px 16px; border-radius: 999px; text-decoration: none; font: 700 14px/1 var(--font-display); color: #fff; background: #F0534A; transition: transform .2s, background .2s; }
+    .sf-call svg { width: 16px; height: 16px; }
+    .sf-call:hover { color: #fff; background: #E0423A; transform: translateY(-2px); }
+    @media (prefers-reduced-motion: reduce) { .sf-badge i, .sf-ping, .sf-sos::before, .sf-sos::after, .sf-done { animation: none; } .sf-done { stroke-dashoffset: 40; } }
+
+    /* ---------- FAQ ---------- */
+    .faq { display: grid; grid-template-columns: 0.78fr 1.22fr; gap: 56px; align-items: start; }
+    .faq .side { position: sticky; top: 110px; }
+    .fq-help { display: flex; gap: 14px; margin-top: 28px; padding: 20px; border-radius: 18px; background: var(--brand-800); color: #C6E8E2; position: relative; overflow: hidden; }
+    .fq-help::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: repeating-linear-gradient(90deg, var(--saffron) 0 16px, transparent 16px 28px); opacity: .7; }
+    .fq-help b { color: #fff; font-family: var(--font-display); font-size: 17px; }
+    .fq-help p { margin: 4px 0 10px; font-size: 14.5px; }
+    .fq-help-ic { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: rgba(245,158,11,.15); color: var(--saffron); }
+    .fq-help-ic svg { width: 24px; height: 24px; }
+    .fq-mail { display: inline-flex; align-items: center; gap: 6px; color: var(--saffron); font-weight: 700; text-decoration: none; font-size: 15px; }
+    .fq-mail svg { width: 16px; height: 16px; transition: transform .2s; }
+    .fq-mail:hover { color: #FBBF24; } .fq-mail:hover svg { transform: translateX(4px); }
+
+    .fq-tools { margin-bottom: 18px; }
+    .fq-search { display: flex; align-items: center; gap: 10px; background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 0 16px; transition: border-color .2s, box-shadow .2s; }
+    .fq-search:focus-within { border-color: var(--brand-500); box-shadow: 0 0 0 4px rgba(15,118,110,.12); }
+    .fq-search svg { width: 20px; height: 20px; color: var(--muted); flex: none; }
+    .fq-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: var(--ink); padding: 14px 0; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .fq-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .fq-chip { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font: 700 13.5px/1 var(--font-display); color: var(--brand-700);
+      background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; transition: background .2s, color .2s, border-color .2s, transform .2s; }
+    .fq-chip svg { width: 15px; height: 15px; }
+    .fq-chip span { font: 700 11.5px/1 var(--font-body, inherit); padding: 3px 7px; border-radius: 999px; background: var(--brand-50); color: var(--brand-700); }
+    .fq-chip:hover { border-color: var(--brand-500); transform: translateY(-1px); }
+    .fq-chip[aria-pressed="true"] { background: var(--brand-700); border-color: var(--brand-700); color: #fff; }
+    .fq-chip[aria-pressed="true"] span { background: var(--saffron); color: var(--brand-900); }
+
+    .qa details { background: #fff; border: 1px solid var(--line); border-radius: 16px; margin-bottom: 10px; transition: border-color .2s, box-shadow .2s, transform .2s; scroll-margin-top: 110px; }
+    .qa details:hover { border-color: #B5E0D9; }
+    .qa details[open] { border-color: var(--brand-500); box-shadow: var(--shadow-md); }
+    .qa details.fq-hide { display: none; }
+    .qa summary { list-style: none; cursor: pointer; padding: 16px 18px; display: flex; align-items: center; gap: 14px; font-weight: 800; color: var(--brand-800); font-size: 16.5px; }
+    .qa summary::-webkit-details-marker { display: none; }
+    .qa summary:focus-visible { outline: 3px solid rgba(15,118,110,.35); outline-offset: 2px; border-radius: 16px; }
+    .qa .qt { flex: 1; }
+    .qi { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
+    .qi svg { width: 19px; height: 19px; }
+    .qi.basics  { background: var(--brand-50); color: var(--brand-600); }
+    .qi.booking { background: var(--saffron-100); color: var(--saffron-700); }
+    .qi.driving { background: #E6F7EF; color: #0F8A5F; }
+    .qi.safety  { background: #FDECEC; color: #C2413B; }
+    .qi.account { background: #EFEAFD; color: #6A47D8; }
+    .qa details[open] .qi, .qa summary:hover .qi { transform: scale(1.08) rotate(-6deg); }
+    .qx { flex: none; width: 30px; height: 30px; border-radius: 50%; position: relative; background: var(--brand-50); transition: background .25s, transform .3s; }
+    .qx::before, .qx::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2.5px; margin: -1.25px 0 0 -6px; border-radius: 2px; background: var(--brand-600); transition: transform .3s; }
+    .qx::after { transform: rotate(90deg); }
+    .qa details[open] .qx { background: var(--saffron); transform: rotate(180deg); }
+    .qa details[open] .qx::before, .qa details[open] .qx::after { background: var(--brand-900); }
+    .qa details[open] .qx::after { transform: rotate(0deg); }
+    .ans { display: grid; grid-template-rows: 1fr; }
+    .ans > div { overflow: hidden; padding: 0 22px 20px 68px; color: var(--body, #3A4C48); font-size: 16px; line-height: 1.65; }
+    .ans p { margin: 0 0 10px; } .ans p:last-child { margin: 0; }
+    .ans ul, .ans ol { margin: 0 0 10px; padding-left: 20px; } .ans li { margin: 4px 0; } .ans li::marker { color: var(--saffron-700); font-weight: 800; }
+    .ans b { color: var(--brand-800); }
+    .js-faq .ans { transition: grid-template-rows .35s cubic-bezier(.2,.8,.2,1); }
+    .js-faq details.closing .ans, .js-faq details.opening .ans { grid-template-rows: 0fr; }
+    .js-faq details.closing .ans > div, .js-faq details.opening .ans > div { padding-bottom: 0; }
+    .ans > div { transition: padding .35s; }
+    .fq-empty { text-align: center; padding: 28px 20px; border: 1.5px dashed var(--line); border-radius: 16px; color: var(--muted); background: #fff; }
+    .qa details.fq-fold { display: none; }
+    .fq-more { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 4px; padding: 14px; cursor: pointer;
+      font: 700 15px/1 var(--font-display); color: var(--brand-700); background: var(--brand-50); border: 1.5px dashed #B5E0D9; border-radius: 16px; transition: background .2s, border-color .2s; }
+    .fq-more[hidden] { display: none; }
+    .fq-more span { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: var(--saffron); color: var(--brand-900); }
+    .fq-more svg { width: 18px; height: 18px; transition: transform .25s; }
+    .fq-more:hover { background: #E1F2EF; border-color: var(--brand-500); } .fq-more:hover svg { transform: translateY(3px); }
+    mark.fq-hit { background: var(--saffron-100); color: inherit; border-radius: 4px; padding: 0 2px; box-shadow: inset 0 -2px 0 #FCD34D; }
+
+    /* ---------- Final CTA ---------- */
+    .final { padding: 0 0 96px; }
+    .final .box {
+      position: relative; overflow: hidden; border-radius: 36px; padding: 64px 56px; color: #D5EEEA;
+      background: radial-gradient(520px 320px at 100% 0%, rgba(45,212,191,0.35), transparent 70%), linear-gradient(140deg, var(--brand-800), var(--brand-600));
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; align-items: center;
+    }
+    .final h2 { color: #fff; }
+    .final p { color: #D5EEEA; max-width: 520px; margin-bottom: 26px; }
+/* ---------- Get ready: car picks someone up, drives the D, and the app logo appears ---------- */
+    .scene { position: relative; justify-self: center; width: 100%; max-width: 470px; }
+    .sc-stage { position: relative; }
+    .sc { display: block; width: 100%; height: auto; overflow: visible; }
+    .sc-tile, .sc-v, .sc-dot, .sc-plus, .sc-person-in, .sc-ring, .sc-tag, .sc-spark { transform-box: fill-box; transform-origin: center; }
+    .sc-cam { transform-box: view-box; transform-origin: 277px 512px; }
+    /* the real logo file sits exactly over the tile's final spot and takes over at the end */
+    .sc-final { position: absolute; left: 15.73%; top: 0; width: 68.54%; height: auto; aspect-ratio: 1; border-radius: 22.46%; opacity: 0; pointer-events: none; }
+    .sc-tile { opacity: 0; transform: scale(.82); }
+    .sc-v { opacity: 0; transform: translateY(-120px) scale(.6); }
+    .sc-dot, .sc-beam, .sc-plus, .sc-spark { opacity: 0; }
+    .sc-dot, .sc-spark { transform: scale(0); }
+    .sc-car { opacity: 0; }
+    .sc-plus { font: 800 84px/1 var(--font-display); fill: var(--saffron); }
+    .sc-tag text { font: 800 32px/1 var(--font-display); fill: #0A2F2C; }
+    .sc-tag { animation: sc-bob 1.6s ease-in-out infinite; }
+    @keyframes sc-bob { 50% { transform: translateY(-8px); } }
+    .sc-ring { animation: sc-ring 1.6s ease-out infinite; }
+    @keyframes sc-ring { from { transform: scale(.7); opacity: .5; } to { transform: scale(1.5); opacity: 0; } }
+    .sc-wave { transform-origin: 30px -10px; transform-box: view-box; animation: sc-wave 1s ease-in-out infinite; }
+    @keyframes sc-wave { 50% { transform: rotate(-22deg); } }
+    .sc-shine { transform-box: view-box; transform-origin: 0 0; }
+
+    .scene.play .sc-car { opacity: 1; }
+    .scene.play .sc-person-in { animation: sc-hop .8s 1.75s cubic-bezier(.5,0,.75,0) forwards; }
+    @keyframes sc-hop { 30% { transform: translateY(-24px); } to { transform: translateY(150px) scale(.25); opacity: 0; } }
+    .scene.play .sc-plus { animation: sc-plus 1.1s 2.4s ease-out forwards; }
+    @keyframes sc-plus { 0% { opacity: 0; transform: translateY(20px) scale(.6); } 25% { opacity: 1; transform: translateY(0) scale(1.1); } 100% { opacity: 0; transform: translateY(-70px); } }
+    .scene.play .sc-draw { animation: sc-draw 3.4s 3.6s linear forwards; }
+    @keyframes sc-draw { to { stroke-dashoffset: 0; } }
+    .scene.play .sc-ghost { animation: sc-out .6s 6.6s forwards; }
+    .scene.play .sc-street { animation: sc-out .8s 6.4s forwards; }
+    @keyframes sc-out { to { opacity: 0; } }
+    .scene.play .sc-aura { animation: sc-aura 1s 7.2s forwards; }
+    @keyframes sc-aura { to { opacity: 0; } }
+    .scene.play .sc-cam { animation: sc-cam 1.1s 7.4s cubic-bezier(.6,0,.2,1) forwards; }
+    @keyframes sc-cam { to { transform: translateX(-235px); } }
+    .scene.play .sc-tile { animation: sc-tile .9s 7.5s cubic-bezier(.2,.9,.3,1.2) forwards; }
+    @keyframes sc-tile { to { opacity: 1; transform: none; } }
+    .scene.play .sc-beam { animation: sc-in .6s 7.8s forwards; }
+    @keyframes sc-in { to { opacity: 1; } }
+    .scene.play .sc-v { animation: sc-v .7s 8.1s cubic-bezier(.3,1.5,.5,1) forwards; }
+    @keyframes sc-v { to { opacity: 1; transform: none; } }
+    .scene.play .sc-dot { animation: sc-dot .5s 8.6s cubic-bezier(.3,1.8,.5,1) forwards; }
+    @keyframes sc-dot { to { opacity: 1; transform: none; } }
+    .scene.play .sc-shine { animation: sc-shine 1.1s 9s ease-in-out forwards; }
+    @keyframes sc-shine { to { transform: translateX(1500px); } }
+    .scene.play .sc-spark { animation: sc-spark 1.4s calc(9.1s + var(--d) * .15s) ease-out forwards; }
+    @keyframes sc-spark { 0% { opacity: 0; transform: scale(0) rotate(0); } 40% { opacity: 1; transform: scale(1.1) rotate(45deg); } 100% { opacity: 0; transform: scale(.4) rotate(90deg); } }
+    .scene.play .sc-final { animation: sc-in .5s 9.6s forwards; }
+    .scene.play .sc-stage { animation: sc-float 6s 10.4s ease-in-out infinite; }
+    @keyframes sc-float { 50% { transform: translateY(-10px) rotate(-2deg); } }
+
+    /* finished state (reduced motion, or no JavaScript support) shows the real logo straight away */
+    .scene.done .sc { visibility: hidden; }
+    .scene.done .sc-final { opacity: 1; }
+
+    .sc-replay { position: absolute; left: 50%; bottom: -34px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; cursor: pointer;
+      font: 700 12.5px/1 var(--font-display); color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); border-radius: 999px;
+      opacity: 0; pointer-events: none; transition: opacity .4s, background .2s; }
+    .sc-replay svg { width: 14px; height: 14px; transition: transform .4s; }
+    .sc-replay:hover { background: rgba(255,255,255,.2); } .sc-replay:hover svg { transform: rotate(-200deg); }
+    .scene.ended .sc-replay { opacity: 1; pointer-events: auto; }
+
+
+    /* ---------- How it works: animation ---------- */
+    .journey .track::after { animation: lane 1.1s linear infinite; }
+    @keyframes lane { to { background-position: 32px 0; } }
+    .journey .runner { position: absolute; top: 50%; left: 0; width: 40px; height: 22px; margin: -11px 0 0 -20px; opacity: 0;
+      filter: drop-shadow(0 0 6px rgba(252,211,77,.55)); }
+    .journey.in .runner { animation: run 11s cubic-bezier(.45,0,.55,1) .9s infinite; }
+    /* the car pulls into each stop (hidden under the pin for a moment), waits, and drives on */
+    @keyframes run {
+      0% { left: 0%; opacity: 0; } 3% { opacity: 1; }
+      9%, 18% { left: 10.3%; }
+      40%, 50% { left: 50%; }
+      72%, 82% { left: 89.7%; }
+      97% { opacity: 1; } 100% { left: 100%; opacity: 0; }
+    }
+    .journey.in .stop .pin { animation: arrive 11s ease-out infinite; }
+    .journey.in .stop:nth-child(1) .pin { animation-delay: .9s; }
+    .journey.in .stop:nth-child(2) .pin { animation-delay: 4.42s; }
+    .journey.in .stop:nth-child(3) .pin { animation-delay: 7.94s; }
+    @keyframes arrive {
+      0%, 7% { box-shadow: 0 0 0 3px var(--brand-700), var(--shadow-md); transform: none; }
+      9% { box-shadow: 0 0 0 3px var(--saffron), 0 0 0 10px rgba(245,158,11,.25), var(--shadow-md); transform: scale(1.08); }
+      12%, 17% { box-shadow: 0 0 0 3px var(--saffron), 0 0 0 16px rgba(245,158,11,0), var(--shadow-md); transform: scale(1.04); color: var(--saffron-700, #B45309); }
+      24%, 100% { box-shadow: 0 0 0 3px var(--brand-700), var(--shadow-md); transform: none; }
+    }
+    .journey.in .stop .pin svg { animation: icon-hop 11s ease-out infinite; animation-delay: inherit; }
+    @keyframes icon-hop { 0%, 8% { transform: none; } 10% { transform: translateY(-5px) scale(1.12); } 13% { transform: none; } 100% { transform: none; } }
+
+    /* entrance: road draws in, then the stops rise one by one and their numbers pop */
+    .js-motion .journey .track { transform: scaleX(0); transform-origin: left center; transition: transform 1.1s cubic-bezier(.6,0,.2,1); }
+    .js-motion .journey.in .track { transform: none; }
+    .js-motion .journey .stop { opacity: 0; transform: translateY(26px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+    .js-motion .journey .stop .pin b { transform: scale(0); transition: transform .45s cubic-bezier(.3,1.7,.5,1); }
+    .js-motion .journey.in .stop { opacity: 1; transform: none; }
+    .js-motion .journey.in .stop .pin b { transform: none; }
+    .js-motion .journey .stop:nth-child(1) { transition-delay: .25s; }
+    .js-motion .journey .stop:nth-child(1) .pin b { transition-delay: .7s; }
+    .js-motion .journey .stop:nth-child(2) { transition-delay: .5s; }
+    .js-motion .journey .stop:nth-child(2) .pin b { transition-delay: .95s; }
+    .js-motion .journey .stop:nth-child(3) { transition-delay: .75s; }
+    .js-motion .journey .stop:nth-child(3) .pin b { transition-delay: 1.2s; }
+
+    /* ---------- Other touches ---------- */
+    .hero .route-bg path { animation: flow 6s linear infinite; }
+    @keyframes flow { to { stroke-dashoffset: -260; } }
+    .bento .big .map .flow { animation: flow 5s linear infinite; }
+    @keyframes logo-float { 0%, 100% { transform: rotate(6deg) translateY(0); } 50% { transform: rotate(3deg) translateY(-10px); } }
+    .panel .ghost { animation: ghost-drift 9s ease-in-out infinite; }
+    @keyframes ghost-drift { 50% { transform: translate(-14px, -10px) rotate(-6deg); } }
+    .principle .badge svg { animation: badge-tilt 4s ease-in-out infinite; }
+    @keyframes badge-tilt { 0%, 70%, 100% { transform: none; } 80% { transform: rotate(-12deg); } 90% { transform: rotate(8deg); } }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1080px) {
+      .float.f1 { left: -120px; } .float.f2 { right: -60px; } .float.f3 { left: -100px; }
+      .bento { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .hero .wrap { grid-template-columns: 1fr; padding-top: 56px; padding-bottom: 72px; text-align: center; }
+      .hero .lead { margin-left: auto; margin-right: auto; }
+      .hero .actions, .hero .chips { justify-content: center; }
+      .device { margin-top: 12px; }
+      .audience { grid-template-columns: 1fr; }
+      .safety .sf-layout { grid-template-columns: 1fr; }
+      .sf-live { max-width: 520px; width: 100%; justify-self: center; }
+      .faq { grid-template-columns: 1fr; gap: 28px; }
+      .faq .side { position: static; }
+      .ans > div { padding-left: 22px; }
+      .qa summary { font-size: 15.5px; gap: 12px; padding: 14px; }
+      .final .box { grid-template-columns: 1fr; text-align: center; padding: 48px 28px; }
+      .final p { margin-left: auto; margin-right: auto; }
+      .final .scene { order: -1; max-width: 340px; margin: -12px auto 30px; }
+    }
+    @media (max-width: 680px) {
+      .journey .track { left: 46px; right: auto; top: 0; bottom: 0; width: 22px; height: auto; }
+      .journey .track::after { left: 50%; right: auto; top: 16px; bottom: 16px; width: 3px; height: auto; transform: translateX(-50%);
+        background: repeating-linear-gradient(180deg, var(--saffron) 0 14px, transparent 14px 26px); }
+      .stops { grid-template-columns: 1fr; gap: 26px; }
+      .stop { display: grid; grid-template-columns: 92px 1fr; gap: 16px; text-align: left; align-items: center; }
+      .stop .pin { width: 76px; height: 76px; margin: 0 0 0 19px; }
+      .stop .pin svg { width: 30px; height: 30px; }
+      .stop p { margin: 0; }
+      .journey .track::after { animation-name: lane-v; }
+      .journey .runner { left: 50%; top: 0; margin: -11px 0 0 -20px; transform: rotate(90deg); }
+      .journey.in .runner { animation-name: run-v; }
+      .js-motion .journey .track { transform: scaleY(0); transform-origin: center top; }
+      .bento { grid-template-columns: 1fr; }
+      .bento .big { grid-column: auto; grid-row: auto; }
+      .safety .grid { grid-template-columns: 1fr; }
+      .safety .disclaimer { flex-wrap: wrap; align-items: flex-start; }
+      .safety .disclaimer p { flex-basis: calc(100% - 70px); }
+      .sf-call { margin-left: 68px; }
+      .principle .wrap { grid-template-columns: 1fr; text-align: center; }
+      .principle .badge { margin: 0 auto; width: 76px; height: 76px; }
+      .panel { padding: 28px 22px; }
+      .phone { width: 270px; }
+      .float { display: none; }
+    }
+    @keyframes lane-v { to { background-position: 0 26px; } }
+    @keyframes run-v {
+      0% { top: 0%; opacity: 0; } 3% { opacity: 1; }
+      9%, 18% { top: 16%; }
+      40%, 50% { top: 50%; }
+      72%, 82% { top: 84%; }
+      97% { opacity: 1; } 100% { top: 100%; opacity: 0; }
+    }
   </style>
 </head>
 <body>
-<header>
+
+<header class="site-header">
   <div class="bar">
-    <a class="brand" href="index.html"><img src="logo.png" alt=""><span><span class="name">Dri<span class="v">V</span><span class="ind">IND</span></span><br><span class="tag">Empty Seats, Full Journeys.</span></span></a>
-    <nav>
+    <a class="brand" href="index.html" aria-label="DriVIND home">
+      <img src="logo.svg" alt="">
+      <span><span class="logotype" role="img" aria-label="DriVIND"><span class="lt" aria-hidden="true">Dr<span class="lt-i">ı<span class="lt-dot"></span></span><svg class="lt-v" viewBox="0 0 100 92"><path d="M0 0H30L50 50L70 0H100L50 92Z"/></svg><span class="lt-ind">IND</span></span></span><small>Empty Seats, Full Journeys.</small></span>
+    </a>
+    <nav class="menu" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#safety">Safety</a>
+      <a href="#faq">FAQ</a>
+      <span class="sep" aria-hidden="true"></span>
       <a href="privacy.html">Privacy</a>
       <a href="terms.html">Terms</a>
       <a href="delete-account.html">Delete account</a>
     </nav>
+    <a class="dl-btn" href="#download" data-play-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Download</span></a>
+    <details class="menu-toggle">
+      <summary aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></summary>
+      <div class="panel">
+        <a href="#how">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#safety">Safety</a>
+        <a href="#faq">FAQ</a>
+        <hr>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="delete-account.html">Delete account</a>
+      </div>
+    </details>
   </div>
 </header>
 
 <main>
-  <section class="hero">
-    <img src="logo.png" alt="DriVIND logo">
-    <h1>Dri<span class="v">V</span><span class="ind">IND</span></h1>
-    <p class="tagline">Empty Seats, Full Journeys.</p>
-    <p class="lead">Share the journeys you are already making. Drivers fill empty seats and share costs;
-      passengers get a comfortable, affordable ride with verified people going the same way.</p>
+  <!-- ================= HERO ================= -->
+  <section class="hero on-dark">
+    <svg class="route-bg" viewBox="0 0 1440 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M-40 620 C 240 520, 300 380, 560 400 S 900 560, 1100 380 S 1360 120, 1500 160" fill="none" stroke="#F59E0B" stroke-width="3" stroke-dasharray="14 12" opacity="0.5"/>
+      <path d="M-40 700 C 300 640, 520 560, 760 600 S 1200 640, 1500 520" fill="none" stroke="#96CFC6" stroke-width="2" stroke-dasharray="6 10" opacity="0.25"/>
+      <circle cx="560" cy="400" r="7" fill="#F59E0B"/><circle cx="560" cy="400" r="16" fill="#F59E0B" opacity="0.2"/>
+      <circle cx="1100" cy="380" r="7" fill="#F59E0B"/><circle cx="1100" cy="380" r="16" fill="#F59E0B" opacity="0.2"/>
+    </svg>
+    <div class="wrap">
+      <div>
+        <span class="soon"><i></i>Coming soon to Google Play</span>
+        <h1>Going the <span style="white-space:nowrap">same way?</span><br><em>Go together.</em></h1>
+        <p class="lead">You are making the journey anyway. <b style="color:#fff">DriVIND</b> connects you with verified people going the same way, so you travel together and share the cost.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#how">See how it works
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-ghost" href="#drive">I want to drive</a>
+        </div>
+        <div class="chips">
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>Verified drivers</span>
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M12 12v9M9 18h6"/></svg>Women-only rides</span>
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-8h4l4 8M10 9l-1-3H7"/></svg>Cars &amp; bikes</span>
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18"/></svg>UPI &amp; cards</span>
+        </div>
+      </div>
+
+      <div class="device" aria-hidden="true">
+        <div class="phone">
+          <div class="screen">
+            <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+            <div class="appbar"><span class="logotype" role="img" aria-label="DriVIND"><span class="lt" aria-hidden="true">Dr<span class="lt-i">ı<span class="lt-dot"></span></span><svg class="lt-v" viewBox="0 0 100 92"><path d="M0 0H30L50 50L70 0H100L50 92Z"/></svg><span class="lt-ind">IND</span></span></span></div>
+            <div class="search">
+              <span class="link"></span>
+              <div><span class="dot"></span><span><small>From</small>Indiranagar</span></div>
+              <div><span class="dot to"></span><span><small>To</small>Whitefield</span></div>
+            </div>
+            <div class="filters"><span class="on">Today</span><span>8:30 AM</span><span>1 seat</span></div>
+            <div class="ride">
+              <div class="who"><span class="av"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c0-4.1 3.4-6.8 7.5-6.8s7.5 2.7 7.5 6.8z"/></svg></span><span><b>Car driver</b><small>★ 4.9 · Hatchback · EV</small></span><span class="ok">VERIFIED</span></div>
+              <div class="times"><span>8:30<small>Indiranagar</small></span><i></i><span style="text-align:right">9:15<small>Whitefield</small></span></div>
+              <div class="foot"><small>2 seats left</small><b>₹90 <small>/ seat</small></b></div>
+              <span class="cta">Request seat</span>
+            </div>
+            <div class="ride">
+              <div class="who"><span class="av b"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c0-4.1 3.4-6.8 7.5-6.8s7.5 2.7 7.5 6.8z"/></svg></span><span><b>Bike rider</b><small>★ 4.8 · Bike pool</small></span><span class="ok">VERIFIED</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="float f1"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Plate checked<small>Vehicle photo verified</small></span></div>
+        <div class="float f2"><span class="icon saffron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg></span><span>Seat confirmed!<small>Chat with your driver</small></span></div>
+        <div class="float f3"><span class="icon maroon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M12 12v9M9 18h6"/></svg></span><span>Women-only<small>Ride with women only</small></span></div>
+      </div>
+    </div>
   </section>
 
-  <section class="grid">
-    <div class="card"><h3>Verified members</h3>Drivers, licences and vehicles are checked, including a photo of the number plate.</div>
-    <div class="card"><h3>Women-only rides</h3>Verified women can choose to ride only with other women.</div>
-    <div class="card"><h3>Safety built in</h3>Live trip sharing, emergency contacts, SOS, ratings and reporting.</div>
-    <div class="card"><h3>Fair, shared costs</h3>Pay securely in the app; drivers get paid to their UPI ID.</div>
+  <div class="road" aria-hidden="true">
+    <svg class="car" viewBox="0 0 46 22"><path d="M6 15c0-1 .6-1.8 1.4-2.2L12 6.5C13 5 14.4 4 16.3 4h11.4c1.8 0 3.4.9 4.4 2.4l3.7 5.6h4.2c2.2 0 4 1.8 4 4v1H40a4 4 0 00-8 0H16a4 4 0 00-8 0H6v-2zm11-9l-3.4 6H23V6h-6zm8 0v6h9l-3.2-4.8c-.5-.8-1.3-1.2-2.2-1.2H25zM12 21a3 3 0 110-6 3 3 0 010 6zm24 0a3 3 0 110-6 3 3 0 010 6z"/></svg>
+    <svg viewBox="0 -12 46 36" class="bike"><g class="riders" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 7.5L11 0.5" stroke="#FDE68A" stroke-width="3"/><circle cx="11.6" cy="-4.2" r="3.6" fill="#FDE68A" stroke="none"/><path d="M16 7.5L18.5 0L25 3" stroke="#F59E0B" stroke-width="3"/><path d="M25 3L31.5 3.6" stroke="#F59E0B" stroke-width="2.6"/><circle cx="19.4" cy="-5" r="3.9" fill="#F59E0B" stroke="none"/><path d="M17 -6.2h6" stroke="#0B3B37" stroke-width="1.6"/></g><g fill="#F59E0B"><path d="M3 16C3 11.5 6 9 10.5 9H20c1.5 0 2 1 1.6 2.4L20.4 16Z"/><rect x="7.5" y="6" width="11" height="2.8" rx="1.4"/><rect x="19" y="13.6" width="11" height="2.6" rx="1.3"/><circle cx="10" cy="19" r="4.6"/><circle cx="37" cy="19" r="4.6"/></g><g fill="none" stroke="#F59E0B" stroke-linecap="round"><path d="M29 15.5L33.6 3.6" stroke-width="3.2"/><path d="M31 3.4h5.6" stroke-width="2.6"/><path d="M31.5 17.5a5.6 5.6 0 0111 0" stroke-width="2"/></g><circle cx="10" cy="19" r="1.7" fill="#0B3B37"/><circle cx="37" cy="19" r="1.7" fill="#0B3B37"/><circle cx="35.2" cy="7.6" r="1.6" fill="#FEF3C7"/></svg>
+  </div>
+
+  <!-- ================= HOW IT WORKS ================= -->
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head center">
+        <span class="kicker">How it works</span>
+        <h2>From empty seat to shared ride, in three stops</h2>
+        <p class="lead">No new trips on the road. Just better use of the ones already happening.</p>
+      </div>
+      <div class="journey" data-play>
+        <div class="track" aria-hidden="true"><svg class="runner" viewBox="0 0 36 20"><rect x="1" y="2" width="33" height="16" rx="6" fill="#F59E0B"/><path d="M22 4.5h4q2.2 5.5 0 11h-4z" fill="#134E4A"/><path d="M6 5h3v10H6q-1.6-5 0-10z" fill="#134E4A"/><rect x="10.5" y="5" width="10" height="10" rx="2" fill="#FCD34D"/><rect x="32" y="3.5" width="2.5" height="3" rx="1" fill="#FEF3C7"/><rect x="32" y="13.5" width="2.5" height="3" rx="1" fill="#FEF3C7"/></svg></div>
+        <div class="stops">
+          <div class="stop">
+            <div class="pin"><b>1</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1.5-5.5A2 2 0 019.4 10h5.2a2 2 0 011.9 1.5L18 17"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/><path d="M12 3v4M10 5h4"/></svg></div>
+            <div><h3>Offer your empty seats</h3><p>Drivers publish a trip they are already making, with stops along the way, the seats free and the price per seat.</p></div>
+          </div>
+          <div class="stop">
+            <div class="pin"><b>2</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></div>
+            <div><h3>Find a ride on your route</h3><p>Passengers search their route, check the driver's profile, ratings and vehicle, and request a seat.</p></div>
+          </div>
+          <div class="stop">
+            <div class="pin"><b>3</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-2.8 2.2-5 5-5h8c2.8 0 5 2.2 5 5"/></svg></div>
+            <div><h3>Travel together, share the cost</h3><p>When the driver accepts, chat in the app, pay your share securely and rate each other after the trip.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <p class="soon">Coming soon to Google Play.</p>
+  <!-- ================= AUDIENCE ================= -->
+  <section class="section" style="padding-top:0" id="drive">
+    <div class="wrap audience">
+      <div class="panel drivers on-dark">
+        <svg class="ghost" viewBox="0 0 24 24" fill="currentColor"><path d="M5 17h14l-1.5-5.5A2 2 0 0015.6 10H8.4a2 2 0 00-1.9 1.5L5 17zm3 3a2 2 0 110-4 2 2 0 010 4zm8 0a2 2 0 110-4 2 2 0 010 4z"/></svg>
+        <span class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 14.5V21M9.6 11.2L3.5 9.5M14.4 11.2l6.1-1.7"/></svg>For drivers &amp; riders</span>
+        <h3>Your daily drive, now cheaper</h3>
+        <p class="muted">Going to work, college or your home town? Fill the seats you would drive empty and share the running cost.</p>
+        <ul class="check">
+          <li>Publish trips with stops, seats and your price per seat</li>
+          <li>Accept or decline every request: you choose who rides</li>
+          <li>Cars and two-wheelers, fuel or electric</li>
+          <li>Start with free rides and keep 100% of what passengers pay in the app</li>
+          <li>Earnings paid to your UPI ID, usually every week</li>
+          <li>Drive the same way daily? Set up a repeat ride once</li>
+        </ul>
+      </div>
+      <div class="panel passengers">
+        <svg class="ghost" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a6 6 0 00-6 6c0 4.5 6 12 6 12s6-7.5 6-12a6 6 0 00-6-6zm0 8.5A2.5 2.5 0 1112 5.5a2.5 2.5 0 010 5z"/></svg>
+        <span class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-6.5-6-11a6 6 0 1112 0c0 4.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>For passengers</span>
+        <h3>A comfortable ride, at a fair share</h3>
+        <p class="muted">Skip the crowded bus and the expensive cab. Ride with someone already going your way.</p>
+        <ul class="check">
+          <li>Search by route or place name: spelling mistakes are fine</li>
+          <li>See verification, ratings and the vehicle before you book</li>
+          <li>No ride yet? Post a ride request and let drivers invite you</li>
+          <li>Pay in the app by UPI, card or wallet, after the driver accepts</li>
+          <li>Live trip sharing and SOS on every ride</li>
+          <li>Save your daily route and let the app request seats for you</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================= DAILY COMMUTE ================= -->
+  <section class="section commute" id="commute">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Daily commute</span>
+        <h2>Set up your commute once. DriVIND handles the rest.</h2>
+        <p class="lead">Office, college or the same trip every weekend: tools that save you from searching and posting again every day.</p>
+      </div>
+      <div class="cm-grid">
+        <article class="cm-card">
+          <span class="tag drv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 14.5V21M9.6 11.2L3.5 9.5M14.4 11.2l6.1-1.7"/></svg>For drivers &amp; riders</span>
+          <h3>Repeat rides</h3>
+          <p>Driving the same route on the same days? Publish it once, pick the days of the week, and DriVIND offers that ride on every chosen day, for up to 8 weeks.</p>
+          <div class="cm-demo" aria-hidden="true">
+            <div class="cm-row"><b>Koramangala → Electronic City</b><small>8:30 AM · 3 seats</small></div>
+            <div class="cm-days"><span class="on">M</span><span class="on">T</span><span class="on">W</span><span class="on">T</span><span class="on">F</span><span class="">S</span><span class="">S</span></div>
+            <div class="cm-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Every weekday · for 8 weeks</div>
+          </div>
+          <ul class="check">
+            <li>Each day is published a week before, so passengers can book any single day</li>
+            <li>Same route, time, seats and price every time</li>
+            <li>Stop the repeat ride whenever your plans change</li>
+          </ul>
+        </article>
+        <article class="cm-card">
+          <span class="tag pas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-6.5-6-11a6 6 0 1112 0c0 4.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>For passengers</span>
+          <h3>Saved routes with auto request</h3>
+          <p>Save the journey you make every day, with the days and the time you can leave. When a matching ride is published, DriVIND requests a seat for you and tells you.</p>
+          <div class="cm-demo" aria-hidden="true">
+            <div class="cm-row"><b>HSR Layout → Whitefield</b><small>Leave 8:00–8:45 AM</small></div>
+            <div class="cm-days"><span class="on">M</span><span class="on">T</span><span class="on">W</span><span class="on">T</span><span class="on">F</span><span class="">S</span><span class="">S</span></div>
+            <div class="cm-opts">
+              <span class="cm-opt on"><i></i>Auto request</span>
+              <span class="cm-opt on"><i></i>Return trip 6–7 PM</span>
+              <span class="cm-opt">Car, bike or any</span>
+            </div>
+          </div>
+          <ul class="check">
+            <li>Prefer to choose yourself? Turn auto request off and just get an alert</li>
+            <li>Add the way back home on the same days</li>
+            <li>Car, bike or either, and women-only if you wish</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FEATURES ================= -->
+  <section class="section" id="features" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Features</span>
+        <h2>Everything a shared journey needs</h2>
+        <p class="lead">Built for Indian roads and Indian commutes: cars and bikes, UPI payments and safety at every step.</p>
+      </div>
+      <div class="bento">
+        <article class="card big">
+          <div>
+            <span class="icon dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 000-6H9a3 3 0 010-6h6.5"/></svg></span>
+            <h3 style="margin-top:18px">Matched by route, not just by address</h3>
+            <p>DriVIND looks at the whole road a driver takes. If their route passes near your pickup and drop, in the right direction, you will find them, even when they are going further than you.</p>
+          </div>
+          <div class="map" aria-hidden="true">
+            <svg viewBox="0 0 400 170">
+              <defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(255,255,255,0.06)"/></pattern></defs>
+              <rect width="400" height="170" fill="url(#g)"/>
+              <path d="M20 140 C 90 140, 110 60, 190 70 S 300 130, 380 30" fill="none" stroke="#115E59" stroke-width="16" stroke-linecap="round"/>
+              <path class="flow" id="mapRoute" d="M20 140 C 90 140, 110 60, 190 70 S 300 130, 380 30" fill="none" stroke="#F59E0B" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/>
+              <circle cx="20" cy="140" r="8" fill="#96CFC6"/>
+              <circle cx="380" cy="30" r="8" fill="#96CFC6"/>
+              <g><circle cx="150" cy="80" r="16" fill="#F59E0B" opacity="0.25"><animate attributeName="r" values="9;22;9" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".45;0;.45" dur="2.4s" repeatCount="indefinite"/></circle><circle cx="150" cy="80" r="7" fill="#F59E0B"/></g>
+              <g><circle cx="300" cy="112" r="16" fill="#F28B82" opacity="0.25"><animate attributeName="r" values="9;22;9" dur="2.4s" begin="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".45;0;.45" dur="2.4s" begin="1.2s" repeatCount="indefinite"/></circle><circle cx="300" cy="112" r="7" fill="#F28B82"/></g>
+              <g><circle r="9" fill="#FCD34D" opacity=".35"/><circle r="5.5" fill="#fff" stroke="#F59E0B" stroke-width="2.5"/><animateMotion dur="7s" repeatCount="indefinite" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#mapRoute"/></animateMotion></g>
+              <text x="112" y="52" fill="#fff" font-size="12" font-weight="700" font-family="Outfit, sans-serif">Your pickup</text>
+              <text x="270" y="148" fill="#fff" font-size="12" font-weight="700" font-family="Outfit, sans-serif">Your drop</text>
+            </svg>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h2M11 12h2M15 12h2"/></svg></span>
+          <h3>Number-plate check</h3>
+          <p>Drivers add a vehicle photo and the app reads the number plate to match it with the registration number.</p>
+        </article>
+
+        <article class="card">
+          <span class="icon maroon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M12 12v9M9 18h6"/></svg></span>
+          <h3>Women-only section</h3>
+          <p>Women drivers offering rides to women passengers only. Access is checked with a government photo ID.</p>
+        </article>
+
+        <article class="card">
+          <span class="icon saffron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M5.5 17l4-8h5l4 8M9.5 9L8 5.5H6"/></svg></span>
+          <h3>Bike pooling</h3>
+          <p>Two-wheeler riders can share one pillion seat. Helmets for both, a pickup code for the right passenger, and distance and price limits that keep it cost-sharing.</p>
+        </article>
+
+        <article class="card">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v8M8 12h8"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg></span>
+          <h3>Ride requests</h3>
+          <p>Post the trip you need. Drivers going that way see it and can invite you to their ride.</p>
+        </article>
+
+        <article class="card">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg></span>
+          <h3>Live chat</h3>
+          <p>Talk to your driver or passengers inside the app, with instant notifications for every update.</p>
+        </article>
+
+        <article class="card">
+          <span class="icon saffron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M6.5 15h3"/></svg></span>
+          <h3>Secure payments</h3>
+          <p>Pay by UPI, card or wallet through Razorpay. The amount is always shown before you pay.</p>
+        </article>
+
+        <article class="card">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.5 6 .9-4.35 4.2 1 6L12 16.8 6.6 19.6l1-6L3.3 9.4l6-.9L12 3z"/></svg></span>
+          <h3>Ratings &amp; reviews</h3>
+          <p>Drivers and passengers rate each other after every trip, so good members stand out.</p>
+        </article>
+
+        <article class="card">
+          <span class="icon maroon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-3.5-5-1s5 1 5 1zm0 0c1.5-3 5-3.5 5-1s-5 1-5 1z"/></svg></span>
+          <h3>Refer friends</h3>
+          <p>Invite friends with your code and earn rewards when they complete their first real ride.</p>
+        </article>
+
+        <article class="card">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 12h6M4 18h8"/><circle cx="17" cy="6" r="2"/><circle cx="13" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></svg></span>
+          <h3>Ride preferences</h3>
+          <p>Every trip shows the driver's rules: music, luggage, pets and smoking. Bike riders can say they carry a spare helmet.</p>
+        </article>
+
+        <article class="card">
+          <span class="icon saffron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11h6M11 8v6"/></svg></span>
+          <h3>Smart search filters</h3>
+          <p>Filter by date and seats, car or bike, women-only rides, and bike rides with a spare helmet for you.</p>
+        </article>
+
+        <article class="card">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-6.5-6-11a6 6 0 1112 0c0 4.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/><path d="M3 21h18"/></svg></span>
+          <h3>Rides near you</h3>
+          <p>Open the map to see rides leaving near you in the next few hours, without typing a destination first.</p>
+        </article>
+
+        <article class="card">
+          <span class="icon maroon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8z"/><path d="M10 20a2 2 0 004 0"/></svg></span>
+          <h3>Reminders & alerts</h3>
+          <p>A reminder before every trip, and instant alerts for new requests, accepted seats, invites and messages.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRINCIPLE ================= -->
+  <section class="principle">
+    <div class="wrap">
+      <div class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2.5 20c0-3 2.5-5.5 5.5-5.5S13.5 17 13.5 20M10.5 20c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5"/></svg></div>
+      <div>
+        <h2>Not a taxi. A shared journey.</h2>
+        <p>DriVIND drivers are private people sharing the running cost of a trip they are already making, not running a taxi service or making a profit. That keeps prices fair, roads less crowded and every ride a little more human.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SAFETY ================= -->
+  <section class="section safety on-dark" id="safety">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Safety</span>
+        <h2>Safety is part of every ride</h2>
+        <p class="lead" style="color:#A3D6CE">From who can drive to what happens during the trip, safety tools are built into the app, not added later.</p>
+      </div>
+      <div class="sf-layout">
+        <!-- an example trip screen: verified driver, live sharing and the SOS button together -->
+        <div class="sf-live" aria-hidden="true">
+          <div class="sf-head"><span class="sf-badge"><i></i>LIVE</span><b>Indiranagar → Whitefield</b><span class="sf-eta">ETA 8:52</span></div>
+          <svg class="sf-map" viewBox="0 0 360 190">
+            <g stroke="rgba(255,255,255,.07)" stroke-width="10" stroke-linecap="round" fill="none">
+              <path d="M-10 40H370M-10 120H370M60 -10V200M180 -10V200M300 -10V200M-10 175L120 80 260 60 370 20"/>
+            </g>
+            <path id="sfRoute" d="M40 160 C 90 160, 100 110, 150 104 S 230 120, 260 80 S 300 40, 324 34" fill="none" stroke="#F59E0B" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12"/>
+            <path class="sf-done" d="M40 160 C 90 160, 100 110, 150 104 S 230 120, 260 80 S 300 40, 324 34" fill="none" stroke="#F59E0B" stroke-width="5" stroke-linecap="round" pathLength="100"/>
+            <circle cx="40" cy="160" r="8" fill="#2DD4BF" stroke="#fff" stroke-width="3"/>
+            <g transform="translate(324 34)"><circle r="16" fill="#F59E0B" opacity=".25" class="sf-ping"/><circle r="8" fill="#F59E0B" stroke="#fff" stroke-width="3"/></g>
+            <g class="sf-car">
+              <animateMotion dur="9s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;.85;1" calcMode="linear"><mpath href="#sfRoute"/></animateMotion>
+              <rect x="-11" y="-6" width="22" height="12" rx="4" fill="#fff"/><rect x="2" y="-4.5" width="5" height="9" rx="1.5" fill="#115E59"/>
+            </g>
+          </svg>
+          <div class="sf-driver">
+            <span class="sf-av"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c0-4.1 3.4-6.8 7.5-6.8s7.5 2.7 7.5 6.8z"/></svg></span>
+            <div><b>Your driver <span class="sf-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Verified</span></b><small>White Hatchback · plate checked</small></div>
+          </div>
+          <ol class="sf-steps">
+            <li class="ok"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></svg></i><span>Driver and number plate matched</span><time>8:29</time></li>
+            <li class="ok"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></svg></i><span>Picked up at Indiranagar</span><time>8:31</time></li>
+            <li class="now"><i></i><span>Live location shared with 2 people</span><time>now</time></li>
+          </ol>
+          <div class="sf-foot">
+            <div class="sf-share"><span class="sf-avs"><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c0-4.1 3.4-6.8 7.5-6.8s7.5 2.7 7.5 6.8z"/></svg></i><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c0-4.1 3.4-6.8 7.5-6.8s7.5 2.7 7.5 6.8z"/></svg></i></span><span>Sharing live with <b>2 trusted contacts</b></span></div>
+            <span class="sf-sos"><span>SOS</span></span>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="tile sos">
+            <div class="tile-top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16h.01"/></svg></span><span class="when">During the ride</span></div>
+            <h3>SOS button</h3>
+            <p>Alerts our team with your location, helps you call 112 and messages your emergency contacts.</p>
+          </div>
+          <div class="tile live">
+            <div class="tile-top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="pin" d="M12 21s-6-6.5-6-11a6 6 0 1112 0c0 4.5-6 11-6 11z"/><circle class="pin" cx="12" cy="10" r="2.2"/></svg></span><span class="when">During the ride</span></div>
+            <h3>Live trip sharing</h3>
+            <p>Send a link your family can open in any browser, no app needed. It follows the vehicle and stops working when the trip ends.</p>
+          </div>
+          <div class="tile verified">
+            <div class="tile-top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path class="tick" d="M9 12l2 2 4-4"/></svg></span><span class="when">Before the ride</span></div>
+            <h3>Verified drivers</h3>
+            <p>Driving licences and vehicle documents are checked by our team before anyone can offer rides.</p>
+          </div>
+          <div class="tile contacts">
+            <div class="tile-top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/></svg></span><span class="when">Set up once</span></div>
+            <h3>Emergency contacts</h3>
+            <p>Add the people who should hear from you if something goes wrong on a trip.</p>
+          </div>
+          <div class="tile report">
+            <div class="tile-top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4"/><path class="flag" d="M4 4h12l-2 4 2 4H4"/></svg></span><span class="when">Any time</span></div>
+            <h3>Report &amp; block</h3>
+            <p>Report unsafe behaviour and block anyone you do not want to travel with again.</p>
+          </div>
+          <div class="tile private">
+            <div class="tile-top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path class="shackle" d="M8 10V7a4 4 0 018 0v3"/><path d="M12 14v2"/></svg></span><span class="when">Always on</span></div>
+            <h3>Private phone numbers</h3>
+            <p>Your number is shared only with people on the same confirmed trip, never shown on your profile.</p>
+          </div>
+        </div>
+      </div>
+      <div class="disclaimer">
+        <span class="n">112</span>
+        <p><b>In an emergency, always call 112 or the police first.</b> The SOS button helps, but our team does not watch trips in real time.</p>
+        <a class="sf-call" href="tel:112"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/></svg>Call 112</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="section" id="faq">
+    <div class="wrap faq">
+      <div class="side">
+        <span class="kicker">FAQ</span>
+        <h2>Questions, answered</h2>
+        <p class="lead">Everything about booking, driving, paying and staying safe with DriVIND, in plain words.</p>
+        <div class="fq-help">
+          <span class="fq-help-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 01-12.4 7.5L3 21l1.5-5.4A8.5 8.5 0 1121 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></span>
+          <div>
+            <b>Still have a question?</b>
+            <p>Write to us and a real person will reply.</p>
+            <a class="fq-mail" href="mailto:privacy@drivind.com">privacy@drivind.com
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        </div>
+      </div>
+      <div class="fq-main">
+        <div class="fq-tools">
+          <label class="fq-search"><span class="sr">Search questions</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input type="search" placeholder="Search, e.g. refund, bike, women" autocomplete="off">
+          </label>
+          <div class="fq-chips" role="group" aria-label="Filter questions by topic">
+            <button type="button" class="fq-chip" data-cat="all" aria-pressed="true">All <span>18</span></button>
+            <button type="button" class="fq-chip" data-cat="basics" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6h.01"/></svg>The basics <span>3</span></button>
+            <button type="button" class="fq-chip" data-cat="booking" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18M7 14.5h4"/></svg>Booking &amp; payments <span>5</span></button>
+            <button type="button" class="fq-chip" data-cat="driving" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M3.4 10.6h6.2M14.4 10.6h6.2M12 14.4V21"/></svg>Driving <span>4</span></button>
+            <button type="button" class="fq-chip" data-cat="safety" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>Safety <span>3</span></button>
+            <button type="button" class="fq-chip" data-cat="account" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Account <span>3</span></button>
+          </div>
+        </div>
+        <div class="qa">
+        <details id="faq-what-is-drivind" data-cat="basics" open>
+          <summary><span class="qi basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6h.01"/></svg></span><span class="qt">What is DriVIND?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><p>DriVIND is a carpooling app. People who are already making a journey in their own car or bike offer their empty seats, and people going the same way book them and share the cost of the trip.</p></div></div>
+        </details>
+        <details id="faq-not-a-taxi" data-cat="basics">
+          <summary><span class="qi basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6h.01"/></svg></span><span class="qt">Is DriVIND a taxi or bike-taxi service?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><p>No. DriVIND does not own vehicles or employ drivers. Drivers are private individuals sharing the running cost of a trip they are making anyway. Using DriVIND to run a taxi or make a profit is not allowed.</p></div></div>
+        </details>
+        <details id="faq-who-can-join" data-cat="basics">
+          <summary><span class="qi basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6h.01"/></svg></span><span class="qt">Who can use DriVIND?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><p>Anyone aged 18 or over. You sign up with a mobile number you own, verified with a one-time code, and can then log in with that number or a verified email. One account works both ways: you can offer rides and book seats from the same profile.</p></div></div>
+        </details>
+        <details id="faq-how-to-book" data-cat="booking">
+          <summary><span class="qi booking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18M7 14.5h4"/></svg></span><span class="qt">How do I book a seat?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><ol><li>Search for your route and pick a trip that suits you.</li><li>Request a seat. The booking is confirmed once the driver accepts.</li><li>Chat with your driver in the app to sort out the pickup.</li></ol></div></div>
+        </details>
+        <details id="faq-price" data-cat="booking">
+          <summary><span class="qi booking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18M7 14.5h4"/></svg></span><span class="qt">Who decides the price?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><p>The driver sets the price per seat, within limits shown in the app, so it only shares the cost of the trip. The amount you pay is always calculated by our server and shown to you before you pay. Passengers pay no booking fee unless the app clearly shows one first.</p></div></div>
+        </details>
+        <details id="faq-payment" data-cat="booking">
+          <summary><span class="qi booking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18M7 14.5h4"/></svg></span><span class="qt">How do I pay?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><p>After the driver accepts your request, you can pay in the app through Razorpay using UPI, card, wallet and other methods. Where the app allows it, you can also settle directly with the driver, for example in cash. We never see your full card number or UPI PIN.</p></div></div>
+        </details>
+        <details id="faq-cancel" data-cat="booking">
+          <summary><span class="qi booking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18M7 14.5h4"/></svg></span><span class="qt">What happens if I cancel?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><ul><li>The earlier you cancel, the more you get back: a full refund well before departure, a part refund closer to it.</li><li>No refund if you cancel at the last minute or do not turn up.</li><li>If the <b>driver</b> cancels, you always get <b>100%</b> back.</li></ul><p>The exact times are in section 7 of our <a href="terms.html">Terms of Service</a>.</p></div></div>
+        </details>
+        <details id="faq-refund-time" data-cat="booking">
+          <summary><span class="qi booking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18M7 14.5h4"/></svg></span><span class="qt">When will I get my refund?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><p>Refunds go back to the way you paid, usually within <b>5–7 working days</b> after we start them. Offer discounts are not refunded as cash, and money paid directly to a driver (for example in cash) is between you and the driver.</p></div></div>
+        </details>
+        <details id="faq-saved-routes" data-cat="booking">
+          <summary><span class="qi booking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18M7 14.5h4"/></svg></span><span class="qt">Can the app find my daily ride for me?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><p>Yes. Save your route with the days and the time you can leave. When a matching ride is published, DriVIND requests a seat for you automatically and lets you know. You can also add the way back, or turn auto request off and just get an alert.</p></div></div>
+        </details>
+        <details id="faq-offer-rides" data-cat="driving">
+          <summary><span class="qi driving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M3.4 10.6h6.2M14.4 10.6h6.2M12 14.4V21"/></svg></span><span class="qt">What do I need to offer rides?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><p>A valid driving licence for your vehicle, plus its registration certificate, insurance, a valid PUC certificate and a photo showing the number plate. Our team checks these before you can publish trips. The vehicle must be safe, with a seat belt for every passenger.</p></div></div>
+        </details>
+        <details id="faq-driver-cost" data-cat="driving">
+          <summary><span class="qi driving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M3.4 10.6h6.2M14.4 10.6h6.2M12 14.4V21"/></svg></span><span class="qt">Does it cost anything to drive?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><p>New drivers get a number of <b>free rides</b> and keep 100% of what passengers pay in the app. After that you choose:</p><ul><li><b>A prepaid plan</b> (monthly or yearly) and keep 100%, or</li><li><b>No plan</b>, and we keep a small commission on bookings paid in the app.</li></ul><p>Current numbers and prices are always shown in <i>Profile → Earnings &amp; plan</i>. Plans never renew automatically.</p></div></div>
+        </details>
+        <details id="faq-payouts" data-cat="driving">
+          <summary><span class="qi driving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M3.4 10.6h6.2M14.4 10.6h6.2M12 14.4V21"/></svg></span><span class="qt">How do drivers get paid?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><p>Your earnings from in-app payments, minus any commission, are sent to the UPI ID you give us, usually once a week. Cash you collect directly stays with you.</p></div></div>
+        </details>
+        <details id="faq-bike" data-cat="driving">
+          <summary><span class="qi driving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M3.4 10.6h6.2M14.4 10.6h6.2M12 14.4V21"/></svg></span><span class="qt">Can I share rides on my bike?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><p>Yes. Two-wheeler riders can offer one pillion seat. You and your passenger must both wear helmets. The passenger gets a <b>4-digit pickup code</b>, and the rider can only start the trip after entering it, so the right person gets on. Bike rides have a maximum distance and a price-per-km limit, shown in the app.</p></div></div>
+        </details>
+        <details id="faq-repeat-rides" data-cat="driving">
+          <summary><span class="qi driving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M3.4 10.6h6.2M14.4 10.6h6.2M12 14.4V21"/></svg></span><span class="qt">I drive the same route every day. Do I post it every time?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><p>No. Create a <b>repeat ride</b>: choose the days of the week, and DriVIND offers that ride on each chosen day for up to 8 weeks. Each day is published a week ahead, and you can stop the repeat ride at any time.</p></div></div>
+        </details>
+        <details id="faq-safety-features" data-cat="safety">
+          <summary><span class="qi safety"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="qt">What safety features does the app have?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><ul><li><b>SOS button</b>: alerts our team with your location, helps you call 112 and messages your emergency contacts.</li><li><b>Live trip sharing</b>: send a link so people you trust can follow the trip.</li><li><b>Report and block</b> anyone who behaves badly.</li></ul><p>SOS is not an emergency service. In an emergency, always call <b>112</b> first.</p></div></div>
+        </details>
+        <details id="faq-women-only" data-cat="safety">
+          <summary><span class="qi safety"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="qt">Who can use the women-only section?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><p>Women who upload a government photo ID that our team checks. A self-declared gender is not enough, which keeps the section genuinely women-only: women drivers, women passengers.</p></div></div>
+        </details>
+        <details id="faq-verified" data-cat="safety">
+          <summary><span class="qi safety"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="qt">How do I know a driver is real?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><p>Drivers upload their licence and vehicle documents, and our team checks them. Look for the <b>Verified</b> badge, read ratings from earlier passengers, and match the number plate before you get in. Checks reduce risk but cannot guarantee anyone's behaviour, so trust your instincts.</p></div></div>
+        </details>
+        <details id="faq-family-tracking" data-cat="safety">
+          <summary><span class="qi safety"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="qt">Can my family follow my trip?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><p>Yes. During the trip, share a live link from the app. It opens in any browser, with no app or account needed, and shows where the vehicle is. It stops working when the trip ends or when you stop sharing.</p></div></div>
+        </details>
+        <details id="faq-delete" data-cat="account">
+          <summary><span class="qi account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span class="qt">How do I delete my account?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><p>In the app go to <i>Profile → Settings → Delete account</i>, or follow the steps on our <a href="delete-account.html">account deletion page</a>.</p></div></div>
+        </details>
+        <details id="faq-deactivate" data-cat="account">
+          <summary><span class="qi account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span class="qt">Can I take a break without deleting?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><p>Yes. <b>Deactivate account</b>, in the same menu, hides your profile. Come back any time by logging in again.</p></div></div>
+        </details>
+        <details id="faq-referrals" data-cat="account">
+          <summary><span class="qi account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span class="qt">How do referrals and offers work?</span><span class="qx" aria-hidden="true"></span></summary>
+          <div class="ans"><div><p>Share your referral code with friends. You get your reward when a friend completes their first real ride. Offer codes have their own rules shown in the app. Both are paid for by us and never reduce what drivers earn.</p></div></div>
+        </details>
+        </div>
+        <button type="button" class="fq-more" hidden>Show all questions <span></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <p class="fq-empty" hidden>No question matches that yet. Try another word, or write to us at <a href="mailto:privacy@drivind.com">privacy@drivind.com</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FINAL CTA ================= -->
+  <section class="final" id="download">
+    <div class="wrap">
+      <div class="box on-dark">
+        <div>
+          <span class="kicker">Get ready</span>
+          <h2>Your next journey has room for more.</h2>
+          <p>DriVIND is coming soon to Google Play. Fill your empty seats, share the cost and make every trip count.</p>
+          <a class="store-badge" href="#download" data-play-link aria-label="Coming soon on Google Play">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 3.5v17l9-8.5-9-8.5z" fill="#34D399"/><path d="M4 3.5l12.5 7-3.5 3L4 3.5z" fill="#96CFC6"/><path d="M4 20.5l12.5-7-3.5-3L4 20.5z" fill="#F59E0B"/><path d="M16.5 10.5L20 12.5l-3.5 2-3.5-2.5 3.5-1.5z" fill="#F28B82"/></svg>
+            <span><small data-play-label>COMING SOON ON</small><b>Google Play</b></span>
+          </a>
+        </div>
+        <div class="scene" data-scene>
+          <div class="sc-stage">
+          <svg class="sc" viewBox="-470 0 1494 1024" role="img" aria-label="Animation: a DriVIND car picks up a passenger and drives a road shaped like the letter D, which becomes the DriVIND logo">
+            <defs>
+              <linearGradient id="scBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14857B"/><stop offset="1" stop-color="#134E4A"/></linearGradient>
+              <radialGradient id="scGlow" cx=".3" cy=".22" r=".75"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+              <linearGradient id="scV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset=".4" stop-color="#FBBF24"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>
+              <linearGradient id="scBeam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FDE68A" stop-opacity=".45"/><stop offset="1" stop-color="#FDE68A" stop-opacity="0"/></linearGradient>
+              <linearGradient id="scShineG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+              <linearGradient id="scFadeL" gradientUnits="userSpaceOnUse" x1="-470" y1="0" x2="-170" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+              <filter id="scShadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#052220" flood-opacity=".55"/></filter>
+              <filter id="scTileShadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="30" stdDeviation="34" flood-color="#052220" flood-opacity=".45"/></filter>
+              <filter id="scGlowF" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="18"/></filter>
+              <path id="scA" d="M-660 690 C-440 690 -340 940 -80 940 C160 940 300 960 300 836"/>
+              <path id="scD" d="M300 836 V188 H462 C664 188 776 330 776 512 C776 694 664 836 462 836 Z"/>
+              <path id="scB" d="M300 836 V188 H462 C664 188 776 330 776 512 C776 694 664 836 462 836 H350 Q300 836 300 786 V600"/>
+              <mask id="scFade" maskUnits="userSpaceOnUse" x="-800" y="0" width="2000" height="1100"><rect x="-800" y="0" width="2000" height="1100" fill="url(#scFadeL)"/></mask>
+              <mask id="scReveal" maskUnits="userSpaceOnUse" x="-800" y="-200" width="2200" height="1400">
+                <path class="sc-draw" d="M300 836 V188 H462 C664 188 776 330 776 512 C776 694 664 836 462 836 Z" pathLength="100" fill="none" stroke="#fff" stroke-width="180" stroke-linecap="round" stroke-dasharray="100 100" stroke-dashoffset="100"/>
+              </mask>
+              <clipPath id="scTileClip"><rect width="1024" height="1024" rx="230"/></clipPath>
+            </defs>
+            <g class="sc-cam">
+              <g class="sc-tile"><rect width="1024" height="1024" rx="230" fill="url(#scBg)" filter="url(#scTileShadow)"/><rect width="1024" height="1024" rx="230" fill="url(#scGlow)"/></g>
+              <g transform="translate(-26 0)">
+                <!-- the winding road the car arrives on: fades in from the left, flows into the D -->
+                <g class="sc-street" mask="url(#scFade)"><g fill="none" filter="url(#scShadow)">
+                    <use href="#scA" stroke="#F59E0B" stroke-width="128"/>
+                    <use href="#scA" stroke="#1F2A2A" stroke-width="104"/>
+                    <use href="#scA" stroke="#FFFFFF" stroke-width="9" stroke-dasharray="34 30"/>
+                </g></g>
+                <use class="sc-ghost" href="#scD" fill="none" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="8" stroke-dasharray="18 22"/>
+                <!-- the D road, drawn behind the car, with a soft golden glow -->
+                <g mask="url(#scReveal)">
+                  <use class="sc-aura" href="#scD" fill="none" stroke="#F59E0B" stroke-width="150" opacity=".35" filter="url(#scGlowF)"/>
+                  <g fill="none" stroke-linejoin="round">
+                    <use href="#scD" stroke="#F59E0B" stroke-width="128"/>
+                    <use href="#scD" stroke="#1F2A2A" stroke-width="104"/>
+                    <use href="#scD" stroke="#FFFFFF" stroke-width="9" stroke-dasharray="34 30"/>
+                  </g>
+                </g>
+                <!-- pickup point -->
+                <g class="sc-person" transform="translate(-80 790)">
+                  <g class="sc-person-in">
+                    <circle class="sc-ring" r="62" fill="#F59E0B" opacity=".25"/>
+                    <circle r="46" fill="#FFFFFF" filter="url(#scShadow)"/>
+                    <circle cx="0" cy="-13" r="12" fill="#115E59"/>
+                    <path d="M-21 24 C-21 6 -11 -1 0 -1 S21 6 21 24 Z" fill="#115E59"/>
+                    <g class="sc-wave"><path d="M30 -10 L52 -40" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><circle cx="54" cy="-44" r="9" fill="#FFFFFF"/></g>
+                    <g class="sc-tag" transform="translate(0 -96)"><rect x="-82" y="-30" width="164" height="54" rx="27" fill="#F59E0B"/><text y="7" text-anchor="middle">Pickup</text></g>
+                  </g>
+                </g>
+                <text class="sc-plus" x="-80" y="860" text-anchor="middle">+1</text>
+                <!-- the car: winding road, then the D -->
+                <g class="sc-car">
+                  <animateMotion id="scMove" begin="indefinite" dur="7.7s" fill="freeze" rotate="auto" calcMode="spline"
+                    keyTimes="0;0.2057;0.3647;0.4675;0.9094;1" keyPoints="0;0.2;0.2;0.35;0.95;1"
+                    keySplines=".2 .6 .35 1;0 0 1 1;.55 0 .8 .6;0 0 1 1;0 0 .3 1"
+                    path="M-660 690 C-440 690 -340 940 -80 940 C160 940 300 960 300 836 V188 H462 C664 188 776 330 776 512 C776 694 664 836 462 836 H350 Q300 836 300 786 V600"/>
+                  <g transform="rotate(90)">
+                    
+                    <rect x="-36" y="-64" width="72" height="128" rx="26" fill="#FFFFFF"/>
+                    <path d="M-27 -30 Q0 -42 27 -30 L24 -8 Q0 -14 -24 -8 Z" fill="#0B3B37"/>
+                    <path d="M-24 30 Q0 25 24 30 L26 44 Q0 51 -26 44 Z" fill="#0B3B37"/>
+                    <rect x="-24" y="-8" width="48" height="38" rx="7" fill="#E6F4F2"/>
+                    <rect x="-30" y="-62" width="15" height="9" rx="3" fill="#FDE68A"/>
+                    <rect x="15" y="-62" width="15" height="9" rx="3" fill="#FDE68A"/>
+                    <rect x="-30" y="56" width="15" height="6" rx="2" fill="#DC2626"/>
+                    <rect x="15" y="56" width="15" height="6" rx="2" fill="#DC2626"/>
+                  </g>
+                </g>
+                <g class="sc-v"><path transform="translate(540 520)" d="M-120 -110 L0 150 L120 -110 L0 -40 Z" fill="#F59E0B" stroke="#FFFFFF" stroke-width="18" stroke-linejoin="round"/></g>
+              </g>
+              <g clip-path="url(#scTileClip)"><rect class="sc-shine" x="-700" y="-200" width="420" height="1500" fill="url(#scShineG)" transform="rotate(20)"/></g>
+              <path class="sc-spark" style="--d:0" transform="translate(-60 120)" d="M0 -46 C8.28 -8.28 8.28 -8.28 46 0 C8.28 8.28 8.28 8.28 0 46 C-8.28 8.28 -8.28 8.28 -46 0 C-8.28 -8.28 -8.28 -8.28 0 -46Z" fill="#FDE68A"/>
+              <path class="sc-spark" style="--d:1" transform="translate(1090 300)" d="M0 -34 C6.12 -6.12 6.12 -6.12 34 0 C6.12 6.12 6.12 6.12 0 34 C-6.12 6.12 -6.12 6.12 -34 0 C-6.12 -6.12 -6.12 -6.12 0 -34Z" fill="#FDE68A"/>
+              <path class="sc-spark" style="--d:2" transform="translate(1060 900)" d="M0 -52 C9.36 -9.36 9.36 -9.36 52 0 C9.36 9.36 9.36 9.36 0 52 C-9.36 9.36 -9.36 9.36 -52 0 C-9.36 -9.36 -9.36 -9.36 0 -52Z" fill="#FDE68A"/>
+              <path class="sc-spark" style="--d:3" transform="translate(-40 820)" d="M0 -30 C5.3999999999999995 -5.3999999999999995 5.3999999999999995 -5.3999999999999995 30 0 C5.3999999999999995 5.3999999999999995 5.3999999999999995 5.3999999999999995 0 30 C-5.3999999999999995 5.3999999999999995 -5.3999999999999995 5.3999999999999995 -30 0 C-5.3999999999999995 -5.3999999999999995 -5.3999999999999995 -5.3999999999999995 0 -30Z" fill="#FDE68A"/>
+            </g>
+          </svg>
+          <img class="sc-final" src="logo.svg" alt="" aria-hidden="true">
+          </div>
+          <button type="button" class="sc-replay" aria-label="Play the animation again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Replay</button>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer>
-  <div class="bar">
-    <span>© DriVIND</span>
-    <a href="privacy.html">Privacy Policy</a>
-    <a href="terms.html">Terms of Service</a>
-    <a href="delete-account.html">Delete your account</a>
+<footer class="site-footer on-dark">
+  <div class="cols">
+    <div class="about">
+      <a class="brand" href="index.html"><img src="logo.svg" alt=""><span class="logotype" role="img" aria-label="DriVIND"><span class="lt" aria-hidden="true">Dr<span class="lt-i">ı<span class="lt-dot"></span></span><svg class="lt-v" viewBox="0 0 100 92"><path d="M0 0H30L50 50L70 0H100L50 92Z"/></svg><span class="lt-ind">IND</span></span></span></a>
+      <p>Empty Seats, Full Journeys. Share the journeys you are already making with verified people going the same way.</p>
+    </div>
+    <div>
+      <h4>Product</h4>
+      <a href="#how">How it works</a>
+      <a href="#commute">Daily commute</a>
+      <a href="#features">Features</a>
+      <a href="#safety">Safety</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div>
+      <h4>Legal</h4>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="delete-account.html">Delete your account</a>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <a href="mailto:privacy@drivind.com">privacy@drivind.com</a>
+    </div>
   </div>
+  <div class="bottom"><span>© DriVIND. All rights reserved.</span><span>Made for shared journeys across India.</span></div>
 </footer>
+<script src="site.js" defer></script>
 </body>
 </html>

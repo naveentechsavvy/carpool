@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- DriVIND mark ("Drive" + IND for India): a road drawn as the letter D (saffron edge lines, white
+       lane dashes) on a teal tile, with a car driving up it and a bold saffron V inside: D + V for "DriV". -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14857B"/>
+      <stop offset="1" stop-color="#134E4A"/>
+    </linearGradient>
+    <path id="D" d="M300 836 V188 H462 C664 188 776 330 776 512 C776 694 664 836 462 836 Z"/>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g id="mark" transform="translate(-26 0)">
+    <g fill="none" stroke-linejoin="round">
+      <use href="#D" stroke="#F59E0B" stroke-width="128"/>
+      <use href="#D" stroke="#1F2A2A" stroke-width="104"/>
+      <use href="#D" stroke="#FFFFFF" stroke-width="9" stroke-dasharray="34 30"/>
+    </g>
+    <!-- A car (seen from above) driving up the road -->
+    <g transform="translate(300 600)">
+      <rect x="-36" y="-64" width="72" height="128" rx="26" fill="#FFFFFF"/>
+      <path d="M-27 -30 Q0 -42 27 -30 L24 -8 Q0 -14 -24 -8 Z" fill="#0B3B37"/>
+      <path d="M-24 30 Q0 25 24 30 L26 44 Q0 51 -26 44 Z" fill="#0B3B37"/>
+      <rect x="-24" y="-8" width="48" height="38" rx="7" fill="#E6F4F2"/>
+      <rect x="-30" y="-62" width="15" height="9" rx="3" fill="#FDE68A"/>
+      <rect x="15" y="-62" width="15" height="9" rx="3" fill="#FDE68A"/>
+      <rect x="-30" y="56" width="15" height="6" rx="2" fill="#DC2626"/>
+      <rect x="15" y="56" width="15" height="6" rx="2" fill="#DC2626"/>
+    </g>
+    <!-- The V -->
+    <path transform="translate(540 520)" d="M-120 -110 L0 150 L120 -110 L0 -40 Z"
+          fill="#F59E0B" stroke="#FFFFFF" stroke-width="18" stroke-linejoin="round"/>
+  </g>
+</svg>
