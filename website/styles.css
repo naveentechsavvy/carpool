@@ -324,6 +324,10 @@ h1, h2 { letter-spacing: -0.015em; }
 .logotype .lt-ind .f-s { color: #FF9933; } /* saffron */
 .logotype .lt-ind .f-w { color: #FFFFFF; } /* white */
 .logotype .lt-ind .f-g { color: #138808; } /* India green */
+.logotype .lt-ind .f-w { position: relative; display: inline-block; }
+.logotype .lt-ind .f-w::after { /* Ashoka Chakra, navy with 24 spokes, in the middle of the N */
+  content: ""; position: absolute; left: 50%; top: 52%; width: 0.36em; height: 0.36em; transform: translate(-50%, -50%); pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%23000080' stroke-width='9'/%3E%3Cpath d='M50 50L90.0 50.0 M50 50L88.6 60.4 M50 50L84.6 70.0 M50 50L78.3 78.3 M50 50L70.0 84.6 M50 50L60.4 88.6 M50 50L50.0 90.0 M50 50L39.6 88.6 M50 50L30.0 84.6 M50 50L21.7 78.3 M50 50L15.4 70.0 M50 50L11.4 60.4 M50 50L10.0 50.0 M50 50L11.4 39.6 M50 50L15.4 30.0 M50 50L21.7 21.7 M50 50L30.0 15.4 M50 50L39.6 11.4 M50 50L50.0 10.0 M50 50L60.4 11.4 M50 50L70.0 15.4 M50 50L78.3 21.7 M50 50L84.6 30.0 M50 50L88.6 39.6' stroke='%23000080' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='9' fill='%23000080'/%3E%3C/svg%3E") center / contain no-repeat; }
 a:hover .logotype .lt-v, .logotype:hover .lt-v { animation: lt-nudge 0.7s ease-in-out; }
 @keyframes lt-drop { from { opacity: 0; transform: translateY(-70%) skewX(-11deg) scale(.6); } 70% { opacity: 1; } to { opacity: 1; transform: skewX(-11deg); } }
 @keyframes lt-dot { from { opacity: 0; transform: translateY(-160%) scale(.4); } to { opacity: 1; transform: none; } }
