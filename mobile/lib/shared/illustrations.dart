@@ -466,3 +466,28 @@ class _EmptyRoadPainter extends CustomPainter {
   @override
   bool shouldRepaint(_EmptyRoadPainter old) => old.background != background;
 }
+
+// ---------------------------------------------------------------- Ashoka Chakra
+
+/// The navy 24-spoke wheel from the national flag, used in the "N" of DriVIND.
+class AshokaChakraPainter extends CustomPainter {
+  const AshokaChakraPainter();
+
+  static const navy = Color(0xFF000080);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.shortestSide / 2;
+    final c = size.center(Offset.zero);
+    canvas.drawCircle(c, r * 0.88, _stroke(navy, r * 0.18));
+    final spoke = _stroke(navy, r * 0.08, cap: StrokeCap.butt);
+    for (var i = 0; i < 24; i++) {
+      final a = i * math.pi / 12;
+      canvas.drawLine(c, c + Offset(math.cos(a), math.sin(a)) * r * 0.8, spoke);
+    }
+    canvas.drawCircle(c, r * 0.18, _fill(navy));
+  }
+
+  @override
+  bool shouldRepaint(AshokaChakraPainter old) => false;
+}

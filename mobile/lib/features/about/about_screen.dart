@@ -47,12 +47,13 @@ class AboutScreen extends StatelessWidget {
                 ),
               ]),
               const SizedBox(height: AppTheme.space4),
-              // On the teal banner: Dri in white, V in light maroon (true maroon cannot be read here), IND in saffron.
+              // On the teal banner: Dri in white, V in light maroon (true maroon cannot be read here),
+              // IND in the flag's colours with the Ashoka wheel.
               Text.rich(
-                const TextSpan(children: [
-                  TextSpan(text: BrandConfig.namePrimary),
-                  TextSpan(text: BrandConfig.nameV, style: TextStyle(color: BrandConfig.wordmarkVDark)),
-                  TextSpan(text: BrandConfig.nameAccent, style: TextStyle(color: BrandConfig.accent)),
+                TextSpan(children: [
+                  const TextSpan(text: BrandConfig.namePrimary),
+                  const TextSpan(text: BrandConfig.nameV, style: TextStyle(color: BrandConfig.wordmarkVDark)),
+                  FlagInd.span(theme.textTheme.headlineSmall?.copyWith(color: Colors.white), onDark: true),
                 ]),
                 semanticsLabel: BrandConfig.appName,
                 style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white),

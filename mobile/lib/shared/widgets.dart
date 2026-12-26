@@ -438,7 +438,7 @@ class BrandMark extends StatelessWidget {
       SizedBox(width: size * 0.3),
       Flexible(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          // Three-colour wordmark: "Dri" in the brand colour, "V" in maroon, "IND" (India) in saffron.
+          // Wordmark: "Dri" in the brand colour, "V" in maroon, "IND" in the flag's colours with the Ashoka wheel.
           Text.rich(
             TextSpan(children: [
               TextSpan(text: BrandConfig.namePrimary, style: TextStyle(color: theme.colorScheme.primary)),
@@ -448,7 +448,11 @@ class BrandMark extends StatelessWidget {
                   color: theme.brightness == Brightness.dark ? BrandConfig.wordmarkVDark : BrandConfig.wordmarkV,
                 ),
               ),
-              const TextSpan(text: BrandConfig.nameAccent, style: TextStyle(color: BrandConfig.accent)),
+              FlagInd.span(
+                (size >= 56 ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)
+                    ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.4),
+                onDark: theme.brightness == Brightness.dark,
+              ),
             ]),
             semanticsLabel: BrandConfig.appName,
             style: (size >= 56 ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)
@@ -460,6 +464,65 @@ class BrandMark extends StatelessWidget {
         ]),
       ),
     ]);
+  }
+}
+
+/// "IND" of DriVIND in the national flag's colours: saffron I, white N with the navy Ashoka wheel, green D.
+/// On light backgrounds the N gets a thin navy edge so it never disappears; on dark ones the letters get a
+/// white edge, as on the website.
+class FlagInd extends StatelessWidget {
+  const FlagInd({super.key, required this.style, this.onDark = false});
+
+  final TextStyle? style;
+  final bool onDark;
+
+  static const saffron = Color(0xFFFF9933);
+  static const green = Color(0xFF138808);
+
+  /// For use inside a [Text.rich] next to the rest of the name.
+  static InlineSpan span(TextStyle? style, {bool onDark = false}) => WidgetSpan(
+        alignment: PlaceholderAlignment.baseline,
+        baseline: TextBaseline.alphabetic,
+        child: FlagInd(style: style, onDark: onDark),
+      );
+
+  Widget _letter(String ch, Color fill, double fs, {Color? edge, double edgeWidth = 0}) {
+    final base = (style ?? const TextStyle()).copyWith(fontSize: fs);
+    return Stack(children: [
+      if (edge != null)
+        Text(ch,
+            style: base.copyWith(
+                foreground: Paint()
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = edgeWidth
+                  ..strokeJoin = StrokeJoin.round
+                  ..color = edge)),
+      Text(ch, style: base.copyWith(color: fill)),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fs = style?.fontSize ?? DefaultTextStyle.of(context).style.fontSize ?? 16;
+    final white = onDark ? Colors.white : null;
+    return ExcludeSemantics(
+      child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic, children: [
+        _letter('I', saffron, fs, edge: white, edgeWidth: fs * 0.09),
+        Stack(alignment: Alignment.center, children: [
+          _letter('N', Colors.white, fs,
+              edge: onDark ? Colors.white : AshokaChakraPainter.navy, edgeWidth: onDark ? fs * 0.09 : fs * 0.06),
+          Positioned.fill(
+            child: Align(
+              alignment: const Alignment(0, 0.1),
+              child: SizedBox.square(
+                  dimension: fs * 0.36, child: const CustomPaint(painter: AshokaChakraPainter())),
+            ),
+          ),
+        ]),
+        _letter('D', green, fs, edge: white, edgeWidth: fs * 0.09),
+      ]),
+    );
   }
 }
 

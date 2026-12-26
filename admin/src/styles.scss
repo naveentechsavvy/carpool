@@ -22,6 +22,12 @@ h2 { font-size: 16px; margin: 0 0 12px; font-weight: 750; letter-spacing: -0.01e
 /* The "IND" (India) half of the two-colour DriVIND wordmark. */
 .accent-text { color: var(--accent); }
 .v-text { color: var(--wordmark-v); }
+/* "IND" in the national flag's colours; the white N has a thin navy edge and the Ashoka wheel. */
+.flag-ind .f-s { color: #FF9933; }
+.flag-ind .f-g { color: #138808; }
+.flag-ind .f-w { position: relative; display: inline-block; color: #FFFFFF; -webkit-text-stroke: 0.05em #000080; paint-order: stroke fill; }
+.flag-ind .f-w::after { content: ""; position: absolute; left: 50%; top: 54%; width: 0.36em; height: 0.36em;
+  transform: translate(-50%, -50%); pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%23000080' stroke-width='9'/%3E%3Cpath d='M50 50L90.0 50.0 M50 50L88.6 60.4 M50 50L84.6 70.0 M50 50L78.3 78.3 M50 50L70.0 84.6 M50 50L60.4 88.6 M50 50L50.0 90.0 M50 50L39.6 88.6 M50 50L30.0 84.6 M50 50L21.7 78.3 M50 50L15.4 70.0 M50 50L11.4 60.4 M50 50L10.0 50.0 M50 50L11.4 39.6 M50 50L15.4 30.0 M50 50L21.7 21.7 M50 50L30.0 15.4 M50 50L39.6 11.4 M50 50L50.0 10.0 M50 50L60.4 11.4 M50 50L70.0 15.4 M50 50L78.3 21.7 M50 50L84.6 30.0 M50 50L88.6 39.6' stroke='%23000080' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='9' fill='%23000080'/%3E%3C/svg%3E") center / contain no-repeat; }
 .small { font-size: 12px; }
 
 // ---------- layout

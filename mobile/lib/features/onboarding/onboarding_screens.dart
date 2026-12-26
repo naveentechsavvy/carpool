@@ -85,12 +85,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
           const SizedBox(height: AppTheme.space5),
           rise(
             title,
-            // Three-colour wordmark: Dri (teal) · V (maroon) · IND (saffron).
+            // Wordmark: Dri (teal) · V (maroon) · IND in the flag's colours with the Ashoka wheel.
             Text.rich(
-              const TextSpan(children: [
-                TextSpan(text: BrandConfig.namePrimary, style: TextStyle(color: BrandConfig.primary)),
-                TextSpan(text: BrandConfig.nameV, style: TextStyle(color: BrandConfig.wordmarkV)),
-                TextSpan(text: BrandConfig.nameAccent, style: TextStyle(color: BrandConfig.accent)),
+              TextSpan(children: [
+                const TextSpan(text: BrandConfig.namePrimary, style: TextStyle(color: BrandConfig.primary)),
+                const TextSpan(text: BrandConfig.nameV, style: TextStyle(color: BrandConfig.wordmarkV)),
+                FlagInd.span(theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
               ]),
               semanticsLabel: BrandConfig.appName,
               style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
