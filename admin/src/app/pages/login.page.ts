@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 
 import { errorMessage } from '../core/admin-api.service';
 import { AuthService } from '../core/auth.service';
-import { APP_NAME, APP_NAME_PRIMARY, APP_NAME_V } from '../core/config';
+import { APP_NAME } from '../core/config';
 
 @Component({
   selector: 'app-login',
@@ -12,7 +12,7 @@ import { APP_NAME, APP_NAME_PRIMARY, APP_NAME_V } from '../core/config';
   template: `
     <div class="wrap">
       <form class="card" (ngSubmit)="submit()">
-        <h1>{{ namePrimary }}<span class="v-text">{{ nameV }}</span><span class="flag-ind"><span class="f-s">I</span><span class="f-w">N</span><span class="f-g">D</span></span></h1>
+        <h1><span class="logotype" role="img" aria-label="DriVIND"><span class="lt" aria-hidden="true">Dr<span class="lt-i">ı<span class="lt-dot"></span></span><svg class="lt-v" viewBox="0 0 100 92"><path d="M0 0H30L50 50L70 0H100L50 92Z"/></svg><span class="lt-ind"><span class="f-s">I</span><span class="f-w">N</span><span class="f-g">D</span></span></span></span></h1>
         <p class="muted">Admin dashboard. Only administrator accounts can sign in.</p>
         @if (error()) {
           <div class="alert error" role="alert">{{ error() }}</div>
@@ -40,8 +40,6 @@ export class LoginPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   protected readonly appName = APP_NAME;
-  protected readonly namePrimary = APP_NAME_PRIMARY;
-  protected readonly nameV = APP_NAME_V;
   protected phone = '';
   protected password = '';
   protected readonly busy = signal(false);

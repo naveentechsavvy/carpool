@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -438,26 +440,13 @@ class BrandMark extends StatelessWidget {
       SizedBox(width: size * 0.3),
       Flexible(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          // Wordmark: "Dri" in the brand colour, "V" in maroon, "IND" in the flag's colours with the Ashoka wheel.
-          Text.rich(
-            TextSpan(children: [
-              TextSpan(text: BrandConfig.namePrimary, style: TextStyle(color: theme.colorScheme.primary)),
-              TextSpan(
-                text: BrandConfig.nameV,
-                style: TextStyle(
-                  color: theme.brightness == Brightness.dark ? BrandConfig.wordmarkVDark : BrandConfig.wordmarkV,
-                ),
-              ),
-              FlagInd.span(
-                (size >= 56 ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)
-                    ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.4),
-                onDark: theme.brightness == Brightness.dark,
-              ),
-            ]),
-            semanticsLabel: BrandConfig.appName,
-            style: (size >= 56 ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)
-                ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.4),
+          // The DriVIND name drawn like the website logo.
+          Wordmark(
+            fontSize: size >= 56 ? 26 : 21,
+            onDark: theme.brightness == Brightness.dark,
+            color: theme.colorScheme.primary,
           ),
+          const SizedBox(height: 2),
           Text(BrandConfig.tagline,
               style: theme.textTheme.labelMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant, fontStyle: FontStyle.italic, letterSpacing: 0.3)),
@@ -467,63 +456,159 @@ class BrandMark extends StatelessWidget {
   }
 }
 
-/// "IND" of DriVIND in the national flag's colours: saffron I, white N with the navy Ashoka wheel, green D.
-/// On light backgrounds the N gets a thin navy edge so it never disappears; on dark ones the letters get a
-/// white edge, as on the website.
-class FlagInd extends StatelessWidget {
-  const FlagInd({super.key, required this.style, this.onDark = false});
+/// The DriVIND name drawn like the website logo: slanted Exo 2, "Dr" and a dotless i with a saffron dot,
+/// a maroon V-shaped "V" with a white edge, and "IND" in the national flag's colours with the navy Ashoka
+/// wheel in the N. On light backgrounds the white N gets a thin navy edge so it never disappears; on dark
+/// ones the IND letters get a thin white edge, as on the website.
+class Wordmark extends StatelessWidget {
+  const Wordmark({super.key, required this.fontSize, this.onDark = false, this.color});
 
-  final TextStyle? style;
+  final double fontSize;
   final bool onDark;
+
+  /// Colour of "Dri". Defaults to the brand teal, or white on dark backgrounds.
+  final Color? color;
 
   static const saffron = Color(0xFFFF9933);
   static const green = Color(0xFF138808);
 
-  /// For use inside a [Text.rich] next to the rest of the name.
-  static InlineSpan span(TextStyle? style, {bool onDark = false}) => WidgetSpan(
-        alignment: PlaceholderAlignment.baseline,
-        baseline: TextBaseline.alphabetic,
-        child: FlagInd(style: style, onDark: onDark),
-      );
+  @override
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3).scale(fontSize);
+    final layout = _WordmarkLayout(scale, onDark, color ?? (onDark ? Colors.white : BrandConfig.primary));
+    return Semantics(
+      label: BrandConfig.appName,
+      child: ExcludeSemantics(child: CustomPaint(size: layout.size, painter: _WordmarkPainter(layout))),
+    );
+  }
+}
 
-  Widget _letter(String ch, Color fill, double fs, {Color? edge, double edgeWidth = 0}) {
-    final base = (style ?? const TextStyle()).copyWith(fontSize: fs);
-    return Stack(children: [
-      if (edge != null)
-        Text(ch,
-            style: base.copyWith(
-                foreground: Paint()
-                  ..style = PaintingStyle.stroke
-                  ..strokeWidth = edgeWidth
-                  ..strokeJoin = StrokeJoin.round
-                  ..color = edge)),
-      Text(ch, style: base.copyWith(color: fill)),
-    ]);
+class _WordmarkLayout {
+  _WordmarkLayout(this.fs, this.onDark, this.primary) {
+    TextPainter tp(String s, Color c) => TextPainter(
+          text: TextSpan(
+            text: s,
+            style: TextStyle(
+              fontFamily: BrandConfig.wordmarkFontFamily,
+              fontStyle: FontStyle.italic,
+              fontWeight: FontWeight.w800,
+              fontSize: fs,
+              height: 1.15,
+              color: c,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+    dr = tp('Dr', primary);
+    i = tp('\u0131', primary);
+    letters = [tp('I', Wordmark.saffron), tp('N', Colors.white), tp('D', Wordmark.green)];
+    baseline = dr.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+    pad = fs * 0.08;
+    xDr = pad;
+    xI = xDr + dr.width;
+    xV = xI + i.width + fs * 0.02;
+    vWidth = fs * 0.7;
+    var x = xV + vWidth + fs * 0.01;
+    for (final l in letters) {
+      xLetters.add(x);
+      x += l.width;
+    }
+    size = Size(x + pad, dr.height);
+  }
+
+  final double fs;
+  final bool onDark;
+  final Color primary;
+  late final TextPainter dr, i;
+  late final List<TextPainter> letters;
+  late final double baseline, pad, xDr, xI, xV, vWidth;
+  final List<double> xLetters = [];
+  late final Size size;
+}
+
+class _WordmarkPainter extends CustomPainter {
+  _WordmarkPainter(this.l);
+
+  final _WordmarkLayout l;
+
+  static const _skew = -0.194; // tan(-11 degrees), the website's slant for the V
+
+  void _edged(Canvas canvas, TextPainter tp, Offset at, Color? edge, double width) {
+    if (edge != null) {
+      final span = tp.text! as TextSpan;
+      final outline = TextPainter(
+        text: TextSpan(
+          text: span.text,
+          style: span.style!.copyWith(
+            color: null,
+            foreground: Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = width
+              ..strokeJoin = StrokeJoin.round
+              ..color = edge,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      outline.paint(canvas, at);
+    }
+    tp.paint(canvas, at);
   }
 
   @override
-  Widget build(BuildContext context) {
-    final fs = style?.fontSize ?? DefaultTextStyle.of(context).style.fontSize ?? 16;
-    final white = onDark ? Colors.white : null;
-    return ExcludeSemantics(
-      child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic, children: [
-        _letter('I', saffron, fs, edge: white, edgeWidth: fs * 0.09),
-        Stack(alignment: Alignment.center, children: [
-          _letter('N', Colors.white, fs,
-              edge: onDark ? Colors.white : AshokaChakraPainter.navy, edgeWidth: onDark ? fs * 0.09 : fs * 0.06),
-          Positioned.fill(
-            child: Align(
-              alignment: const Alignment(0, 0.1),
-              child: SizedBox.square(
-                  dimension: fs * 0.36, child: const CustomPaint(painter: AshokaChakraPainter())),
-            ),
-          ),
-        ]),
-        _letter('D', green, fs, edge: white, edgeWidth: fs * 0.09),
-      ]),
-    );
+  void paint(Canvas canvas, Size size) {
+    final fs = l.fs, b = l.baseline;
+    l.dr.paint(canvas, Offset(l.xDr, 0));
+    l.i.paint(canvas, Offset(l.xI, 0));
+    // Saffron dot over the dotless i, nudged right to follow the slant.
+    canvas.drawCircle(Offset(l.xI + l.i.width * 0.5 + fs * 0.07, b - fs * 0.66), fs * 0.095, Paint()..color = BrandConfig.accent);
+
+    // V-shaped "V": maroon with a white edge, slanted like the letters, standing on the baseline.
+    final h = fs * 0.79, w = l.vWidth;
+    final v = Path()
+      ..moveTo(0, 0)
+      ..lineTo(w * 0.3, 0)
+      ..lineTo(w * 0.5, h * 0.543)
+      ..lineTo(w * 0.7, 0)
+      ..lineTo(w, 0)
+      ..lineTo(w * 0.5, h)
+      ..close();
+    canvas.save();
+    canvas.translate(l.xV, b - h);
+    canvas.transform(Float64List.fromList([1, 0, 0, 0, _skew, 1, 0, 0, 0, 0, 1, 0, -_skew * h, 0, 0, 1]));
+    canvas.drawPath(
+        v,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = w * 0.07
+          ..strokeJoin = StrokeJoin.round
+          ..color = Colors.white);
+    canvas.drawPath(v, Paint()..color = BrandConfig.wordmarkV);
+    canvas.restore();
+
+    // IND in the flag's colours.
+    final white = l.onDark ? Colors.white : null;
+    for (var k = 0; k < 3; k++) {
+      final at = Offset(l.xLetters[k], 0);
+      if (k == 1) {
+        _edged(canvas, l.letters[k], at, l.onDark ? Colors.white : AshokaChakraPainter.navy,
+            l.onDark ? fs * 0.09 : fs * 0.06);
+        // Ashoka wheel in the middle of the N.
+        final d = fs * 0.36;
+        final c = Offset(l.xLetters[k] + l.letters[k].width * 0.5 + fs * 0.03, b - fs * 0.36);
+        canvas.save();
+        canvas.translate(c.dx - d / 2, c.dy - d / 2);
+        const AshokaChakraPainter().paint(canvas, Size.square(d));
+        canvas.restore();
+      } else {
+        _edged(canvas, l.letters[k], at, white, fs * 0.09);
+      }
+    }
   }
+
+  @override
+  bool shouldRepaint(_WordmarkPainter old) =>
+      old.l.fs != l.fs || old.l.onDark != l.onDark || old.l.primary != l.primary;
 }
 
 /// Branded header used on the auth screens: logo with the name and tagline, then title and subtitle.

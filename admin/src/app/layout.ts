@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from './core/auth.service';
-import { APP_NAME, APP_NAME_PRIMARY, APP_NAME_V } from './core/config';
+import { APP_NAME } from './core/config';
 import { ConfirmHost } from './shared/confirm-dialog';
 import { Icon } from './shared/icon';
 
@@ -16,7 +16,7 @@ import { Icon } from './shared/icon';
       <aside [class.open]="menuOpen()">
         <div class="brand">
           <span class="logo"><img src="logo.png" alt="" width="44" height="44" /></span>
-          <div><div class="name">{{ namePrimary }}<span class="v-text">{{ nameV }}</span><span class="flag-ind"><span class="f-s">I</span><span class="f-w">N</span><span class="f-g">D</span></span></div><div class="sub">Admin console</div></div>
+          <div><div class="name"><span class="logotype" role="img" aria-label="DriVIND"><span class="lt" aria-hidden="true">Dr<span class="lt-i">ı<span class="lt-dot"></span></span><svg class="lt-v" viewBox="0 0 100 92"><path d="M0 0H30L50 50L70 0H100L50 92Z"/></svg><span class="lt-ind"><span class="f-s">I</span><span class="f-w">N</span><span class="f-g">D</span></span></span></span></div><div class="sub">Admin console</div></div>
         </div>
         <nav>
           @for (item of nav; track item.path) {
@@ -41,7 +41,7 @@ import { Icon } from './shared/icon';
       <div class="content">
         <header class="topbar">
           <button class="icon-btn" aria-label="Open menu" (click)="menuOpen.set(true)"><app-icon name="menu" /></button>
-          <span class="name">{{ namePrimary }}<span class="v-text">{{ nameV }}</span><span class="flag-ind"><span class="f-s">I</span><span class="f-w">N</span><span class="f-g">D</span></span> Admin</span>
+          <span class="name"><span class="logotype" role="img" aria-label="DriVIND"><span class="lt" aria-hidden="true">Dr<span class="lt-i">ı<span class="lt-dot"></span></span><svg class="lt-v" viewBox="0 0 100 92"><path d="M0 0H30L50 50L70 0H100L50 92Z"/></svg><span class="lt-ind"><span class="f-s">I</span><span class="f-w">N</span><span class="f-g">D</span></span></span></span> Admin</span>
         </header>
         <main><router-outlet /></main>
         <app-confirm-host />
@@ -100,8 +100,6 @@ import { Icon } from './shared/icon';
 export class Layout {
   protected readonly auth = inject(AuthService);
   protected readonly appName = APP_NAME;
-  protected readonly namePrimary = APP_NAME_PRIMARY;
-  protected readonly nameV = APP_NAME_V;
   protected readonly menuOpen = signal(false);
   protected readonly nav: { path: string; label: string; icon: string; section?: string }[] = [
     { path: '/dashboard', label: 'Dashboard', icon: 'dashboard' },

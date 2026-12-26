@@ -4,7 +4,7 @@ import 'brand_config.dart';
 
 /// One design system for the whole app: DriVIND brand colours with a clean, bold layout.
 /// Teal primary and saffron accent on a soft mint-white page (matching the logo); white cards with a thin border,
-/// bold dark headings, big full-width buttons, a simple tab bar, and the Manrope font.
+/// bold dark headings, big full-width buttons, a simple tab bar, and the website fonts (Inter for text, Outfit for headings).
 class AppTheme {
   AppTheme._();
 
@@ -87,16 +87,21 @@ class AppTheme {
       fontFamily: BrandConfig.fontFamily,
     );
     final t = base.textTheme;
+    // Headings and buttons in Outfit, running text in Inter, as on the website.
+    TextStyle? display(TextStyle? x, FontWeight w, [double spacing = 0]) =>
+        x?.copyWith(fontFamily: BrandConfig.displayFontFamily, fontWeight: w, letterSpacing: spacing);
     final text = t.copyWith(
-      headlineMedium: t.headlineMedium?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.4),
-      headlineSmall: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.3),
+      displaySmall: display(t.displaySmall, FontWeight.w800, -0.5),
+      headlineLarge: display(t.headlineLarge, FontWeight.w800, -0.5),
+      headlineMedium: display(t.headlineMedium, FontWeight.w700, -0.4),
+      headlineSmall: display(t.headlineSmall, FontWeight.w700, -0.3),
       // Bold (not extra bold), dark titles that stand out on the white page.
-      titleLarge: t.titleLarge?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.2),
-      titleMedium: t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+      titleLarge: display(t.titleLarge, FontWeight.w700, -0.2),
+      titleMedium: display(t.titleMedium, FontWeight.w600),
       titleSmall: t.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-      bodyLarge: t.bodyLarge?.copyWith(height: 1.4),
-      bodyMedium: t.bodyMedium?.copyWith(height: 1.4),
-      labelLarge: t.labelLarge?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.1),
+      bodyLarge: t.bodyLarge?.copyWith(height: 1.45),
+      bodyMedium: t.bodyMedium?.copyWith(height: 1.45),
+      labelLarge: display(t.labelLarge, FontWeight.w700, 0.1),
     );
     const pill = StadiumBorder();
     final inputRadius = BorderRadius.circular(radius);

@@ -16,18 +16,35 @@ body {
 a { color: var(--brand); text-decoration: none; font-weight: 600; }
 a:hover { text-decoration: underline; }
 
+h1, h2, .btn { font-family: var(--font-display); }
 h1 { font-size: 26px; margin: 0 0 4px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; }
 h2 { font-size: 16px; margin: 0 0 12px; font-weight: 750; letter-spacing: -0.01em; }
 .muted { color: var(--text-muted); }
-/* The "IND" (India) half of the two-colour DriVIND wordmark. */
-.accent-text { color: var(--accent); }
-.v-text { color: var(--wordmark-v); }
-/* "IND" in the national flag's colours; the white N has a thin navy edge and the Ashoka wheel. */
-.flag-ind .f-s { color: #FF9933; }
-.flag-ind .f-g { color: #138808; }
-.flag-ind .f-w { position: relative; display: inline-block; color: #FFFFFF; -webkit-text-stroke: 0.05em #000080; paint-order: stroke fill; }
-.flag-ind .f-w::after { content: ""; position: absolute; left: 50%; top: 54%; width: 0.36em; height: 0.36em;
-  transform: translate(-50%, -50%); pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%23000080' stroke-width='9'/%3E%3Cpath d='M50 50L90.0 50.0 M50 50L88.6 60.4 M50 50L84.6 70.0 M50 50L78.3 78.3 M50 50L70.0 84.6 M50 50L60.4 88.6 M50 50L50.0 90.0 M50 50L39.6 88.6 M50 50L30.0 84.6 M50 50L21.7 78.3 M50 50L15.4 70.0 M50 50L11.4 60.4 M50 50L10.0 50.0 M50 50L11.4 39.6 M50 50L15.4 30.0 M50 50L21.7 21.7 M50 50L30.0 15.4 M50 50L39.6 11.4 M50 50L50.0 10.0 M50 50L60.4 11.4 M50 50L70.0 15.4 M50 50L78.3 21.7 M50 50L84.6 30.0 M50 50L88.6 39.6' stroke='%23000080' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='9' fill='%23000080'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* DriVIND name, the same as the website logo (website/styles.css). */
+.logotype { display: inline-block; font-family: "Exo 2", "Outfit", sans-serif; font-style: italic; font-weight: 800; letter-spacing: 0.005em; line-height: 1; white-space: nowrap; color: inherit; }
+.logotype .lt { display: inline-flex; align-items: baseline; }
+.logotype .lt-i { position: relative; display: inline-block; }
+.logotype .lt-dot { position: absolute; left: 50%; top: 0.13em; width: 0.19em; height: 0.19em; margin-left: -0.06em; border-radius: 50%; background: var(--lt-accent, #F59E0B);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--lt-accent, #F59E0B) 60%, transparent); animation: lt-dot 1s 0.9s cubic-bezier(.3,1.6,.5,1) both, lt-ping 5s 2.5s ease-out infinite; }
+.logotype .lt-v { width: 0.7em; height: 0.79em; margin: 0 0.005em -0.005em 0.02em; flex: none; fill: var(--lt-v, #800000); stroke: #FFFFFF; stroke-width: 7px; stroke-linejoin: round; paint-order: stroke; transform: skewX(-11deg); overflow: visible; animation: lt-drop 0.9s 0.25s cubic-bezier(.3,1.5,.5,1) both; }
+.logotype .lt-ind { color: var(--lt-accent, #F59E0B); }
+.logotype .lt-ind > span { paint-order: stroke fill; -webkit-text-stroke: 0.09em #FFFFFF; }
+.logotype .lt-ind .f-s { color: #FF9933; } /* saffron */
+.logotype .lt-ind .f-w { color: #FFFFFF; } /* white */
+.logotype .lt-ind .f-g { color: #138808; } /* India green */
+.logotype .lt-ind .f-w { position: relative; display: inline-block; }
+.logotype .lt-ind .f-w::after { /* Ashoka Chakra, navy with 24 spokes, in the middle of the N */
+  content: ""; position: absolute; left: 50%; top: 52%; width: 0.36em; height: 0.36em; transform: translate(-50%, -50%); pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%23000080' stroke-width='9'/%3E%3Cpath d='M50 50L90.0 50.0 M50 50L88.6 60.4 M50 50L84.6 70.0 M50 50L78.3 78.3 M50 50L70.0 84.6 M50 50L60.4 88.6 M50 50L50.0 90.0 M50 50L39.6 88.6 M50 50L30.0 84.6 M50 50L21.7 78.3 M50 50L15.4 70.0 M50 50L11.4 60.4 M50 50L10.0 50.0 M50 50L11.4 39.6 M50 50L15.4 30.0 M50 50L21.7 21.7 M50 50L30.0 15.4 M50 50L39.6 11.4 M50 50L50.0 10.0 M50 50L60.4 11.4 M50 50L70.0 15.4 M50 50L78.3 21.7 M50 50L84.6 30.0 M50 50L88.6 39.6' stroke='%23000080' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='9' fill='%23000080'/%3E%3C/svg%3E") center / contain no-repeat; }
+a:hover .logotype .lt-v, .logotype:hover .lt-v { animation: lt-nudge 0.7s ease-in-out; }
+@keyframes lt-drop { from { opacity: 0; transform: translateY(-70%) skewX(-11deg) scale(.6); } 70% { opacity: 1; } to { opacity: 1; transform: skewX(-11deg); } }
+@keyframes lt-dot { from { opacity: 0; transform: translateY(-160%) scale(.4); } to { opacity: 1; transform: none; } }
+@keyframes lt-ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lt-accent, #F59E0B) 40%, transparent); } 40%, 100% { box-shadow: 0 0 0 0.2em transparent; } }
+@keyframes lt-nudge { 0%, 100% { transform: skewX(-11deg); } 40% { transform: translateY(18%) skewX(-11deg); } 70% { transform: translateY(-6%) skewX(-11deg); } }
+@media (prefers-reduced-motion: reduce) { .logotype .lt-v, .logotype .lt-dot { animation: none !important; } }
+/* On light backgrounds the white N gets a thin navy edge so it never disappears. */
+.logotype .lt-ind .f-w { -webkit-text-stroke: 0.05em #000080; }
+@media (prefers-color-scheme: dark) { .logotype .lt-ind .f-w { -webkit-text-stroke: 0.09em #FFFFFF; } }
 .small { font-size: 12px; }
 
 // ---------- layout

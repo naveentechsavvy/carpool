@@ -272,7 +272,7 @@ A bike or scooter owner shares the **one back seat** of their daily ride. It wor
 - ⚠️ **Have a lawyer review** the text before launch. It is a careful draft, not legal advice
 
 ### Design and quality
-- ✅ DriVIND brand (*Empty Seats, Full Journeys.*): teal `#0F766E`, saffron accent `#F59E0B`, maroon `#800000` for the V of the name (Dri·V·IND), soft mint-white background, Manrope font,
+- ✅ DriVIND brand (*Empty Seats, Full Journeys.*): teal `#0F766E`, saffron accent `#F59E0B`, maroon `#800000` for the V of the name (Dri·V·IND), soft mint-white background, Inter and Outfit fonts (name in Exo 2 with the flag-coloured IND and Ashoka wheel),
   light cards with 16px corners; dark mode follows the phone setting
 - ✅ About page (how it works, safety, payments, version, licences)
 - ✅ Works on phones; on a desktop browser it shows as a phone-width column

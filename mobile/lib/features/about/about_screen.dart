@@ -47,17 +47,8 @@ class AboutScreen extends StatelessWidget {
                 ),
               ]),
               const SizedBox(height: AppTheme.space4),
-              // On the teal banner: Dri in white, V in light maroon (true maroon cannot be read here),
-              // IND in the flag's colours with the Ashoka wheel.
-              Text.rich(
-                TextSpan(children: [
-                  const TextSpan(text: BrandConfig.namePrimary),
-                  const TextSpan(text: BrandConfig.nameV, style: TextStyle(color: BrandConfig.wordmarkVDark)),
-                  FlagInd.span(theme.textTheme.headlineSmall?.copyWith(color: Colors.white), onDark: true),
-                ]),
-                semanticsLabel: BrandConfig.appName,
-                style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white),
-              ),
+              // On the teal banner: the website-style name with white "Dri" and white-edged letters.
+              const Wordmark(fontSize: 30, onDark: true),
               Text(BrandConfig.category,
                   style: theme.textTheme.labelMedium?.copyWith(color: Colors.white.withValues(alpha: 0.8))),
               const SizedBox(height: 4),

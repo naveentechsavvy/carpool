@@ -28,8 +28,11 @@ class BrandConfig {
 
   static const String tagline = 'Empty Seats, Full Journeys.';
 
-  /// Brand font (bundled in assets/fonts, see pubspec.yaml).
-  static const String fontFamily = 'Manrope';
+  /// Brand fonts, the same as on drivind.com (bundled in assets/fonts, see pubspec.yaml):
+  /// Inter for text, Outfit for headings and buttons, Exo 2 italic for the DriVIND name.
+  static const String fontFamily = 'Inter';
+  static const String displayFontFamily = 'Outfit';
+  static const String wordmarkFontFamily = 'Exo2';
 
   /// Teal: buttons, links, active tab, route line.
   static const Color primary = Color(0xFF0F766E);

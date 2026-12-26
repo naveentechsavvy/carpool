@@ -76,19 +76,31 @@ flutter:
   uses-material-design: true
 
   # Brand font (Fresh Commute theme). Bundled so it works offline. Licence: assets/fonts/OFL.txt
+  # Same fonts as drivind.com: Inter for text, Outfit for headings and buttons, Exo 2 italic for the name.
   fonts:
-    - family: Manrope
+    - family: Inter
       fonts:
-        - asset: assets/fonts/Manrope-Regular.ttf
+        - asset: assets/fonts/Inter-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Manrope-Medium.ttf
+        - asset: assets/fonts/Inter-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Manrope-SemiBold.ttf
+        - asset: assets/fonts/Inter-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Manrope-Bold.ttf
+        - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Manrope-ExtraBold.ttf
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Outfit-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Outfit-ExtraBold.ttf
           weight: 800
+    - family: Exo2
+      fonts:
+        - asset: assets/fonts/Exo2-ExtraBoldItalic.ttf
+          weight: 800
+          style: italic
 
   assets:
     - assets/branding/logo.png

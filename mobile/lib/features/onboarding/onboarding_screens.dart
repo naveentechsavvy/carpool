@@ -53,7 +53,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final logoScale = Tween(begin: 0.55, end: 1.0).animate(_part(0, 0.6, Curves.easeOutBack));
     final logoFade = _part(0, 0.3);
     final title = _part(0.3, 0.65);
@@ -85,16 +84,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
           const SizedBox(height: AppTheme.space5),
           rise(
             title,
-            // Wordmark: Dri (teal) · V (maroon) · IND in the flag's colours with the Ashoka wheel.
-            Text.rich(
-              TextSpan(children: [
-                const TextSpan(text: BrandConfig.namePrimary, style: TextStyle(color: BrandConfig.primary)),
-                const TextSpan(text: BrandConfig.nameV, style: TextStyle(color: BrandConfig.wordmarkV)),
-                FlagInd.span(theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
-              ]),
-              semanticsLabel: BrandConfig.appName,
-              style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
-            ),
+            // The DriVIND name drawn like the website logo.
+            const Wordmark(fontSize: 38),
           ),
           const SizedBox(height: AppTheme.space2),
           rise(tagline, const Text(BrandConfig.tagline, style: TextStyle(color: BrandConfig.textMuted))),
