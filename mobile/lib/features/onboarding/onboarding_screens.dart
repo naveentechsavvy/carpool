@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_config.dart';
+import '../../shared/illustrations.dart';
 import '../../shared/widgets.dart';
 
 /// Start screen with a short opening animation: the logo pops in, the name and tagline slide up,
@@ -185,10 +186,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _page = 0;
 
   static const _pages = [
-    (Icons.search_rounded, 'Find a ride', 'Search drivers going your way and request a seat in a few taps.'),
-    (Icons.directions_car_rounded, 'Offer your empty seats',
+    (RouteMatchArt(), 'Find a ride', 'Search drivers going your way and request a seat in a few taps.'),
+    (SharedRoadArt(), 'Offer your empty seats',
         'Publish your trip, choose your passengers and share the travel cost.'),
-    (Icons.verified_user_rounded, 'Travel safely',
+    (SafetyMapArt(), 'Travel safely',
         'Admin-verified drivers and vehicles, ratings, in-app chat, emergency contacts and an SOS button.'),
   ];
 
@@ -218,31 +219,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               itemCount: _pages.length,
               onPageChanged: (i) => setState(() => _page = i),
               itemBuilder: (_, i) {
-                final (icon, title, text) = _pages[i];
+                final (art, title, text) = _pages[i];
                 return Padding(
                   padding: const EdgeInsets.all(AppTheme.space6),
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Container(
-                      width: 220,
-                      height: 220,
-                      decoration: BoxDecoration(
-                          color: theme.colorScheme.secondaryContainer, shape: BoxShape.circle),
-                      child: Center(
-                        child: Container(
-                          width: 150,
-                          height: 150,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: LinearGradient(
-                              colors: [theme.colorScheme.primary, Color.lerp(theme.colorScheme.primary, Colors.black, 0.3)!],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                          ),
-                          child: Icon(icon, size: 72, color: theme.colorScheme.onPrimary),
-                        ),
-                      ),
-                    ),
+                    art,
                     const SizedBox(height: AppTheme.space6),
                     Text(title, style: theme.textTheme.headlineMedium, textAlign: TextAlign.center),
                     const SizedBox(height: AppTheme.space3),

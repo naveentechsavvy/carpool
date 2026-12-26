@@ -15,6 +15,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_config.dart';
 import '../../data/models.dart';
 import '../../shared/format.dart';
+import '../../shared/illustrations.dart';
 import '../../shared/widgets.dart';
 import '../legal/legal.dart';
 import '../search/search_screens.dart';
@@ -337,7 +338,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           end: Alignment.bottomCenter,
                         ),
                       ),
-                      child: Column(
+                      // Faint dashed route and a small car behind the greeting, as on the website banner.
+                      child: Stack(children: [
+                        const Positioned.fill(
+                          child: IgnorePointer(child: ExcludeSemantics(child: CustomPaint(painter: HeaderRoutePainter()))),
+                        ),
+                        Positioned(
+                          right: AppTheme.space5,
+                          bottom: AppTheme.space1,
+                          child: IgnorePointer(
+                            child: ExcludeSemantics(
+                              child: Icon(Icons.directions_car_filled_rounded,
+                                  size: 30, color: const Color(0xFFFCD34D).withValues(alpha: 0.85)),
+                            ),
+                          ),
+                        ),
+                        Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           SafeArea(
@@ -393,6 +409,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           const SizedBox(height: AppTheme.space5),
                         ],
                       ),
+                      ]),
                     ),
                     Stack(
                       children: [

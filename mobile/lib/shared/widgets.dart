@@ -7,6 +7,7 @@ import '../core/providers.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/brand_config.dart';
 import '../data/models.dart';
+import 'illustrations.dart';
 
 /// Shared building blocks so every screen looks and behaves the same.
 
@@ -119,12 +120,7 @@ class EmptyView extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppTheme.space5),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            width: 88,
-            height: 88,
-            decoration: BoxDecoration(color: theme.colorScheme.primaryContainer.withValues(alpha: 0.6), shape: BoxShape.circle),
-            child: Icon(icon, size: 40, color: theme.colorScheme.primary),
-          ),
+          EmptyRoadArt(icon: icon),
           const SizedBox(height: AppTheme.space4),
           Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
           if (message != null) ...[
